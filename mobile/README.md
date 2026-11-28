@@ -1,26 +1,27 @@
 # Business Nuggets mobile
 
-Expo SDK 58 / React Native. The mobile app uses the existing Business Nuggets API and is independent of the Next.js web build.
+Expo SDK 58 / React Native. Existing Business Nuggets API; independent of the Next.js web build.
 
 ## Run on Android / iOS
 
-From `mobile/`:
+From mobile/:
 
 ```sh
 npm ci
 npx expo-doctor
 npx tsc --noEmit
-npx expo start
+npx expo start --clear
 ```
 
-Use an SDK-compatible Expo Go or development build. The public production API URL is the default; to use a test backend, set `EXPO_PUBLIC_API_URL` in `.env.local` (no secrets in EXPO_PUBLIC variables). Native login uses bearer authentication and SecureStore. The web preview is not the target: its token is in memory only and the backend may reject browser CORS requests.
+Use an SDK-compatible Expo Go or development build. Set EXPO_PUBLIC_API_URL in .env.local for a test backend (never store secrets in EXPO_PUBLIC variables). Native authentication uses bearer tokens and SecureStore; browser previews are memory-only and may be affected by backend CORS.
 
-## Implemented
+## Implemented in this phase
 
-- Dark sign-in and account creation matching the supplied reference with the current brand orange.
-- Password visibility, registration confirmation and legal-policy links.
-- Real login, registration, password reset request and logout API integration.
-- Secure native session restoration; expired sessions are cleared and temporary network failures allow retry.
-- Cream password recovery screen and minimal authenticated home shell.
+- Dark login and sign up, cream password recovery.
+- Visitor Home, signed-in Home and Library, using the published archive and actual member history/preferences.
+- Home / Library / Search / Saved / Profile navigation.
+- Topic, challenge, scripture and collection filtering.
+- Basic Nugget preview/explicit open action, saved Nuggets and an in-app shared commentary/musical mini-player.
+- No fake listening progress, no automatic teaching opens and the same three-preview gating as the web app for non-premium members.
 
-The home feed, onboarding, full reset flow (reset email opens the existing web flow), native admin 2FA, app icon and production release settings are future work. Do not use a real customer account for development testing without authorization.
+Native build, lint, typecheck, authentication, real-data and audio tests must be run on the development device before release. Full reader and detail design, advanced settings, onboarding, membership payments, native background/lock-screen audio and app store configuration remain separate work.

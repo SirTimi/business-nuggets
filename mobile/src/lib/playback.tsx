@@ -1,0 +1,89 @@
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { router } from 'expo-router';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { brand } from '@/constants/brand';
+import { request } from './api';
+import { useSession } from './session';
+import { type Nugget } from './archive';
+
+type Track = { item: Nugget; uri: string; owner?: string; kind: 'commentary'|'musical' };
+type Playback = { track: Track | null; playing: boolean; currentTime: number; duration: number; play: (item: Nugget, kind: Track['kind'], progress?: number) => Promise<void>; toggle: () => void; close: () => void };
+const Context = createContext<Playback | null>(null);
+function valid(track: Track) { return !track.item.accessExpiresAt || Date.parse(track.item.accessExpiresAt) > Date.now(); }
+
+export function PlaybackProvider({ children }: { children: ReactNode }) {
+  const player = useAudioPlayer(null);
+  const status = useAudioPlayerStatus(player);
+  const { session } = useSession();
+  const owner = session?.token;
+  const [track,setTrack] = useState<Track | null>(null);
+  const pending = useRef<number | null>(null);
+  const lastSaved = useRef(-1);
+  const currentTrack = track?.owner === owner ? track : null;
+  function close() {
+    pending.current = null;
+    player.pause();
+    player.replace(null);
+    setTrack(null);
+  }
+  useEffect(() => {
+    if (track && track.owner !== owner) { player.pause(); player.replace(null); pending.current=null; setTrack(null); }
+  }, [track,owner,player]);
+  useEffect(() => {
+    if (!currentTrack || !currentTrack.item.accessExpiresAt) return;
+    const delay = Date.parse(currentTrack.item.accessExpiresAt) - Date.now();
+    if (delay <= 0) { player.pause(); player.replace(null); setTrack(null); return; }
+    const timer = setTimeout(() => { player.pause(); player.replace(null); setTrack(null); }, Math.min(delay, 2147483647));
+    return () => clearTimeout(timer);
+  }, [currentTrack,player]);
+  useEffect(() => {
+    if (!currentTrack || !status.isLoaded || pending.current === null || !(status.duration > 0)) return;
+    const percentage = pending.current;
+    pending.current = null;
+    void player.seekTo(status.duration * percentage / 100).then(() => { if (valid(currentTrack)) player.play(); }).catch(() => {});
+  }, [currentTrack,status.isLoaded,status.duration,player]);
+  useEffect(() => {
+    if (!currentTrack || !owner || !status.isLoaded || !(status.duration > 0) || !(status.currentTime > 0) || pending.current !== null) return;
+    const percent = Math.min(100,Math.max(0,Math.floor(status.currentTime/status.duration*100)));
+    if (percent === lastSaved.current || (percent !== 100 && percent % 5 !== 0)) return;
+    lastSaved.current = percent;
+    void request('/history',{token:owner,method:'POST',body:{nuggetId:currentTrack.item.id,progress:percent}}).catch(()=>{});
+  }, [currentTrack,owner,status.isLoaded,status.currentTime,status.duration]);
+  async function play(item: Nugget, kind: Track['kind'], progress = 0) {
+    const uri = kind === 'commentary' ? item.nuggetAudioUrl : item.audioUrl;
+    if (!uri || !/^https?:\/\//i.test(uri)) throw new Error('Audio is unavailable for this teaching.');
+    const next = {item,kind,uri,owner};
+    if (!valid(next)) throw new Error('This teaching’s access period has expired.');
+    if (currentTrack?.item.id===item.id && currentTrack.kind===kind) { player.play(); return; }
+    player.pause();
+    lastSaved.current = -1;
+    pending.current = progress > 0 && progress < 100 ? progress : null;
+    player.replace(uri);
+    setTrack(next);
+    if (pending.current === null) player.play();
+  }
+  function toggle() {
+    if (!currentTrack) return;
+    if (!valid(currentTrack)) { close(); return; }
+    if (status.playing) player.pause(); else player.play();
+  }
+  return <Context.Provider value={{track:currentTrack,playing:status.playing,currentTime:status.currentTime,duration:status.duration,play,toggle,close}}>{children}</Context.Provider>;
+}
+export function usePlayback() {
+  const value=useContext(Context);if(!value)throw new Error('PlaybackProvider missing');return value;
+}
+export function MiniPlayer() {
+  const {track,playing,toggle,close,currentTime,duration}=usePlayback();
+  if(!track)return null;
+  const percent=duration>0?Math.min(100,Math.max(0,currentTime/duration*100)):0;
+  return <View style={styles.container}>
+    <View style={styles.row}>
+      <Pressable style={styles.titleArea} onPress={()=>router.push({pathname:'/nugget/[slug]',params:{slug:track.item.slug}})}><Text numberOfLines={1} style={styles.title}>{track.item.title}</Text><Text numberOfLines={1} style={styles.meta}>{track.kind==='musical'?'Musical':'Commentary'} · {track.item.scriptureRef}</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={playing?'Pause':'Play'} onPress={toggle} style={styles.control}><Text style={styles.accent}>{playing?'Ⅱ':'▶'}</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close audio player" onPress={close} style={styles.control}><Text style={styles.accent}>×</Text></Pressable>
+    </View>
+    <View style={styles.progress}><View style={[styles.fill,{width:(percent+'%') as `${number}%`}]}/></View>
+  </View>;
+}
+const styles=StyleSheet.create({container:{backgroundColor:brand.surface,paddingHorizontal:14,paddingVertical:8,borderTopWidth:1,borderTopColor:'#39332C'},row:{flexDirection:'row',alignItems:'center',gap:6},titleArea:{flex:1,minWidth:0},title:{color:brand.ivory,fontSize:14,fontWeight:'600'},meta:{color:brand.lightMuted,fontSize:11,marginTop:3},control:{height:40,width:40,alignItems:'center',justifyContent:'center'},accent:{color:'#FFC46B',fontSize:20},progress:{height:3,backgroundColor:'#47433C',borderRadius:2,overflow:'hidden'},fill:{height:3,backgroundColor:brand.accent}});
