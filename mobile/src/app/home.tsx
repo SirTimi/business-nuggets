@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { brand } from '@/constants/brand';
+import { slugify } from '@/lib/discovery';
 import { useSession } from '@/lib/session';
 import { topicLabel, useArchive } from '@/lib/archive';
 import { ArchiveState, Artwork, Chip, Heading, NuggetCard, openNugget, serif } from '@/components/archive/ArchiveUI';
@@ -21,7 +22,7 @@ export default function HomeScreen() {
   const suggested = (personalized.length ? [...personalized, ...nuggets.filter(n => !personalized.includes(n))] : nuggets).filter(n => n.id !== resume?.id && !followItems.some(f => f.id === n.id)).slice(0,4);
   const coreTopics = categories.length ? categories : topics;
   function search(query: string) { router.push({ pathname: '/search', params: { q: query } }); }
-  function browseTopic(name: string, isCategory: boolean) { router.push({ pathname: '/library', params: isCategory ? { category: name } : { topic: name } }); }
+  function browseTopic(name: string, isCategory: boolean) { const record = (isCategory ? categories : topics).find(t=>t.name===name); router.push({pathname:'/topic/[slug]',params:{slug:record?.slug || slugify(name),kind:isCategory?'category':'topic'}}); }
   return <Shell active="Home">
     <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={brand.accent} colors={[brand.accent]} />}>
       {session ? <View style={styles.memberHeader}>
@@ -49,7 +50,7 @@ export default function HomeScreen() {
           <Heading>Today’s Business Nugget</Heading>
           {featured ? <NuggetCard item={featured} variant="featured"/> : <Text style={styles.empty}>No published Nuggets yet.</Text>}
           <Heading>I Need Wisdom About...</Heading>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontal}>{(needs.length ? needs : ['Starting a Business','Money Problems','Difficult Decisions']).map(need => <Chip key={need} label={need} onPress={() => search(need)}/>)}</ScrollView>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontal}>{needs.map(need => <Chip key={need} label={need} onPress={() => router.push({pathname:'/challenge/[slug]',params:{slug:slugify(need)}})}/>)}</ScrollView>
           <Heading>Browse by Core Topic</Heading>
           <View style={styles.list}>{coreTopics.slice(0,10).map(topic => <Pressable key={topic.id} onPress={() => browseTopic(topic.name, categories.length > 0)} style={styles.topic}><Text style={styles.topicIcon}>◎</Text><Text style={styles.topicName}>{topicLabel(topic.name)}</Text><Text style={styles.topicCount}>{topic.nuggetCount} Nuggets</Text></Pressable>)}</View>
         </>}

@@ -33,3 +33,7 @@ Search suggestions and suggested terms use published catalog data (not measured 
 ### Nugget details, reader and full player
 
 The cream detail/reader/player surfaces use the existing teaching API, enforce the current free-preview and Premium-reader gates, and require an explicit open for a new allowance selection. Notes, saving, sharing and playlist add/create use existing endpoints. Full player shares the in-app audio instance and exposes speed, seek, skip, repeat and an accessible-track queue. Download is intentionally unavailable until offline authorization and caching are implemented. Native background/lock-screen audio and device validation remain pending. The backend uses one history progress field for both reading and listening, matching its existing contract.
+
+### Collection, topic and challenge details
+
+Library and Home discovery links open the new detail routes. Collections preserve published unit order and show a total only when all duration labels can be parsed. Play All queues currently accessible commentary and refreshes the feed before automatic advancement; it does not spend new selections. Topic follows use the account API; collection and challenge follows are device-local (as on the website) and do not sync across devices. Topic subtopics and related challenges are derived from the actual archive. Native testing, lint and TypeScript validation remain pending.

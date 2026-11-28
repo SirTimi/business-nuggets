@@ -147,7 +147,7 @@ export function usePlayback() {
   const value=useContext(Context);if(!value)throw new Error('PlaybackProvider missing');return value;
 }
 export function MiniPlayer() {
-  const {track,playing,toggle,close,currentTime,duration}=usePlayback();
+  const {track,playing,toggle,close,currentTime,duration,seriesError}=usePlayback();
   if(!track)return null;
   const percent=duration>0?Math.min(100,Math.max(0,currentTime/duration*100)):0;
   return <View style={styles.container}>

@@ -26,7 +26,7 @@ export default function FullPlayer() {
   useEffect(() => () => { requestId.current++; }, [session?.token]);
   const {track,playing,currentTime,duration,speed,repeating}=playback;
   const available=track?archive.nuggets.filter(item=>item.id===track.item.id || (canPreview(item,archive)&&!item.locked&&!item.accessLocked&&item.accessAvailable!==false&&isCurrentAccess(item)&&!!audioSource(item,track.kind))):[];
-  const queue=playback.seriesIds.length?playback.seriesIds.flatMap(id=>available.find(n=>n.id===id)|| (track?.item.id===id?track.item:[])):available;
+  const queue=playback.seriesIds.length?playback.seriesIds.flatMap(id=>available.find(n=>n.id===id)|| (track && track.item.id===id?track.item:[])):available;
   const index=queue.findIndex(item=>item.id===track?.item.id);
   const percent=duration>0?Math.min(100,Math.max(0,currentTime/duration*100)):0;
   function collapse(){requestId.current++;if(router.canGoBack())router.back();else router.replace('/library');}

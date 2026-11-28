@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { brand } from '@/constants/brand';
+import { slugify } from '@/lib/discovery';
 import { topicLabel, useArchive, type Nugget } from '@/lib/archive';
 import { ArchiveState, Chip, NuggetCard, serif } from '@/components/archive/ArchiveUI';
 import Shell from '@/components/archive/Shell';
@@ -37,10 +38,16 @@ export default function LibraryScreen() {
     }
     return sort==='title' ? [...result].sort((a,b)=>a.title.localeCompare(b.title)) : result;
   },[nuggets,filter,tab,sort,categories,topics,collections]);
+  function choose(value: string) {
+    if (tab === 'Collections') { router.push({pathname:'/collection/[slug]',params:{slug:value}}); return; }
+    if (tab === 'Challenges') { router.push({pathname:'/challenge/[slug]',params:{slug:slugify(value)}}); return; }
+    if (tab === 'Topics') { const category = categories.find(t=>t.name===value); const topic = topics.find(t=>t.name===value); router.push({pathname:'/topic/[slug]',params:{slug:category?.slug || topic?.slug || slugify(value),kind:category?'category':'topic'}}); return; }
+    setFilter(value);
+  }
   return <Shell active="Library">
     <View style={styles.header}><Text accessibilityRole="header" style={styles.title}>Library</Text><Pressable accessibilityLabel="Search library" onPress={()=>router.push('/search')} style={styles.icon}><Text style={styles.iconText}>⌕</Text></Pressable><Pressable accessibilityLabel={sort==='recent'?'Sort alphabetically':'Sort by newest'} onPress={()=>setSort(s=>s==='recent'?'title':'recent')} style={styles.icon}><Text style={styles.sort}>{sort==='recent'?'Newest':'A–Z'} ↕</Text></Pressable></View>
     <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>{tabs.map(value=><Chip key={value} label={value} active={tab===value} onPress={()=>{setTab(value);setFilter('');}}/>)}</ScrollView></View>
-    {tab!=='All' && <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}><Chip label="All" active={!filter} onPress={()=>setFilter('')}/>{choices.map(value=><Chip key={value} label={tab==='Collections'?(collections.find(c=>c.slug===value)?.title || value):topicLabel(value)} active={filter===value} onPress={()=>setFilter(value)}/>)}</ScrollView></View>}
+    {tab!=='All' && <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}><Chip label="All" active={!filter} onPress={()=>setFilter('')}/>{choices.map(value=><Chip key={value} label={tab==='Collections'?(collections.find(c=>c.slug===value)?.title || value):topicLabel(value)} active={filter===value} onPress={()=>choose(value)}/>)}</ScrollView></View>}
     <ArchiveState><FlatList<Nugget> data={data} keyExtractor={item=>item.id} renderItem={({item})=><NuggetCard item={item}/>} contentContainerStyle={styles.list} ItemSeparatorComponent={()=> <View style={{height:10}}/>} refreshing={loading} onRefresh={reload} ListEmptyComponent={<Text style={styles.empty}>No Nuggets match this selection.</Text>}/></ArchiveState>
   </Shell>;
 }
