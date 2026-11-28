@@ -7,13 +7,13 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { brand } from '@/constants/brand';
 import { request } from './api';
 import { useSession } from './session';
-import { imageUri, type Nugget } from './archive';
-import { audioSource } from './teaching';
+import { imageUri, loadFeed, newest, type Nugget } from './archive';
+import { audioSource, isCurrentAccess } from './teaching';
 
 type Track = { item: Nugget; uri: string; owner?: string; kind: 'commentary'|'musical' };
 export const playbackRates = [0.75, 1, 1.25, 1.5, 2] as const;
 const RATE_KEY = 'business-nuggets.playback-speed';
-type Playback = { repeating: boolean; setRepeat: (value: boolean) => void; seek: (seconds: number) => Promise<void>; speed: number; setSpeed: (speed: number) => Promise<void>; track: Track | null; playing: boolean; currentTime: number; duration: number; play: (item: Nugget, kind: Track['kind'], progress?: number) => Promise<void>; toggle: () => void; close: () => void };
+type Playback = { seriesIds: string[]; seriesError: string; playSeries: (items: Nugget[]) => Promise<void>; repeating: boolean; setRepeat: (value: boolean) => void; seek: (seconds: number) => Promise<void>; speed: number; setSpeed: (speed: number) => Promise<void>; track: Track | null; playing: boolean; currentTime: number; duration: number; play: (item: Nugget, kind: Track['kind'], progress?: number, preserveSeries?: boolean) => Promise<void>; toggle: () => void; close: () => void };
 const Context = createContext<Playback | null>(null);
 function valid(track: Track) { return !track.item.accessExpiresAt || Date.parse(track.item.accessExpiresAt) > Date.now(); }
 
@@ -40,6 +40,9 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     if (Platform.OS !== 'web') await SecureStore.setItemAsync(RATE_KEY, String(rate));
     setRate(rate);
   }
+  const [series, setSeries] = useState<{owner?:string; ids:string[]}|null>(null);
+  const [seriesError,setSeriesError]=useState('');
+  const seriesIds=series && series.owner===owner ? series.ids : [];
   const [track,setTrack] = useState<Track | null>(null);
   const pending = useRef<number | null>(null);
   const generation = useRef(0);
@@ -47,13 +50,14 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
   const currentTrack = track?.owner === owner ? track : null;
   function close() {
     generation.current++;
+    setSeries(null); setSeriesError('');
     pending.current = null;
     player.pause();
     player.replace(null);
     setTrack(null);
   }
   useEffect(() => {
-    if (track && track.owner !== owner) { generation.current++; player.pause(); player.replace(null); pending.current=null; setTrack(null); }
+    if (track && track.owner !== owner) { generation.current++; player.pause(); player.replace(null); pending.current=null; setTrack(null); setSeries(null); setSeriesError(''); }
   }, [track,owner,player]);
   useEffect(() => {
     if (!currentTrack || !currentTrack.item.accessExpiresAt) return;
@@ -77,7 +81,8 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     lastSaved.current = percent;
     void request('/history',{token:owner,method:'POST',body:{nuggetId:currentTrack.item.id,progress:percent}}).catch(()=>{});
   }, [currentTrack,owner,status.isLoaded,status.currentTime,status.duration]);
-  async function play(item: Nugget, kind: Track['kind'], progress = 0) {
+  async function play(item: Nugget, kind: Track['kind'], progress = 0, preserveSeries = false) {
+    if (!preserveSeries) { setSeries(null); setSeriesError(''); }
     const uri = audioSource(item, kind);
     if (!uri || !/^https?:\/\//i.test(uri)) throw new Error('Audio is unavailable for this teaching.');
     const next = {item,kind,uri,owner};
@@ -91,13 +96,52 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     setTrack(next);
     if (pending.current === null) player.play();
   }
+  function eligibleSeries(items: Nugget[], feed: Awaited<ReturnType<typeof loadFeed>>) {
+    const previews=new Set(newest(feed.nuggets).slice(0,3).map(n=>n.id));
+    const byId=new Map(feed.nuggets.map(n=>[n.id,n]));
+    return items.map(item=>byId.get(item.id)).filter((item): item is Nugget => !!item && (feed.premium||(!item.isGold&&previews.has(item.id))) && !item.locked && !item.accessLocked && item.accessAvailable!==false && isCurrentAccess(item) && /^https?:\/\//i.test(audioSource(item,'commentary')||''));
+  }
+  const ownerRef=useRef(owner);
+  ownerRef.current=owner;
+  async function playSeries(items:Nugget[]) {
+    const attempt=++generation.current;
+    const feed=await loadFeed(owner);
+    if(attempt!==generation.current||ownerRef.current!==owner) return;
+    const eligible=eligibleSeries(items,feed);
+    if(!eligible.length)throw new Error('No currently accessible commentary in this collection. Open a Nugget individually first.');
+    setSeriesError('');
+    setSeries({owner,ids:eligible.map(n=>n.id)});
+    setRepeat(false);
+    await play(eligible[0],'commentary',0,true);
+  }
+  const finished=useRef(false);
+  useEffect(()=>{
+    if(!status.didJustFinish){finished.current=false;return;}
+    if(finished.current)return;
+    finished.current=true;
+    if(!currentTrack||!series||series.owner!==owner||currentTrack.kind!=='commentary'||repeating)return;
+    const index=series.ids.indexOf(currentTrack.item.id);
+    if(index<0||index===series.ids.length-1)return;
+    const attempt=generation.current;
+    void (async()=>{
+      try{
+        const feed=await loadFeed(owner);
+        if(attempt!==generation.current||ownerRef.current!==owner)return;
+        const nextId=series.ids[index+1];
+        const next=feed.nuggets.find(n=>n.id===nextId);
+        const eligible=next?eligibleSeries([next],feed)[0]:undefined;
+        if(!eligible){setSeriesError('The next teaching is no longer accessible. Open it individually to continue.');return;}
+        await play(eligible,'commentary',0,true);
+      }catch(cause){if(attempt===generation.current&&ownerRef.current===owner)setSeriesError(cause instanceof Error?cause.message:'Could not load the next track.');}
+    })();
+  },[status.didJustFinish, currentTrack, series, owner, repeating]);
   function toggle() {
     if (!currentTrack) return;
     if (!valid(currentTrack)) { close(); return; }
     if (pending.current !== null) { generation.current++; pending.current = null; }
     if (status.playing) player.pause(); else if (status.duration > 0 && status.currentTime >= status.duration - 0.1) { const attempt = generation.current; void player.seekTo(0).then(() => { if (attempt === generation.current && valid(currentTrack)) player.play(); }).catch(() => {}); } else player.play();
   }
-  return <Context.Provider value={{repeating,setRepeat,seek,speed,setSpeed,track:currentTrack,playing:status.playing,currentTime:status.currentTime,duration:status.duration,play,toggle,close}}>{children}</Context.Provider>;
+  return <Context.Provider value={{seriesIds,seriesError,playSeries,repeating,setRepeat,seek,speed,setSpeed,track:currentTrack,playing:status.playing,currentTime:status.currentTime,duration:status.duration,play,toggle,close}}>{children}</Context.Provider>;
 }
 export function usePlayback() {
   const value=useContext(Context);if(!value)throw new Error('PlaybackProvider missing');return value;
@@ -113,6 +157,7 @@ export function MiniPlayer() {
       <Pressable accessibilityRole="button" accessibilityLabel={playing?'Pause':'Play'} onPress={toggle} style={styles.control}><Text style={styles.accent}>{playing?'Ⅱ':'▶'}</Text></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Close audio player" onPress={close} style={styles.control}><Text style={styles.accent}>×</Text></Pressable>
     </View>
+    {!!seriesError&&<Text style={styles.meta}>{seriesError}</Text>}
     <View style={styles.progress}><View style={[styles.fill,{width:(percent+'%') as `${number}%`}]}/></View>
   </View>;
 }

@@ -25,7 +25,8 @@ export default function FullPlayer() {
   const requestId=useRef(0);
   useEffect(() => () => { requestId.current++; }, [session?.token]);
   const {track,playing,currentTime,duration,speed,repeating}=playback;
-  const queue=track?archive.nuggets.filter(item=>item.id===track.item.id || (canPreview(item,archive)&&!item.locked&&!item.accessLocked&&item.accessAvailable!==false&&isCurrentAccess(item)&&!!audioSource(item,track.kind))):[];
+  const available=track?archive.nuggets.filter(item=>item.id===track.item.id || (canPreview(item,archive)&&!item.locked&&!item.accessLocked&&item.accessAvailable!==false&&isCurrentAccess(item)&&!!audioSource(item,track.kind))):[];
+  const queue=playback.seriesIds.length?playback.seriesIds.flatMap(id=>available.find(n=>n.id===id)|| (track?.item.id===id?track.item:[])):available;
   const index=queue.findIndex(item=>item.id===track?.item.id);
   const percent=duration>0?Math.min(100,Math.max(0,currentTime/duration*100)):0;
   function collapse(){requestId.current++;if(router.canGoBack())router.back();else router.replace('/library');}
@@ -40,7 +41,7 @@ export default function FullPlayer() {
       const result=await request<Nugget>('/nuggets/'+encodeURIComponent(item.slug),{token:session?.token});
       if(requestId.current!==id)return;
       if(result?.id!==item.id||!isCurrentAccess(result))throw new Error('This track is not available.');
-      await playback.play(result,track.kind,0);
+      await playback.play(result,track.kind,0,playback.seriesIds.length>0);
     }catch(cause){if(requestId.current===id)setError(cause instanceof Error?cause.message:'Could not load track.');}
     finally{if(requestId.current===id)setBusy(false);}
   }
@@ -80,7 +81,7 @@ export default function FullPlayer() {
         <TeachingActions key={(session?.user.id||'guest')+':'+track.item.id} item={track.item} allowNote={archive.premium}/>
         <Pressable accessibilityLabel="Offline download availability" onPress={()=>Alert.alert('Offline listening','Downloads are not yet enabled in this build.')} style={styles.back}><Text style={styles.link}>↓ Download availability</Text></Pressable>
         <Pressable onPress={()=>router.push({pathname:'/reader/[slug]',params:{slug:track.item.slug}})} style={styles.back}><Text style={styles.link}>Open Interactive Reader View</Text></Pressable>
-        {!!error&&<Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+        {!!(error||playback.seriesError)&&<Text accessibilityRole="alert" style={styles.error}>{error||playback.seriesError}</Text>}
       </ScrollView>}
   </SafeAreaView>;
 }

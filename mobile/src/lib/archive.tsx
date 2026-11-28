@@ -3,15 +3,15 @@ import { request } from './api';
 import { useSession } from './session';
 
 export type Nugget = { id: string; slug: string; title: string; number?: number; topic: string; tag?: string; book?: string; scriptureRef?: string; scriptureText?: string; image?: string; keyPrinciple?: string; details?: string | null; marketplaceApplication?: string; practicalActionPlan?: string[]; musicalAudioUrl?: string | null; duration?: string; challenges?: string[]; publishedAt?: string; featured?: boolean; isGold?: boolean; locked?: boolean; accessLocked?: boolean; accessAvailable?: boolean; accessReason?: string; accessExpiresAt?: string | null; nuggetAudioUrl?: string | null; audioUrl?: string | null };
-export type Topic = { id: number; name: string; slug: string; nuggetCount: number; categoryId?: number | null };
-export type Collection = { id: string; title: string; slug: string; description?: string; nuggetIds?: string[]; nuggetSlugs?: string[] };
+export type Topic = { id: number; name: string; slug: string; nuggetCount: number; categoryId?: number | null; description?: string | null; image?: string | null };
+export type Collection = { id: string; title: string; slug: string; description?: string; image?: string | null; nuggetIds?: string[]; nuggetSlugs?: string[] };
 export type History = { nuggetId: string; progress?: number; lastOpenedAt?: string };
 export type SavedRecord = { nuggetId: string; createdAt?: string };
 type Catalog = { topics: Topic[]; categories: Topic[] };
 type Feed = { data: Nugget[]; access?: { premium?: boolean }; pagination?: { hasNextPage?: boolean; totalPages?: number } };
-type Archive = { nuggets: Nugget[]; topics: Topic[]; categories: Topic[]; collections: Collection[]; history: History[]; interests: string[]; following: string[]; saved: string[]; savedRecords: SavedRecord[]; savedError: string; premium: boolean; loading: boolean; error: string; reload: () => void; updateSaved: (id: string, saved: boolean) => void; markOpened: (item: Nugget) => void };
+type Archive = { nuggets: Nugget[]; topics: Topic[]; categories: Topic[]; collections: Collection[]; history: History[]; interests: string[]; following: string[]; saved: string[]; savedRecords: SavedRecord[]; savedError: string; premium: boolean; loading: boolean; error: string; reload: () => void; updateSaved: (id: string, saved: boolean) => void; markOpened: (item: Nugget) => void; updateFollowing: (topic: string, following: boolean) => void; followingError: string };
 const ArchiveContext = createContext<Archive | null>(null);
-const empty = { nuggets: [] as Nugget[], topics: [] as Topic[], categories: [] as Topic[], collections: [] as Collection[], history: [] as History[], interests: [] as string[], following: [] as string[], saved: [] as string[], savedRecords: [] as SavedRecord[], savedError: '', premium: false };
+const empty = { nuggets: [] as Nugget[], topics: [] as Topic[], categories: [] as Topic[], collections: [] as Collection[], history: [] as History[], interests: [] as string[], following: [] as string[], followingError: '', saved: [] as string[], savedRecords: [] as SavedRecord[], savedError: '', premium: false };
 
 export function topicLabel(name: string) {
   return name.replace(/^\s*B\d{2,3}T\d{2,3}(?:\s*[-–—:.)]\s*|\s+)(?=\S)/i, '').replace(/^\s*\d{1,4}(?:[.)]\s*|\s*[-–—:]\s*|(?<=\b0\d)\s+)(?=\S)/, '').trim() || name;
@@ -60,6 +60,7 @@ export function ArchiveProvider({ children }: { children: ReactNode }) {
         catch { return fallback; }
       };
       let savedError = '';
+      let followingError = '';
       try {
         const [feed,catalog,collections,history,prefs,following,saved] = await Promise.all([
           loadFeed(token),
@@ -67,11 +68,11 @@ export function ArchiveProvider({ children }: { children: ReactNode }) {
           optional<Collection[]>('/collections', []),
           token ? optional<History[]>('/history', [], true) : Promise.resolve([]),
           token ? optional<{ interests?: string[]; wisdomNeeds?: string[] }>('/users/me/preferences', {}, true) : Promise.resolve({} as { interests?: string[]; wisdomNeeds?: string[] }),
-          token ? optional<(string | { topic: string })[]>('/following/topics', [], true) : Promise.resolve([]),
+          token ? request<(string | { topic: string })[]>('/following/topics', { token }).catch(() => { followingError = 'Could not load followed topics.'; return []; }) : Promise.resolve([]),
           token ? request<SavedRecord[]>('/saved-nuggets', { token }).catch(() => { savedError = 'Could not load saved Nuggets. Please retry.'; return []; }) : Promise.resolve([]),
         ]);
         if (!active) return;
-        setData({ ...feed, topics: Array.isArray(catalog?.topics) ? catalog.topics : [], categories: Array.isArray(catalog?.categories) ? catalog.categories : [], collections: Array.isArray(collections) ? collections : [], history: Array.isArray(history) ? history : [], interests: [...(Array.isArray(prefs?.interests) ? prefs.interests : []), ...(Array.isArray(prefs?.wisdomNeeds) ? prefs.wisdomNeeds : [])], following: Array.isArray(following) ? following.map(x => typeof x === 'string' ? x : x.topic).filter(Boolean) : [], saved: Array.isArray(saved) ? saved.map(x => x.nuggetId) : [], savedRecords: Array.isArray(saved) ? saved : [], savedError });
+        setData({ ...feed, topics: Array.isArray(catalog?.topics) ? catalog.topics : [], categories: Array.isArray(catalog?.categories) ? catalog.categories : [], collections: Array.isArray(collections) ? collections : [], history: Array.isArray(history) ? history : [], interests: [...(Array.isArray(prefs?.interests) ? prefs.interests : []), ...(Array.isArray(prefs?.wisdomNeeds) ? prefs.wisdomNeeds : [])], following: Array.isArray(following) ? following.map(x => typeof x === 'string' ? x : x.topic).filter(Boolean) : [], saved: Array.isArray(saved) ? saved.map(x => x.nuggetId) : [], savedRecords: Array.isArray(saved) ? saved : [], savedError, followingError });
       } catch (cause) { if (active) setError(cause instanceof Error ? cause.message : 'Could not load the library.'); }
       finally { if (active) setLoading(false); }
     }
@@ -86,8 +87,12 @@ export function ArchiveProvider({ children }: { children: ReactNode }) {
     if (owner !== token) return;
     setData(current => ({ ...current, nuggets: current.nuggets.map(n => n.id === item.id ? { ...n, locked: false, accessLocked: false, accessAvailable: true, accessExpiresAt: item.accessExpiresAt, nuggetAudioUrl: item.nuggetAudioUrl, audioUrl: item.audioUrl, musicalAudioUrl: item.musicalAudioUrl } : n) }));
   };
+  const updateFollowing = (topic: string, following: boolean) => {
+    if (!token || owner !== token) return;
+    setData(current => ({ ...current, following: following ? [...new Set([...current.following, topic])] : current.following.filter(value => value !== topic) }));
+  };
   const current = owner === token ? data : empty;
-  return <ArchiveContext.Provider value={{ ...current, loading: loading || sessionLoading || owner !== token, error: owner === token ? error : '', reload, updateSaved, markOpened }}>{children}</ArchiveContext.Provider>;
+  return <ArchiveContext.Provider value={{ ...current, loading: loading || sessionLoading || owner !== token, error: owner === token ? error : '', reload, updateSaved, markOpened, updateFollowing }}>{children}</ArchiveContext.Provider>;
 }
 export function useArchive() {
   const value = useContext(ArchiveContext);
