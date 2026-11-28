@@ -75,7 +75,7 @@ export default function FullPlayer() {
             <Pressable accessibilityLabel="Next track" disabled={busy||index<0||index>=queue.length-1} onPress={()=>step(1)} style={styles.small}><Text style={[styles.controlText,(busy||index<0||index>=queue.length-1)&&styles.disabled]}>▶|</Text></Pressable>
             <Pressable accessibilityLabel="Repeat track" accessibilityState={{selected:repeating}} onPress={()=>playback.setRepeat(!repeating)} style={styles.small}><Text style={[styles.controlText,repeating&&styles.selected]}>↻</Text></Pressable>
           </View>
-          <Pressable onPress={()=>setShowQueue(value=>!value)} style={styles.queueButton}><Text style={styles.queueText}>Open Listening Queue</Text></Pressable>
+          <Pressable onPress={()=>router.push('/queue')} style={styles.queueButton}><Text style={styles.queueText}>Open Listening Queue</Text></Pressable>
         </View>
         <TeachingActions key={(session?.user.id||'guest')+':'+track.item.id} item={track.item} allowNote={archive.premium}/>
         <Pressable accessibilityLabel="Offline download availability" onPress={()=>Alert.alert('Offline listening','Downloads are not yet enabled in this build.')} style={styles.back}><Text style={styles.link}>↓ Download availability</Text></Pressable>
