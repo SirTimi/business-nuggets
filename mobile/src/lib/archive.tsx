@@ -2,14 +2,14 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { request } from './api';
 import { useSession } from './session';
 
-export type Nugget = { id: string; slug: string; title: string; topic: string; tag?: string; book?: string; scriptureRef?: string; scriptureText?: string; image?: string; keyPrinciple?: string; duration?: string; challenges?: string[]; publishedAt?: string; featured?: boolean; isGold?: boolean; locked?: boolean; accessLocked?: boolean; accessAvailable?: boolean; accessReason?: string; accessExpiresAt?: string | null; nuggetAudioUrl?: string | null; audioUrl?: string | null };
+export type Nugget = { id: string; slug: string; title: string; number?: number; topic: string; tag?: string; book?: string; scriptureRef?: string; scriptureText?: string; image?: string; keyPrinciple?: string; details?: string | null; marketplaceApplication?: string; practicalActionPlan?: string[]; musicalAudioUrl?: string | null; duration?: string; challenges?: string[]; publishedAt?: string; featured?: boolean; isGold?: boolean; locked?: boolean; accessLocked?: boolean; accessAvailable?: boolean; accessReason?: string; accessExpiresAt?: string | null; nuggetAudioUrl?: string | null; audioUrl?: string | null };
 export type Topic = { id: number; name: string; slug: string; nuggetCount: number; categoryId?: number | null };
 export type Collection = { id: string; title: string; slug: string; description?: string; nuggetIds?: string[]; nuggetSlugs?: string[] };
 export type History = { nuggetId: string; progress?: number; lastOpenedAt?: string };
 export type SavedRecord = { nuggetId: string; createdAt?: string };
 type Catalog = { topics: Topic[]; categories: Topic[] };
 type Feed = { data: Nugget[]; access?: { premium?: boolean }; pagination?: { hasNextPage?: boolean; totalPages?: number } };
-type Archive = { nuggets: Nugget[]; topics: Topic[]; categories: Topic[]; collections: Collection[]; history: History[]; interests: string[]; following: string[]; saved: string[]; savedRecords: SavedRecord[]; savedError: string; premium: boolean; loading: boolean; error: string; reload: () => void };
+type Archive = { nuggets: Nugget[]; topics: Topic[]; categories: Topic[]; collections: Collection[]; history: History[]; interests: string[]; following: string[]; saved: string[]; savedRecords: SavedRecord[]; savedError: string; premium: boolean; loading: boolean; error: string; reload: () => void; updateSaved: (id: string, saved: boolean) => void };
 const ArchiveContext = createContext<Archive | null>(null);
 const empty = { nuggets: [] as Nugget[], topics: [] as Topic[], categories: [] as Topic[], collections: [] as Collection[], history: [] as History[], interests: [] as string[], following: [] as string[], saved: [] as string[], savedRecords: [] as SavedRecord[], savedError: '', premium: false };
 
@@ -78,8 +78,12 @@ export function ArchiveProvider({ children }: { children: ReactNode }) {
     void load();
     return () => { active = false; };
   }, [token, revision, sessionLoading, restoreError]);
+  const updateSaved = (id: string, saved: boolean) => {
+    if (!token || owner !== token) return;
+    setData(current => ({ ...current, saved: saved ? [...new Set([...current.saved, id])] : current.saved.filter(value => value !== id), savedRecords: saved ? [...current.savedRecords.filter(record => record.nuggetId !== id), { nuggetId: id, createdAt: new Date().toISOString() }] : current.savedRecords.filter(record => record.nuggetId !== id) }));
+  };
   const current = owner === token ? data : empty;
-  return <ArchiveContext.Provider value={{ ...current, loading: loading || sessionLoading || owner !== token, error: owner === token ? error : '', reload }}>{children}</ArchiveContext.Provider>;
+  return <ArchiveContext.Provider value={{ ...current, loading: loading || sessionLoading || owner !== token, error: owner === token ? error : '', reload, updateSaved }}>{children}</ArchiveContext.Provider>;
 }
 export function useArchive() {
   const value = useContext(ArchiveContext);

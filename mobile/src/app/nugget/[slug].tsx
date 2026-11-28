@@ -1,76 +1,63 @@
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
 import { brand } from '@/constants/brand';
 import { useSession } from '@/lib/session';
-import { useArchive, canPreview, plain, topicLabel, type Nugget } from '@/lib/archive';
-import { request } from '@/lib/api';
-import { MiniPlayer, usePlayback } from '@/lib/playback';
+import { topicLabel, useArchive } from '@/lib/archive';
+import { useTeaching, audioSource, teachingText } from '@/lib/teaching';
+import { usePlayback } from '@/lib/playback';
 import { Artwork, serif } from '@/components/archive/ArchiveUI';
-import SessionGate from '@/components/auth/SessionGate';
+import Shell from '@/components/archive/Shell';
+import TeachingActions from '@/components/teaching/TeachingActions';
+import TeachingText, { SectionTitle } from '@/components/teaching/TeachingText';
 
-export default function NuggetPreviewRoute() {
+export default function NuggetDetailsRoute() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  return <NuggetPreview key={slug} slug={slug || ''} />;
+  return <NuggetDetails key={slug} slug={slug || ''} />;
 }
-function NuggetPreview({ slug }: { slug: string }) {
-  const archive = useArchive();
-  const {session,loading,restoreError} = useSession();
-  const playback = usePlayback();
-  const [opened,setOpened] = useState<{ item:Nugget; owner?:string }|null>(null);
-  const [busy,setBusy] = useState(false);
-  const [error,setError] = useState('');
-  const item = archive.nuggets.find(n=>n.slug===slug);
-  const token = session?.token;
-  const detail = opened && opened.owner===token && (!opened.item.accessExpiresAt || Date.parse(opened.item.accessExpiresAt)>Date.now()) ? opened.item : null;
-  const allowed = !!item && canPreview(item,archive) && (item.accessAvailable!==false || !!detail);
-  const saved=!!item && archive.saved.includes(item.id);
-  if(loading || restoreError) return <SessionGate />;
-
-  async function openTeaching(kind?: 'commentary'|'musical') {
-    if(!item || !allowed || busy)return;
-    setBusy(true);setError('');
-    try {
-      // Opening this endpoint can consume an allowance. Only call after an explicit tap.
-      const result = detail || await request<Nugget>('/nuggets/'+encodeURIComponent(item.slug),{token});
-      if(!result?.id)throw new Error('Could not open this Nugget.');
-      setOpened({item:result,owner:token});
-      if(kind) {
-        const history=archive.history.find(h=>h.nuggetId===item.id);
-        await playback.play(result,kind,history?.progress || 0);
-      }
-    } catch(cause) {setError(cause instanceof Error?cause.message:'Could not open this teaching.');}
-    finally {setBusy(false);}
+function NuggetDetails({ slug }: { slug: string }) {
+  const archive=useArchive();
+  const {session}=useSession();
+  const {item,detail,eligible,allowed,busy,error,open,expired}=useTeaching(slug);
+  const playback=usePlayback();
+  const [audioError,setAudioError]=useState('');
+  const [starting,setStarting]=useState(false);
+  async function listen(kind:'commentary'|'musical'){
+    if(starting||!allowed)return;
+    setStarting(true);setAudioError('');
+    try { const result=detail || await open(); if(!result)return;
+      await playback.play(result,kind,archive.history.find(h=>h.nuggetId===result.id)?.progress || 0);router.push('/player');
+    } catch(cause){setAudioError(cause instanceof Error?cause.message:'Could not play audio.');}
+    finally{setStarting(false);}
   }
-  async function toggleSaved(){
-    if(!item)return;
-    if(!token){router.push('/login');return;}
-    setBusy(true);setError('');
-    try {
-      await request(saved?'/saved-nuggets/'+encodeURIComponent(item.id):'/saved-nuggets',{token,method:saved?'DELETE':'POST',...(saved?{}:{body:{nuggetId:item.id}})});
-      archive.reload();
-    }catch(cause){setError(cause instanceof Error?cause.message:'Could not update saved Nuggets.');}
-    finally{setBusy(false);}
-  }
-  return <SafeAreaView style={styles.safe}><StatusBar style="dark"/>
+  return <Shell active="Library">
     <ScrollView contentContainerStyle={styles.content}>
-      <Pressable onPress={()=>{if(router.canGoBack())router.back();else router.replace('/library');}} style={styles.back}><Text style={styles.link}>← Back</Text></Pressable>
-      {archive.loading && !item ? <ActivityIndicator color={brand.accent}/> : !item ? <Text style={styles.description}>{archive.error || 'This Nugget is unavailable.'}</Text> : <>
-        <Artwork image={item.image} style={styles.art}/>
-        <Text style={styles.category}>{topicLabel(item.topic || 'Wisdom')}</Text>
-        <Text style={styles.heading}>{item.title}</Text>
-        <Text style={styles.description}>{item.scriptureRef || item.book}{item.duration?' · '+item.duration:''}</Text>
-        {!allowed ? <View style={styles.card}><Text style={styles.cardText}>{item.accessAvailable===false && item.accessReason!=='PREMIUM_REQUIRED' ? 'This Nugget is not currently available under your access allowance.' : 'This Nugget is available to Premium members.'}</Text>{!session&&<Pressable onPress={()=>router.push('/login')} style={styles.primary}><Text style={styles.primaryText}>Sign In</Text></Pressable>}</View> : <>
-          {detail ? <View style={styles.card}>{!!plain(detail.scriptureText)&&<Text style={styles.scripture}>{plain(detail.scriptureText)}</Text>}{!!plain(detail.keyPrinciple)&&<Text style={styles.cardText}>{plain(detail.keyPrinciple)}</Text>}<Text style={styles.cardMeta}>Full reader coming in the next screen set.</Text></View> : <Pressable disabled={busy} onPress={()=>void openTeaching()} style={styles.primary}><Text style={styles.primaryText}>{busy?'Opening…':'Open Nugget'}</Text></Pressable>}
-          {(detail?.nuggetAudioUrl || !detail) && <Pressable disabled={busy} onPress={()=>void openTeaching('commentary')} style={styles.secondary}><Text style={styles.link}>▶ Listen to Commentary</Text></Pressable>}
-          {!!detail?.audioUrl && <Pressable disabled={busy} onPress={()=>void openTeaching('musical')} style={styles.secondary}><Text style={styles.link}>♫ Listen to Musical</Text></Pressable>}
-        </>}
-        <Pressable disabled={busy} onPress={()=>void toggleSaved()} style={styles.secondary}><Text style={styles.link}>{saved?'Remove from Saved':'Save Nugget'}</Text></Pressable>
-        {!!error&&<Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+      {!item ? <View style={styles.body}><Pressable onPress={()=>router.canGoBack()?router.back():router.replace('/library')} style={styles.back}><Text style={styles.link}>← Library</Text></Pressable>{archive.loading?<ActivityIndicator color={brand.accent}/>:<Text style={styles.bodyText}>{archive.error || 'This Nugget is unavailable.'}</Text>}</View> : <>
+        <View style={styles.hero}><Artwork image={item.image} style={StyleSheet.absoluteFill}/><View style={[StyleSheet.absoluteFill,styles.overlay]}/>
+          <Pressable accessibilityLabel="Go back" onPress={()=>router.canGoBack()?router.back():router.replace('/library')} style={styles.heroBack}><Text style={styles.heroBackText}>‹</Text></Pressable>
+          <View style={styles.heroText}><Text style={styles.eyebrow}>{item.number?'NUGGET #'+item.number+' · ':''}{topicLabel(item.topic || 'Wisdom')}</Text><Text accessibilityRole="header" style={styles.title}>{item.title}</Text><Text style={styles.heroMeta}>{item.scriptureRef}</Text></View>
+        </View>
+        <View style={styles.body}>
+          <TeachingActions key={(session?.user.id || 'guest')+':'+item.id} item={item} allowNote={!!detail && archive.premium}/>
+          {detail ? <>
+            <View style={styles.modeRow}><Pressable onPress={()=>router.push({pathname:'/reader/[slug]',params:{slug:item.slug}})} style={styles.primary}><Text style={styles.primaryText}>Read Wisdom</Text></Pressable><Pressable disabled={starting || !audioSource(detail,'commentary')} onPress={()=>void listen('commentary')} style={styles.outline}><Text style={styles.link}>▶ Listen</Text></Pressable></View>
+            {!!teachingText(detail.scriptureText)&&<View style={styles.scriptureCard}><Text style={styles.quote}>“{teachingText(detail.scriptureText)}”</Text><Text style={styles.reference}>{detail.scriptureRef}</Text></View>}
+            {!!teachingText(detail.keyPrinciple)&&<><SectionTitle>Key Principle</SectionTitle><TeachingText value={detail.keyPrinciple} preview/></>}
+            {!!teachingText(detail.marketplaceApplication)&&<><SectionTitle>Marketplace Application</SectionTitle><TeachingText value={detail.marketplaceApplication} preview/></>}
+            <Pressable onPress={()=>router.push({pathname:'/reader/[slug]',params:{slug:item.slug}})} style={styles.primary}><Text style={styles.primaryText}>Open Interactive Reader</Text></Pressable>
+            {(audioSource(detail,'commentary')||audioSource(detail,'musical'))&&<><SectionTitle>Listen to this Nugget</SectionTitle>
+              {(['commentary','musical'] as const).filter(kind=>!!audioSource(detail,kind)).map(kind=><Pressable key={kind} disabled={starting} onPress={()=>void listen(kind)} style={styles.audio}><Artwork image={item.image} style={styles.audioArt}/><View style={styles.audioInfo}><Text style={styles.audioTitle}>{kind==='commentary'?'Nugget Commentary':'Wisdom Musical'}</Text><Text style={styles.heroMeta}>{item.title}</Text></View><Text style={styles.audioPlay}>▶</Text></Pressable>)}
+            </>}
+          </> : <View style={styles.gate}>
+            {busy?<ActivityIndicator color={brand.accent}/>:<Text style={styles.gateText}>{expired?'Your access has expired.':!eligible?'This teaching requires Premium access.':!allowed?'This teaching is not currently available under your access allowance.':'Open this Nugget to view its teaching and available audio. Opening a new teaching may use one of your selections.'}</Text>}
+            {!busy&&allowed&&<Pressable onPress={()=>void open()} style={styles.primary}><Text style={styles.primaryText}>Open Nugget</Text></Pressable>}
+            {!session&&!eligible&&<Pressable onPress={()=>router.push('/login')} style={styles.primary}><Text style={styles.primaryText}>Sign In</Text></Pressable>}
+            {!!session&&!eligible&&<Text style={styles.gateText}>Manage your subscription on the Business Nuggets website.</Text>}
+          </View>}
+          {!!(error||audioError)&&<Text accessibilityRole="alert" style={styles.error}>{error||audioError}</Text>}
+        </View>
       </>}
-    </ScrollView><MiniPlayer/>
-  </SafeAreaView>;
+    </ScrollView>
+  </Shell>;
 }
-const styles=StyleSheet.create({safe:{flex:1,backgroundColor:brand.cream},content:{padding:16,gap:14,paddingBottom:28},back:{minHeight:40,justifyContent:'center'},link:{color:brand.accentOnCream,fontWeight:'700',fontSize:14},art:{height:210},category:{color:brand.accentOnCream,fontSize:11,fontWeight:'700',textTransform:'uppercase'},heading:{fontFamily:serif,fontSize:30,lineHeight:37,color:brand.ink,fontWeight:'700'},description:{color:brand.muted,fontSize:14,lineHeight:22},card:{backgroundColor:brand.surface,borderRadius:10,padding:16,gap:12},cardText:{color:brand.ivory,fontSize:15,lineHeight:24},cardMeta:{color:brand.lightMuted,fontSize:12},scripture:{color:brand.ivory,fontFamily:serif,fontSize:17,fontStyle:'italic',lineHeight:25},primary:{minHeight:48,backgroundColor:brand.accent,borderRadius:8,alignItems:'center',justifyContent:'center'},primaryText:{color:brand.dark,fontWeight:'700'},secondary:{borderColor:'#C8BAA5',borderWidth:1,minHeight:48,borderRadius:8,alignItems:'center',justifyContent:'center'},error:{color:'#9B2929',fontSize:14,lineHeight:22}});
+const styles=StyleSheet.create({content:{paddingBottom:24},hero:{height:270,backgroundColor:brand.dark,overflow:'hidden',justifyContent:'flex-end',padding:18},overlay:{backgroundColor:'rgba(8,8,8,.55)'},heroBack:{position:'absolute',top:10,left:12,width:44,height:44,alignItems:'center',justifyContent:'center',borderRadius:22,backgroundColor:'rgba(0,0,0,.45)'},heroBackText:{color:brand.ivory,fontSize:36,lineHeight:39},heroText:{gap:7},eyebrow:{color:'#FFC46B',fontSize:10,fontWeight:'700',textTransform:'uppercase'},title:{fontFamily:serif,fontSize:29,lineHeight:36,fontWeight:'700',color:brand.ivory},heroMeta:{color:brand.lightMuted,fontSize:12},body:{padding:16,gap:14},back:{minHeight:44,justifyContent:'center'},link:{color:brand.accentOnCream,fontWeight:'700'},bodyText:{color:brand.muted,lineHeight:22},modeRow:{flexDirection:'row',gap:10},primary:{flexGrow:1,minHeight:46,backgroundColor:brand.accent,borderRadius:8,paddingHorizontal:12,justifyContent:'center',alignItems:'center'},primaryText:{color:brand.dark,fontWeight:'700'},outline:{flex:1,minHeight:46,borderRadius:8,borderWidth:1,borderColor:'#C8BAA5',justifyContent:'center',alignItems:'center'},scriptureCard:{padding:16,backgroundColor:brand.surface,borderRadius:10,borderWidth:1,borderColor:'#4C3B25',gap:8},quote:{fontFamily:serif,fontStyle:'italic',color:brand.ivory,fontSize:17,lineHeight:26},reference:{fontSize:11,color:'#FFC46B',fontWeight:'700',textTransform:'uppercase'},gate:{backgroundColor:brand.surface,borderRadius:10,padding:16,gap:12},gateText:{color:brand.ivory,lineHeight:22,fontSize:14},error:{color:'#9B2929',lineHeight:21},audio:{flexDirection:'row',alignItems:'center',padding:10,gap:10,backgroundColor:brand.surface,borderRadius:8},audioArt:{height:56,width:56},audioInfo:{flex:1,minWidth:0,gap:5},audioTitle:{color:brand.ivory,fontWeight:'700'},audioPlay:{color:'#FFC46B',fontSize:23}});
