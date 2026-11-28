@@ -41,7 +41,7 @@ export default function ProfileScreen() {
     // Reload profile when the authenticated account changes, not on every context update.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
-  const avatar = photo?.owner === token ? imageUri(photo.url) : undefined;
+  const avatar = photo && photo.owner === token ? imageUri(photo.url) : undefined;
   async function logout() {
     if (busy) return;
     setBusy(true); setError('');

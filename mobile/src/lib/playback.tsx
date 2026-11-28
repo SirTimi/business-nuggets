@@ -84,7 +84,6 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     lastSaved.current = -1;
     pending.current = progress > 0 && progress < 100 ? progress : null;
     player.replace(uri);
-    player.setPlaybackRate(speed);
     setTrack(next);
     if (pending.current === null) player.play();
   }

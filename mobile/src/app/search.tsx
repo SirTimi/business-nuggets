@@ -25,7 +25,7 @@ export default function SearchScreen() {
       return words.every(word => text.includes(word));
     });
   }, [nuggets, search]);
-  const suggestions = search ? [...new Set(matches.map(n => [n.scriptureRef, n.title].filter(Boolean).join(' — ')))].slice(0, 3) : [];
+  const suggestions = search ? matches.slice(0, 3) : [];
   function choose(value: string) { setQuery(value); setShowSuggestions(false); }
 
   return <Shell active="Search">
@@ -45,9 +45,9 @@ export default function SearchScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={<View style={styles.header}>
           {showSuggestions && suggestions.length > 0 && <View style={styles.suggestions}>
-            {suggestions.map((value, i) => <Pressable key={value} onPress={() => choose(matches[i]?.title || value)} style={styles.suggestion}>
+            {suggestions.map(item => <Pressable key={item.id} onPress={() => choose(item.title)} style={styles.suggestion}>
               <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={14} tintColor={brand.lightMuted} />
-              <Text numberOfLines={2} style={styles.suggestionText}>{value}</Text>
+              <Text numberOfLines={2} style={styles.suggestionText}>{[item.scriptureRef, item.title].filter(Boolean).join(' — ')}</Text>
             </Pressable>)}
           </View>}
           <Text accessibilityRole="header" style={styles.heading}>Explore Biblical Search Terms</Text>
