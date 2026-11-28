@@ -58,7 +58,7 @@ export default function ProfileScreen() {
         <Text accessibilityRole="header" style={styles.name}>{session.user.name}</Text>
         <Text style={styles.membership}>{membership(session.user)}</Text>
       </View>
-      <View style={styles.menu}>{menu.map(item => <Pressable key={item.section} accessibilityRole="button" onPress={() => router.push({ pathname: '/settings/[section]', params: { section: item.section } })} style={styles.row}>
+      <View style={styles.menu}><Pressable accessibilityRole="button" onPress={()=>router.push("/notifications")} style={styles.row}><SymbolView name={{ios:"bell",android:"notifications",web:"notifications"}} size={19} tintColor="#FFC46B"/><Text style={styles.rowText}>Notifications</Text><Text style={styles.chevron}>›</Text></Pressable>{menu.map(item => <Pressable key={item.section} accessibilityRole="button" onPress={() => item.section === 'interests' ? router.push({pathname:'/onboarding',params:{edit:'1'}}) : router.push({ pathname: '/settings/[section]', params: { section: item.section } })} style={styles.row}>
         <SymbolView name={item.icon} tintColor="#FFC46B" size={19} /><Text style={styles.rowText}>{item.label}</Text><Text style={styles.chevron}>›</Text>
       </Pressable>)}
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => Alert.alert('Sign out?', 'You can sign in again at any time.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign Out', style: 'destructive', onPress: () => void logout() }])} style={[styles.row, styles.last]}>

@@ -39,7 +39,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [error, setError] = useState('');
 
   if (loading || restoreError) return <SessionGate />;
-  if (session) return <Redirect href="/home" />;
+  if (session) return <Redirect href={registering ? "/onboarding" : "/home"} />;
 
   async function submit() {
     if (busy) return;

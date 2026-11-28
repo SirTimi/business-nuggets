@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { brand } from '@/constants/brand';
 import { slugify } from '@/lib/discovery';
+import { rankPersonalizedNuggets } from '@/lib/personalization';
 import { useSession } from '@/lib/session';
 import { topicLabel, useArchive } from '@/lib/archive';
 import { ArchiveState, Artwork, Chip, Heading, NuggetCard, openNugget, serif } from '@/components/archive/ArchiveUI';
@@ -10,8 +11,8 @@ import Shell from '@/components/archive/Shell';
 export default function HomeScreen() {
   const { session } = useSession();
   const archive = useArchive();
-  const { nuggets, history, interests, following, categories, topics, loading, reload } = archive;
-  const signals = [...following, ...interests].map(s => s.toLowerCase());
+  const { nuggets, history, interests, wisdomNeeds, following, categories, topics, loading, reload } = archive;
+  const signals = [...following, ...interests, ...wisdomNeeds].map(s => s.toLowerCase());
   const personalized = nuggets.filter(n => signals.some(s => s && [n.topic, n.tag, n.title, ...(n.challenges || [])].join(' ').toLowerCase().includes(s)));
   const recentHistory = [...history].sort((a,b) => (b.lastOpenedAt || '').localeCompare(a.lastOpenedAt || '')).find(h => (h.progress || 0) < 100 && nuggets.some(n => n.id === h.nuggetId));
   const resume = nuggets.find(n => n.id === recentHistory?.nuggetId);
@@ -19,7 +20,7 @@ export default function HomeScreen() {
   const needs = [...new Set(nuggets.flatMap(n => n.challenges || []))].slice(0,8);
   const primaryFollowing = following.find(topic => nuggets.some(n => n.topic?.trim().toLowerCase() === topic.trim().toLowerCase() && n.id !== resume?.id));
   const followItems = (primaryFollowing ? nuggets.filter(n => n.topic?.trim().toLowerCase() === primaryFollowing.trim().toLowerCase()) : personalized).filter(n => n.id !== resume?.id).slice(0, 6);
-  const suggested = (personalized.length ? [...personalized, ...nuggets.filter(n => !personalized.includes(n))] : nuggets).filter(n => n.id !== resume?.id && !followItems.some(f => f.id === n.id)).slice(0,4);
+  const suggested = rankPersonalizedNuggets(nuggets.filter(n => n.id !== resume?.id && !followItems.some(f => f.id === n.id)), { interests, wisdomNeeds }, following, 4);
   const coreTopics = categories.length ? categories : topics;
   function search(query: string) { router.push({ pathname: '/search', params: { q: query } }); }
   function browseTopic(name: string, isCategory: boolean) { const record = (isCategory ? categories : topics).find(t=>t.name===name); router.push({pathname:'/topic/[slug]',params:{slug:record?.slug || slugify(name),kind:isCategory?'category':'topic'}}); }

@@ -9,9 +9,9 @@ export type History = { nuggetId: string; progress?: number; lastOpenedAt?: stri
 export type SavedRecord = { nuggetId: string; createdAt?: string };
 type Catalog = { topics: Topic[]; categories: Topic[] };
 type Feed = { data: Nugget[]; access?: { premium?: boolean }; pagination?: { hasNextPage?: boolean; totalPages?: number } };
-type Archive = { nuggets: Nugget[]; topics: Topic[]; categories: Topic[]; collections: Collection[]; history: History[]; interests: string[]; following: string[]; saved: string[]; savedRecords: SavedRecord[]; savedError: string; premium: boolean; loading: boolean; error: string; reload: () => void; updateSaved: (id: string, saved: boolean) => void; markOpened: (item: Nugget) => void; updateFollowing: (topic: string, following: boolean) => void; followingError: string };
+type Archive = { nuggets: Nugget[]; topics: Topic[]; categories: Topic[]; collections: Collection[]; history: History[]; interests: string[]; wisdomNeeds: string[]; following: string[]; saved: string[]; savedRecords: SavedRecord[]; savedError: string; premium: boolean; loading: boolean; error: string; reload: () => void; updateSaved: (id: string, saved: boolean) => void; markOpened: (item: Nugget) => void; updateFollowing: (topic: string, following: boolean) => void; followingError: string };
 const ArchiveContext = createContext<Archive | null>(null);
-const empty = { nuggets: [] as Nugget[], topics: [] as Topic[], categories: [] as Topic[], collections: [] as Collection[], history: [] as History[], interests: [] as string[], following: [] as string[], followingError: '', saved: [] as string[], savedRecords: [] as SavedRecord[], savedError: '', premium: false };
+const empty = { nuggets: [] as Nugget[], topics: [] as Topic[], categories: [] as Topic[], collections: [] as Collection[], history: [] as History[], interests: [] as string[], wisdomNeeds: [] as string[], following: [] as string[], followingError: '', saved: [] as string[], savedRecords: [] as SavedRecord[], savedError: '', premium: false };
 
 export function topicLabel(name: string) {
   return name.replace(/^\s*B\d{2,3}T\d{2,3}(?:\s*[-–—:.)]\s*|\s+)(?=\S)/i, '').replace(/^\s*\d{1,4}(?:[.)]\s*|\s*[-–—:]\s*|(?<=\b0\d)\s+)(?=\S)/, '').trim() || name;
@@ -72,7 +72,7 @@ export function ArchiveProvider({ children }: { children: ReactNode }) {
           token ? request<SavedRecord[]>('/saved-nuggets', { token }).catch(() => { savedError = 'Could not load saved Nuggets. Please retry.'; return []; }) : Promise.resolve([]),
         ]);
         if (!active) return;
-        setData({ ...feed, topics: Array.isArray(catalog?.topics) ? catalog.topics : [], categories: Array.isArray(catalog?.categories) ? catalog.categories : [], collections: Array.isArray(collections) ? collections : [], history: Array.isArray(history) ? history : [], interests: [...(Array.isArray(prefs?.interests) ? prefs.interests : []), ...(Array.isArray(prefs?.wisdomNeeds) ? prefs.wisdomNeeds : [])], following: Array.isArray(following) ? following.map(x => typeof x === 'string' ? x : x.topic).filter(Boolean) : [], saved: Array.isArray(saved) ? saved.map(x => x.nuggetId) : [], savedRecords: Array.isArray(saved) ? saved : [], savedError, followingError });
+        setData({ ...feed, topics: Array.isArray(catalog?.topics) ? catalog.topics : [], categories: Array.isArray(catalog?.categories) ? catalog.categories : [], collections: Array.isArray(collections) ? collections : [], history: Array.isArray(history) ? history : [], interests: Array.isArray(prefs?.interests) ? prefs.interests : [], wisdomNeeds: Array.isArray(prefs?.wisdomNeeds) ? prefs.wisdomNeeds : [], following: Array.isArray(following) ? following.map(x => typeof x === 'string' ? x : x.topic).filter(Boolean) : [], saved: Array.isArray(saved) ? saved.map(x => x.nuggetId) : [], savedRecords: Array.isArray(saved) ? saved : [], savedError, followingError });
       } catch (cause) { if (active) setError(cause instanceof Error ? cause.message : 'Could not load the library.'); }
       finally { if (active) setLoading(false); }
     }

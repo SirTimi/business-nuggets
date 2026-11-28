@@ -18,7 +18,7 @@ export default function FullPlayer() {
   const playback=usePlayback();
   const archive=useArchive();
   const {session,loading,restoreError}=useSession();
-  const [showQueue,setShowQueue]=useState(false);
+  
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   const [width,setWidth]=useState(0);
@@ -26,7 +26,7 @@ export default function FullPlayer() {
   useEffect(() => () => { requestId.current++; }, [session?.token]);
   const {track,playing,currentTime,duration,speed,repeating}=playback;
   const available=track?archive.nuggets.filter(item=>item.id===track.item.id || (canPreview(item,archive)&&!item.locked&&!item.accessLocked&&item.accessAvailable!==false&&isCurrentAccess(item)&&!!audioSource(item,track.kind))):[];
-  const queue=playback.seriesIds.length?playback.seriesIds.flatMap(id=>available.find(n=>n.id===id)|| (track && track.item.id===id?track.item:[])):available;
+  const queue=playback.queueActive?playback.seriesIds.flatMap(id=>available.find(n=>n.id===id)|| (track && track.item.id===id?track.item:[])):available;
   const index=queue.findIndex(item=>item.id===track?.item.id);
   const percent=duration>0?Math.min(100,Math.max(0,currentTime/duration*100)):0;
   function collapse(){requestId.current++;if(router.canGoBack())router.back();else router.replace('/library');}
@@ -41,7 +41,7 @@ export default function FullPlayer() {
       const result=await request<Nugget>('/nuggets/'+encodeURIComponent(item.slug),{token:session?.token});
       if(requestId.current!==id)return;
       if(result?.id!==item.id||!isCurrentAccess(result))throw new Error('This track is not available.');
-      await playback.play(result,track.kind,0,playback.seriesIds.length>0);
+      await playback.play(result,track.kind,0,playback.queueActive);
     }catch(cause){if(requestId.current===id)setError(cause instanceof Error?cause.message:'Could not load track.');}
     finally{if(requestId.current===id)setBusy(false);}
   }
@@ -50,7 +50,7 @@ export default function FullPlayer() {
   return <SafeAreaView style={styles.safe}><StatusBar style="dark"/>
     <View style={styles.header}><Pressable accessibilityLabel="Minimize player" onPress={collapse} style={styles.headerButton}><Text style={styles.headerIcon}>⌄</Text></Pressable>
       <Text style={styles.eyebrow}>NOW PLAYING</Text>
-      <Pressable accessibilityLabel="Playback options" onPress={()=>setShowQueue(value=>!value)} style={styles.headerButton}><Text style={styles.headerIcon}>•••</Text></Pressable>
+      <Pressable accessibilityLabel="Playback options" onPress={()=>router.push('/queue')} style={styles.headerButton}><Text style={styles.headerIcon}>•••</Text></Pressable>
     </View>
     {!track?<View style={styles.empty}><Text style={[styles.title,{color:brand.ink}]}>Nothing playing</Text><Text style={styles.subtle}>Choose a Nugget from the Library to start listening.</Text><Pressable onPress={()=>router.replace('/library')} style={styles.back}><Text style={styles.link}>Browse Library</Text></Pressable></View>:
       <ScrollView contentContainerStyle={styles.content}>
@@ -75,9 +75,8 @@ export default function FullPlayer() {
             <Pressable accessibilityLabel="Next track" disabled={busy||index<0||index>=queue.length-1} onPress={()=>step(1)} style={styles.small}><Text style={[styles.controlText,(busy||index<0||index>=queue.length-1)&&styles.disabled]}>▶|</Text></Pressable>
             <Pressable accessibilityLabel="Repeat track" accessibilityState={{selected:repeating}} onPress={()=>playback.setRepeat(!repeating)} style={styles.small}><Text style={[styles.controlText,repeating&&styles.selected]}>↻</Text></Pressable>
           </View>
-          <Pressable onPress={()=>setShowQueue(value=>!value)} style={styles.queueButton}><Text style={styles.queueText}>{showQueue?'Hide Queue':'Show Queue'} · {queue.length} available</Text></Pressable>
+          <Pressable onPress={()=>setShowQueue(value=>!value)} style={styles.queueButton}><Text style={styles.queueText}>Open Listening Queue</Text></Pressable>
         </View>
-        {showQueue&&<View style={styles.queue}><Text style={styles.queueHeading}>Listening Queue</Text><Text style={styles.subtle}>Only currently accessible tracks are included.</Text>{queue.map(item=><Pressable key={item.id} disabled={busy||item.id===track.item.id} onPress={()=>void switchTrack(item)} style={styles.queueRow}><Artwork image={item.image} style={styles.queueArt}/><Text numberOfLines={2} style={styles.queueTitle}>{item.title}</Text><Text style={styles.link}>{item.id===track.item.id?'Playing':'▶'}</Text></Pressable>)}</View>}
         <TeachingActions key={(session?.user.id||'guest')+':'+track.item.id} item={track.item} allowNote={archive.premium}/>
         <Pressable accessibilityLabel="Offline download availability" onPress={()=>Alert.alert('Offline listening','Downloads are not yet enabled in this build.')} style={styles.back}><Text style={styles.link}>↓ Download availability</Text></Pressable>
         <Pressable onPress={()=>router.push({pathname:'/reader/[slug]',params:{slug:track.item.slug}})} style={styles.back}><Text style={styles.link}>Open Interactive Reader View</Text></Pressable>
