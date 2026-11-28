@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -13,12 +13,11 @@ import SessionGate from '@/components/auth/SessionGate';
 
 export default function OnboardingRoute(){
  const {session,loading,restoreError}=useSession();
- const {edit}=useLocalSearchParams<{edit?:string}>();
  if(loading||restoreError)return <SessionGate/>;
  if(!session)return <Redirect href="/login"/>;
- return <Onboarding key={session.user.id} token={session.token} editing={edit==='1'}/>;
+ return <Onboarding key={session.user.id} token={session.token}/>;
 }
-function Onboarding({token,editing}:{token:string;editing:boolean}){
+function Onboarding({token}:{token:string}){
  const archive=useArchive();
  const [prefs,setPrefs]=useState<UserPreferences>({interests:[],wisdomNeeds:[]});
  const [nuggets,setNuggets]=useState<Nugget[]>([]);
@@ -72,7 +71,7 @@ function Onboarding({token,editing}:{token:string;editing:boolean}){
    </>:<Pressable onPress={()=>setAttempt(n=>n+1)} style={styles.secondary}><Text style={styles.link}>Retry loading choices</Text></Pressable>}
    {!!error&&<Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
   </ScrollView>
-  <View style={styles.footer}><Pressable disabled={saving} onPress={()=>router.replace(editing?'/onboarding-complete':'/onboarding-complete')} style={styles.secondary}><Text style={styles.link}>Skip for now</Text></Pressable><Pressable disabled={saving||!ready||!prefs.interests.length} onPress={()=>void save()} style={[styles.button,(saving||!ready||!prefs.interests.length)&&{opacity:.45}]}><Text style={styles.buttonText}>{saving?'Saving…':'Save & Continue'}</Text></Pressable></View>
+  <View style={styles.footer}><Pressable disabled={saving} onPress={()=>router.replace('/onboarding-complete')} style={styles.secondary}><Text style={styles.link}>Skip for now</Text></Pressable><Pressable disabled={saving||!ready||!prefs.interests.length} onPress={()=>void save()} style={[styles.button,(saving||!ready||!prefs.interests.length)&&{opacity:.45}]}><Text style={styles.buttonText}>{saving?'Saving…':'Save & Continue'}</Text></Pressable></View>
  </SafeAreaView>;
 }
 const styles=StyleSheet.create({safe:{flex:1,backgroundColor:brand.cream},content:{padding:20,paddingTop:30,gap:14,paddingBottom:24},step:{alignSelf:'center',backgroundColor:brand.accent,color:brand.dark,fontWeight:'700',fontSize:11,paddingHorizontal:12,paddingVertical:6,borderRadius:20},caption:{textAlign:'center',color:brand.muted,fontSize:12},title:{fontFamily:serif,color:brand.ink,fontSize:32,fontWeight:'700',textAlign:'center',marginTop:10},description:{color:brand.muted,lineHeight:22,textAlign:'center',fontSize:14},heading:{fontFamily:serif,color:brand.ink,fontSize:21,fontWeight:'700',marginTop:12},chips:{flexDirection:'row',flexWrap:'wrap',gap:8},panel:{backgroundColor:brand.surface,borderRadius:12,padding:15,gap:12},panelTitle:{fontFamily:serif,fontSize:20,color:brand.ivory,fontWeight:'700'},panelText:{color:brand.lightMuted,fontSize:12,lineHeight:18},choice:{flexDirection:'row',gap:10,borderWidth:1,borderColor:'#39332C',borderRadius:8,padding:12,backgroundColor:'#181818'},selected:{borderColor:brand.accent,backgroundColor:'#34291B'},check:{width:20,height:20,borderWidth:1,borderColor:brand.lightMuted,borderRadius:4,alignItems:'center',justifyContent:'center'},checked:{backgroundColor:brand.accent,borderColor:brand.accent},checkText:{color:brand.dark,fontWeight:'700'},choiceTitle:{color:brand.ivory,fontSize:14,lineHeight:20},error:{color:'#9B2929',fontSize:13},footer:{flexDirection:'row',gap:10,padding:16,borderTopWidth:1,borderTopColor:'#D8CFC1'},secondary:{minHeight:48,paddingHorizontal:12,justifyContent:'center',alignItems:'center'},link:{color:brand.accentOnCream,fontWeight:'700'},button:{flex:1,minHeight:48,borderRadius:8,backgroundColor:brand.accent,alignItems:'center',justifyContent:'center'},buttonText:{color:brand.dark,fontWeight:'700'}});

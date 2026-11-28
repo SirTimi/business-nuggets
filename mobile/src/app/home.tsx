@@ -28,6 +28,7 @@ export default function HomeScreen() {
     <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={brand.accent} colors={[brand.accent]} />}>
       {session ? <View style={styles.memberHeader}>
         <View style={{ flex: 1 }}><Text style={styles.eyebrow}>SHALOM, {session.user.name.split(' ')[0].toUpperCase()}</Text><Text style={styles.welcome}>Welcome Back</Text></View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={()=>router.push('/notifications')} style={styles.avatar}><Text style={styles.avatarText}>♧</Text></Pressable>
         <Pressable accessibilityLabel="Profile" onPress={() => router.push('/profile')} style={styles.avatar}><Text style={styles.avatarText}>{session.user.name.charAt(0).toUpperCase()}</Text></Pressable>
       </View> : <>
         <View style={styles.header}><View style={styles.logo}><View style={styles.mark}><Text style={styles.markText}>B</Text></View><View><Text style={styles.logoText}>BUSINESS NUGGETS</Text><Text style={styles.logoTag}>from the Bible</Text></View></View><Pressable onPress={() => router.push('/login')} style={styles.login}><Text style={styles.loginText}>Login</Text></Pressable></View>

@@ -37,3 +37,7 @@ The cream detail/reader/player surfaces use the existing teaching API, enforce t
 ### Collection, topic and challenge details
 
 Library and Home discovery links open the new detail routes. Collections preserve published unit order and show a total only when all duration labels can be parsed. Play All queues currently accessible commentary and refreshes the feed before automatic advancement; it does not spend new selections. Topic follows use the account API; collection and challenge follows are device-local (as on the website) and do not sync across devices. Topic subtopics and related challenges are derived from the actual archive. Native testing, lint and TypeScript validation remain pending.
+
+### Onboarding, queue and notifications
+
+Registration opens the same category and five-Nugget preference selection used on the web, followed by the confirmation screen. Login still opens Home. Both preference arrays are saved via /users/me/preferences; the ranking weights match the web helper. The queue is shared with the audio provider and supports search/add, accessible up/down reordering, removal and clear without stopping the current track. Automatic progression rechecks access. The notification inbox uses the existing API with read/unread, mark-all-read, refresh and supported native destinations; unsupported destinations display the message. Native push delivery is separate. Native runtime and TypeScript checks remain pending.

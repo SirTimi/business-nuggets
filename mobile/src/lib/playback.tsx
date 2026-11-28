@@ -88,7 +88,7 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     if (!uri || !/^https?:\/\//i.test(uri)) throw new Error('Audio is unavailable for this teaching.');
     const next = {item,kind,uri,owner};
     if (!valid(next)) throw new Error('This teaching’s access period has expired.');
-    if (currentTrack?.item.id===item.id && currentTrack.kind===kind) { player.play(); return; }
+    if (currentTrack?.item.id===item.id && currentTrack.kind===kind) { generation.current++; pending.current=null; if (status.duration > 0 && status.currentTime >= status.duration - 0.1) await player.seekTo(0); player.play(); return; }
     player.pause();
     generation.current++;
     lastSaved.current = -1;
@@ -167,7 +167,8 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
   function toggle() {
     if (!currentTrack) return;
     if (!valid(currentTrack)) { close(); return; }
-    if (pending.current !== null) { generation.current++; pending.current = null; }
+    generation.current++;
+    if (pending.current !== null) pending.current = null;
     if (status.playing) player.pause(); else if (status.duration > 0 && status.currentTime >= status.duration - 0.1) { const attempt = generation.current; void player.seekTo(0).then(() => { if (attempt === generation.current && valid(currentTrack)) player.play(); }).catch(() => {}); } else player.play();
   }
   return <Context.Provider value={{seriesIds,queueActive,addToQueue,removeFromQueue,moveInQueue,clearQueue,seriesError,playSeries,repeating,setRepeat,seek,speed,setSpeed,track:currentTrack,playing:status.playing,currentTime:status.currentTime,duration:status.duration,play,toggle,close}}>{children}</Context.Provider>;
