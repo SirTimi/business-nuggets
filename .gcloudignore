@@ -11,3 +11,4 @@ coverage
 **/dist
 *.tsbuildinfo
 npm-debug.log*
+mobile

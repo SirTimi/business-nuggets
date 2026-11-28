@@ -1,56 +1,26 @@
-# Welcome to your Expo app 👋
+# Business Nuggets mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo SDK 58 / React Native. The mobile app uses the existing Business Nuggets API and is independent of the Next.js web build.
 
-## Get started
+## Run on Android / iOS
 
-1. Install dependencies
+From `mobile/`:
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm ci
+npx expo-doctor
+npx tsc --noEmit
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Use an SDK-compatible Expo Go or development build. The public production API URL is the default; to use a test backend, set `EXPO_PUBLIC_API_URL` in `.env.local` (no secrets in EXPO_PUBLIC variables). Native login uses bearer authentication and SecureStore. The web preview is not the target: its token is in memory only and the backend may reject browser CORS requests.
 
-### Other setup steps
+## Implemented
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- Dark sign-in and account creation matching the supplied reference with the current brand orange.
+- Password visibility, registration confirmation and legal-policy links.
+- Real login, registration, password reset request and logout API integration.
+- Secure native session restoration; expired sessions are cleared and temporary network failures allow retry.
+- Cream password recovery screen and minimal authenticated home shell.
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The home feed, onboarding, full reset flow (reset email opens the existing web flow), native admin 2FA, app icon and production release settings are future work. Do not use a real customer account for development testing without authorization.

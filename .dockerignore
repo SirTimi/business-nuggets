@@ -7,3 +7,4 @@ backend
 .env.*
 *.tsbuildinfo
 npm-debug.log*
+mobile
