@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,6 +23,7 @@ export default function FullPlayer() {
   const [busy,setBusy]=useState(false);
   const [width,setWidth]=useState(0);
   const requestId=useRef(0);
+  useEffect(() => () => { requestId.current++; }, [session?.token]);
   const {track,playing,currentTime,duration,speed,repeating}=playback;
   const queue=track?archive.nuggets.filter(item=>item.id===track.item.id || (canPreview(item,archive)&&!item.locked&&!item.accessLocked&&item.accessAvailable!==false&&isCurrentAccess(item)&&!!audioSource(item,track.kind))):[];
   const index=queue.findIndex(item=>item.id===track?.item.id);
@@ -50,7 +51,7 @@ export default function FullPlayer() {
       <Text style={styles.eyebrow}>NOW PLAYING</Text>
       <Pressable accessibilityLabel="Playback options" onPress={()=>setShowQueue(value=>!value)} style={styles.headerButton}><Text style={styles.headerIcon}>•••</Text></Pressable>
     </View>
-    {!track?<View style={styles.empty}><Text style={styles.title}>Nothing playing</Text><Text style={styles.subtle}>Choose a Nugget from the Library to start listening.</Text><Pressable onPress={()=>router.replace('/library')} style={styles.back}><Text style={styles.link}>Browse Library</Text></Pressable></View>:
+    {!track?<View style={styles.empty}><Text style={[styles.title,{color:brand.ink}]}>Nothing playing</Text><Text style={styles.subtle}>Choose a Nugget from the Library to start listening.</Text><Pressable onPress={()=>router.replace('/library')} style={styles.back}><Text style={styles.link}>Browse Library</Text></Pressable></View>:
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.panel}>
           <Artwork image={track.item.image} style={styles.art}/>

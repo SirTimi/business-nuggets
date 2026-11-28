@@ -9,7 +9,7 @@ export type History = { nuggetId: string; progress?: number; lastOpenedAt?: stri
 export type SavedRecord = { nuggetId: string; createdAt?: string };
 type Catalog = { topics: Topic[]; categories: Topic[] };
 type Feed = { data: Nugget[]; access?: { premium?: boolean }; pagination?: { hasNextPage?: boolean; totalPages?: number } };
-type Archive = { nuggets: Nugget[]; topics: Topic[]; categories: Topic[]; collections: Collection[]; history: History[]; interests: string[]; following: string[]; saved: string[]; savedRecords: SavedRecord[]; savedError: string; premium: boolean; loading: boolean; error: string; reload: () => void; updateSaved: (id: string, saved: boolean) => void };
+type Archive = { nuggets: Nugget[]; topics: Topic[]; categories: Topic[]; collections: Collection[]; history: History[]; interests: string[]; following: string[]; saved: string[]; savedRecords: SavedRecord[]; savedError: string; premium: boolean; loading: boolean; error: string; reload: () => void; updateSaved: (id: string, saved: boolean) => void; markOpened: (item: Nugget) => void };
 const ArchiveContext = createContext<Archive | null>(null);
 const empty = { nuggets: [] as Nugget[], topics: [] as Topic[], categories: [] as Topic[], collections: [] as Collection[], history: [] as History[], interests: [] as string[], following: [] as string[], saved: [] as string[], savedRecords: [] as SavedRecord[], savedError: '', premium: false };
 
@@ -82,8 +82,12 @@ export function ArchiveProvider({ children }: { children: ReactNode }) {
     if (!token || owner !== token) return;
     setData(current => ({ ...current, saved: saved ? [...new Set([...current.saved, id])] : current.saved.filter(value => value !== id), savedRecords: saved ? [...current.savedRecords.filter(record => record.nuggetId !== id), { nuggetId: id, createdAt: new Date().toISOString() }] : current.savedRecords.filter(record => record.nuggetId !== id) }));
   };
+  const markOpened = (item: Nugget) => {
+    if (owner !== token) return;
+    setData(current => ({ ...current, nuggets: current.nuggets.map(n => n.id === item.id ? { ...n, locked: false, accessLocked: false, accessAvailable: true, accessExpiresAt: item.accessExpiresAt, nuggetAudioUrl: item.nuggetAudioUrl, audioUrl: item.audioUrl, musicalAudioUrl: item.musicalAudioUrl } : n) }));
+  };
   const current = owner === token ? data : empty;
-  return <ArchiveContext.Provider value={{ ...current, loading: loading || sessionLoading || owner !== token, error: owner === token ? error : '', reload, updateSaved }}>{children}</ArchiveContext.Provider>;
+  return <ArchiveContext.Provider value={{ ...current, loading: loading || sessionLoading || owner !== token, error: owner === token ? error : '', reload, updateSaved, markOpened }}>{children}</ArchiveContext.Provider>;
 }
 export function useArchive() {
   const value = useContext(ArchiveContext);

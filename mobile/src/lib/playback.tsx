@@ -95,7 +95,7 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     if (!currentTrack) return;
     if (!valid(currentTrack)) { close(); return; }
     if (pending.current !== null) { generation.current++; pending.current = null; }
-    if (status.playing) player.pause(); else if (status.duration > 0 && status.currentTime >= status.duration - 0.1) { void player.seekTo(0).then(() => { if (valid(currentTrack)) player.play(); }).catch(() => {}); } else player.play();
+    if (status.playing) player.pause(); else if (status.duration > 0 && status.currentTime >= status.duration - 0.1) { const attempt = generation.current; void player.seekTo(0).then(() => { if (attempt === generation.current && valid(currentTrack)) player.play(); }).catch(() => {}); } else player.play();
   }
   return <Context.Provider value={{repeating,setRepeat,seek,speed,setSpeed,track:currentTrack,playing:status.playing,currentTime:status.currentTime,duration:status.duration,play,toggle,close}}>{children}</Context.Provider>;
 }

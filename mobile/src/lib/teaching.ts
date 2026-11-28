@@ -14,7 +14,7 @@ export function teachingText(value?: string | null) {
   return (value || '').replace(/\r\n?/g, '\n').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
     .replace(/<br\s*\/?\s*>/gi, '\n').replace(/<li\b[^>]*>/gi, '• ')
     .replace(/<\/(?:p|div|section|h[1-6]|blockquote|li|ul|ol)>/gi, '\n\n')
-    .replace(/<[^>]*>/g, '').replace(/&(?:nbsp|amp|quot|apos|lt|gt|#39);/gi, entity => ({'&nbsp;':' ', '&amp;':'&', '&quot;':'"', '&apos;':"'", '&#39;':"'", '&lt;':'<', '&gt;':'>'}[entity.toLowerCase()] || entity))
+    .replace(/<[^>]*>/g, '').replace(/&(?:nbsp|amp|quot|apos|lt|gt|#39);/gi, entity => (({ '&nbsp;':' ', '&amp;':'&', '&quot;':'"', '&apos;':"'", '&#39;':"'", '&lt;':'<', '&gt;':'>' } as Record<string,string>)[entity.toLowerCase()] || entity))
     .replace(/^#{1,6}\s+/gm, '').replace(/\n{3,}/g, '\n\n').trim();
 }
 export function useTeaching(slug: string, reader = false) {
@@ -32,7 +32,7 @@ export function useTeaching(slug: string, reader = false) {
   useEffect(() => { active.current = true; return () => { active.current = false; generation.current++; }; }, []);
   useEffect(() => { generation.current++; running.current = false; setOpened(null); setBusy(false); setError(''); setExpired(false); }, [slug, token]);
   const eligible = !!item && (reader ? !!token && archive.premium : canPreview(item, archive));
-  const detail = eligible && opened?.owner === token && opened?.item.slug === slug && !expired && isCurrentAccess(opened.item) ? opened.item : null;
+  const detail = eligible && opened && opened.owner === token && opened.item.slug === slug && !expired && isCurrentAccess(opened.item) ? opened.item : null;
   const allowed = eligible && (item?.accessAvailable !== false || !!detail);
   const open = useCallback(async () => {
     if (!item || !allowed || running.current) return null;
@@ -46,6 +46,7 @@ export function useTeaching(slug: string, reader = false) {
       if (result?.id !== item.id || result.slug !== slug) throw new Error('Could not verify this Nugget.');
       if (!isCurrentAccess(result)) throw new Error('This teaching’s access period has expired.');
       setOpened({ owner: token, item: result });
+      archive.markOpened(result);
       return result;
     } catch (cause) {
       if (active.current && generation.current === id) setError(cause instanceof Error ? cause.message : 'Could not open this teaching.');
@@ -53,7 +54,7 @@ export function useTeaching(slug: string, reader = false) {
     } finally {
       if (active.current && generation.current === id) { running.current = false; setBusy(false); }
     }
-  }, [item, allowed, detail, slug, token]);
+  }, [item, allowed, detail, slug, token, archive.markOpened]);
   // Already granted content can be read on entry. Never automatically consume a new allowance.
   const attempted = useRef('');
   useEffect(() => {

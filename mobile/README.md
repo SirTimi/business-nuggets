@@ -29,3 +29,7 @@ Native build, lint, typecheck, authentication, real-data and audio tests must be
 ### Search, Saved and Profile
 
 Search suggestions and suggested terms use published catalog data (not measured search popularity). Saved Nuggets show real save dates and filter by topic. Profile reads account and photo details, links to personal details, interests, following topics, playback speed, download and notification settings. Personal details, interests, following and bookmark removal use existing APIs. Playback speed is stored on the native device; offline downloads, automatic next track, native push preferences, and following authors are not implemented. The backend currently supports following topics. Test these flows on a native device before release.
+
+### Nugget details, reader and full player
+
+The cream detail/reader/player surfaces use the existing teaching API, enforce the current free-preview and Premium-reader gates, and require an explicit open for a new allowance selection. Notes, saving, sharing and playlist add/create use existing endpoints. Full player shares the in-app audio instance and exposes speed, seek, skip, repeat and an accessible-track queue. Download is intentionally unavailable until offline authorization and caching are implemented. Native background/lock-screen audio and device validation remain pending. The backend uses one history progress field for both reading and listening, matching its existing contract.
