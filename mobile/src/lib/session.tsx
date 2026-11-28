@@ -13,6 +13,7 @@ type SessionContextValue = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  updateMember: (user: Member, token: string) => void;
 };
 const SessionContext = createContext<SessionContextValue | null>(null);
 
@@ -86,7 +87,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  return <SessionContext.Provider value={{ session, loading, restoreError, retry, signIn, signUp, signOut }}>{children}</SessionContext.Provider>;
+  function updateMember(user: Member, token: string) {
+    setSession(current => current?.token === token && current.user.id === user.id ? { ...current, user: { ...current.user, ...user } } : current);
+  }
+  return <SessionContext.Provider value={{ session, loading, restoreError, retry, signIn, signUp, signOut, updateMember }}>{children}</SessionContext.Provider>;
 }
 
 export function useSession() {

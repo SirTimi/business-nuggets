@@ -1,15 +1,18 @@
+import * as SecureStore from 'expo-secure-store';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { brand } from '@/constants/brand';
 import { request } from './api';
 import { useSession } from './session';
 import { imageUri, type Nugget } from './archive';
 
 type Track = { item: Nugget; uri: string; owner?: string; kind: 'commentary'|'musical' };
-type Playback = { track: Track | null; playing: boolean; currentTime: number; duration: number; play: (item: Nugget, kind: Track['kind'], progress?: number) => Promise<void>; toggle: () => void; close: () => void };
+export const playbackRates = [0.75, 1, 1.25, 1.5, 2] as const;
+const RATE_KEY = 'business-nuggets.playback-speed';
+type Playback = { speed: number; setSpeed: (speed: number) => Promise<void>; track: Track | null; playing: boolean; currentTime: number; duration: number; play: (item: Nugget, kind: Track['kind'], progress?: number) => Promise<void>; toggle: () => void; close: () => void };
 const Context = createContext<Playback | null>(null);
 function valid(track: Track) { return !track.item.accessExpiresAt || Date.parse(track.item.accessExpiresAt) > Date.now(); }
 
@@ -18,6 +21,21 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
   const status = useAudioPlayerStatus(player);
   const { session } = useSession();
   const owner = session?.token;
+  const [speed, setRate] = useState(1);
+  useEffect(() => {
+    let active = true;
+    if (Platform.OS !== 'web') void SecureStore.getItemAsync(RATE_KEY).then(value => {
+      const rate = Number(value);
+      if (active && playbackRates.some(option => option === rate)) setRate(rate);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  useEffect(() => { if (status.isLoaded) player.setPlaybackRate(speed); }, [player, speed, status.isLoaded]);
+  async function setSpeed(rate: number) {
+    if (!playbackRates.some(option => option === rate)) throw new Error('Invalid playback speed.');
+    if (Platform.OS !== 'web') await SecureStore.setItemAsync(RATE_KEY, String(rate));
+    setRate(rate);
+  }
   const [track,setTrack] = useState<Track | null>(null);
   const pending = useRef<number | null>(null);
   const generation = useRef(0);
@@ -66,6 +84,7 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     lastSaved.current = -1;
     pending.current = progress > 0 && progress < 100 ? progress : null;
     player.replace(uri);
+    player.setPlaybackRate(speed);
     setTrack(next);
     if (pending.current === null) player.play();
   }
@@ -75,7 +94,7 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     if (pending.current !== null) { generation.current++; pending.current = null; }
     if (status.playing) player.pause(); else player.play();
   }
-  return <Context.Provider value={{track:currentTrack,playing:status.playing,currentTime:status.currentTime,duration:status.duration,play,toggle,close}}>{children}</Context.Provider>;
+  return <Context.Provider value={{speed,setSpeed,track:currentTrack,playing:status.playing,currentTime:status.currentTime,duration:status.duration,play,toggle,close}}>{children}</Context.Provider>;
 }
 export function usePlayback() {
   const value=useContext(Context);if(!value)throw new Error('PlaybackProvider missing');return value;

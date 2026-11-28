@@ -6,12 +6,12 @@ export type Nugget = { id: string; slug: string; title: string; topic: string; t
 export type Topic = { id: number; name: string; slug: string; nuggetCount: number; categoryId?: number | null };
 export type Collection = { id: string; title: string; slug: string; description?: string; nuggetIds?: string[]; nuggetSlugs?: string[] };
 export type History = { nuggetId: string; progress?: number; lastOpenedAt?: string };
-type Saved = { nuggetId: string };
+export type SavedRecord = { nuggetId: string; createdAt?: string };
 type Catalog = { topics: Topic[]; categories: Topic[] };
 type Feed = { data: Nugget[]; access?: { premium?: boolean }; pagination?: { hasNextPage?: boolean; totalPages?: number } };
-type Archive = { nuggets: Nugget[]; topics: Topic[]; categories: Topic[]; collections: Collection[]; history: History[]; interests: string[]; following: string[]; saved: string[]; premium: boolean; loading: boolean; error: string; reload: () => void };
+type Archive = { nuggets: Nugget[]; topics: Topic[]; categories: Topic[]; collections: Collection[]; history: History[]; interests: string[]; following: string[]; saved: string[]; savedRecords: SavedRecord[]; savedError: string; premium: boolean; loading: boolean; error: string; reload: () => void };
 const ArchiveContext = createContext<Archive | null>(null);
-const empty = { nuggets: [] as Nugget[], topics: [] as Topic[], categories: [] as Topic[], collections: [] as Collection[], history: [] as History[], interests: [] as string[], following: [] as string[], saved: [] as string[], premium: false };
+const empty = { nuggets: [] as Nugget[], topics: [] as Topic[], categories: [] as Topic[], collections: [] as Collection[], history: [] as History[], interests: [] as string[], following: [] as string[], saved: [] as string[], savedRecords: [] as SavedRecord[], savedError: '', premium: false };
 
 export function topicLabel(name: string) {
   return name.replace(/^\s*B\d{2,3}T\d{2,3}(?:\s*[-–—:.)]\s*|\s+)(?=\S)/i, '').replace(/^\s*\d{1,4}(?:[.)]\s*|\s*[-–—:]\s*|(?<=\b0\d)\s+)(?=\S)/, '').trim() || name;
@@ -59,6 +59,7 @@ export function ArchiveProvider({ children }: { children: ReactNode }) {
         try { return await request<T>(path, { token: member ? token : undefined }); }
         catch { return fallback; }
       };
+      let savedError = '';
       try {
         const [feed,catalog,collections,history,prefs,following,saved] = await Promise.all([
           loadFeed(token),
@@ -67,10 +68,10 @@ export function ArchiveProvider({ children }: { children: ReactNode }) {
           token ? optional<History[]>('/history', [], true) : Promise.resolve([]),
           token ? optional<{ interests?: string[]; wisdomNeeds?: string[] }>('/users/me/preferences', {}, true) : Promise.resolve({} as { interests?: string[]; wisdomNeeds?: string[] }),
           token ? optional<(string | { topic: string })[]>('/following/topics', [], true) : Promise.resolve([]),
-          token ? optional<Saved[]>('/saved-nuggets', [], true) : Promise.resolve([]),
+          token ? request<SavedRecord[]>('/saved-nuggets', { token }).catch(() => { savedError = 'Could not load saved Nuggets. Please retry.'; return []; }) : Promise.resolve([]),
         ]);
         if (!active) return;
-        setData({ ...feed, topics: Array.isArray(catalog?.topics) ? catalog.topics : [], categories: Array.isArray(catalog?.categories) ? catalog.categories : [], collections: Array.isArray(collections) ? collections : [], history: Array.isArray(history) ? history : [], interests: [...(Array.isArray(prefs?.interests) ? prefs.interests : []), ...(Array.isArray(prefs?.wisdomNeeds) ? prefs.wisdomNeeds : [])], following: Array.isArray(following) ? following.map(x => typeof x === 'string' ? x : x.topic).filter(Boolean) : [], saved: Array.isArray(saved) ? saved.map(x => x.nuggetId) : [] });
+        setData({ ...feed, topics: Array.isArray(catalog?.topics) ? catalog.topics : [], categories: Array.isArray(catalog?.categories) ? catalog.categories : [], collections: Array.isArray(collections) ? collections : [], history: Array.isArray(history) ? history : [], interests: [...(Array.isArray(prefs?.interests) ? prefs.interests : []), ...(Array.isArray(prefs?.wisdomNeeds) ? prefs.wisdomNeeds : [])], following: Array.isArray(following) ? following.map(x => typeof x === 'string' ? x : x.topic).filter(Boolean) : [], saved: Array.isArray(saved) ? saved.map(x => x.nuggetId) : [], savedRecords: Array.isArray(saved) ? saved : [], savedError });
       } catch (cause) { if (active) setError(cause instanceof Error ? cause.message : 'Could not load the library.'); }
       finally { if (active) setLoading(false); }
     }
