@@ -31,7 +31,7 @@ export function NuggetCard({ item, variant = 'row' }: { item: Nugget; variant?: 
       <View style={styles.metaRow}><Text numberOfLines={1} style={styles.category}>{topicLabel(item.tag || item.topic || 'Wisdom')}</Text>{!!item.duration && <Text style={styles.duration}>{item.duration}</Text>}</View>
       <Text numberOfLines={featured ? 3 : 2} style={[styles.title, featured && styles.featuredTitle]}>{item.title}</Text>
       <Text numberOfLines={1} style={styles.meta}>{item.scriptureRef || item.book || 'Business Nuggets'}{locked ? ' · Premium / locked' : ''}</Text>
-      {featured && !!plain(item.keyPrinciple || item.scriptureText) && <Text numberOfLines={3} style={styles.excerpt}>{plain(item.keyPrinciple || item.scriptureText)}</Text>}
+      {featured && !locked && !item.accessLocked && !!plain(item.keyPrinciple || item.scriptureText) && <Text numberOfLines={3} style={styles.excerpt}>{plain(item.keyPrinciple || item.scriptureText)}</Text>}
     </View>
   </Pressable>;
 }

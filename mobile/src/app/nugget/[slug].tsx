@@ -13,7 +13,7 @@ import SessionGate from '@/components/auth/SessionGate';
 
 export default function NuggetPreviewRoute() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  return <NuggetPreview key={slug} slug={slug} />;
+  return <NuggetPreview key={slug} slug={slug || ''} />;
 }
 function NuggetPreview({ slug }: { slug: string }) {
   const archive = useArchive();
@@ -25,7 +25,7 @@ function NuggetPreview({ slug }: { slug: string }) {
   const item = archive.nuggets.find(n=>n.slug===slug);
   const token = session?.token;
   const detail = opened && opened.owner===token && (!opened.item.accessExpiresAt || Date.parse(opened.item.accessExpiresAt)>Date.now()) ? opened.item : null;
-  const allowed = !!item && canPreview(item,archive) && item.accessAvailable!==false;
+  const allowed = !!item && canPreview(item,archive) && (item.accessAvailable!==false || !!detail);
   const saved=!!item && archive.saved.includes(item.id);
   if(loading || restoreError) return <SessionGate />;
 

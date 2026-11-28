@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { brand } from '@/constants/brand';
 import { useSession } from '@/lib/session';
-import { topicLabel, useArchive, type Nugget } from '@/lib/archive';
+import { topicLabel, useArchive } from '@/lib/archive';
 import { ArchiveState, Artwork, Chip, Heading, NuggetCard, openNugget, serif } from '@/components/archive/ArchiveUI';
 import Shell from '@/components/archive/Shell';
 
@@ -14,9 +14,10 @@ export default function HomeScreen() {
   const personalized = nuggets.filter(n => signals.some(s => s && [n.topic, n.tag, n.title, ...(n.challenges || [])].join(' ').toLowerCase().includes(s)));
   const recentHistory = [...history].sort((a,b) => (b.lastOpenedAt || '').localeCompare(a.lastOpenedAt || '')).find(h => (h.progress || 0) < 100 && nuggets.some(n => n.id === h.nuggetId));
   const resume = nuggets.find(n => n.id === recentHistory?.nuggetId);
-  const featured = nuggets.find(n => n.featured && !n.isGold) || nuggets.find(n => !n.isGold) || nuggets[0];
+  const featured = nuggets.slice(0,3).find(n => n.featured && !n.isGold) || nuggets.slice(0,3).find(n => !n.isGold) || nuggets[0];
   const needs = [...new Set(nuggets.flatMap(n => n.challenges || []))].slice(0,8);
-  const followItems = personalized.filter(n => n.id !== resume?.id).slice(0, 6);
+  const primaryFollowing = following.find(topic => nuggets.some(n => n.topic?.trim().toLowerCase() === topic.trim().toLowerCase() && n.id !== resume?.id));
+  const followItems = (primaryFollowing ? nuggets.filter(n => n.topic?.trim().toLowerCase() === primaryFollowing.trim().toLowerCase()) : personalized).filter(n => n.id !== resume?.id).slice(0, 6);
   const suggested = (personalized.length ? [...personalized, ...nuggets.filter(n => !personalized.includes(n))] : nuggets).filter(n => n.id !== resume?.id && !followItems.some(f => f.id === n.id)).slice(0,4);
   const coreTopics = categories.length ? categories : topics;
   function search(query: string) { router.push({ pathname: '/search', params: { q: query } }); }
@@ -41,7 +42,7 @@ export default function HomeScreen() {
             <View style={styles.resumeRow}><Artwork image={resume.image} style={styles.resumeImage}/><View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={2} style={styles.resumeTitle}>{resume.title}</Text><Text style={styles.resumeMeta}>{resume.scriptureRef} · {resume.duration || 'Audio teaching'}</Text></View><View style={styles.play}><Text style={styles.playText}>▶</Text></View></View>
             <View style={styles.progress}><View style={[styles.progressFill, {width: (Math.min(100,Math.max(0,recentHistory?.progress || 0)) + '%') as `${number}%`}]} /></View><Text style={styles.resumeMeta}>{Math.round(recentHistory?.progress || 0)}% completed</Text>
           </Pressable> : <Text style={styles.empty}>Your recent listening history will appear here.</Text>}
-          <Heading>{following.length && followItems.length ? 'Because You Follow ' + topicLabel(following[0]) : followItems.length ? 'Based on Your Interests' : 'Latest Business Nuggets'}</Heading>
+          <Heading>{primaryFollowing && followItems.length ? 'Because You Follow ' + topicLabel(primaryFollowing) : followItems.length ? 'Based on Your Interests' : 'Latest Business Nuggets'}</Heading>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontal}>{(followItems.length ? followItems : nuggets.slice(0,5)).map(item => <View key={item.id} style={styles.tile}><NuggetCard item={item} variant="tile"/></View>)}</ScrollView>
           <Heading>Recommended For You</Heading><View style={styles.list}>{suggested.map(item => <NuggetCard key={item.id} item={item}/>)}</View>
         </> : <>
