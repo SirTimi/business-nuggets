@@ -19,7 +19,6 @@ function Reader({slug}:{slug:string}){
   const [size,setSize]=useState(16);
   const [progress,setProgress]=useState(0);
   const lastSaved=useRef(-1);
-  const scroll=useRef<ScrollView>(null);
   const token=session?.token;
   function record(value:number){
     const rounded=value>=98?100:Math.floor(value/5)*5;
@@ -33,7 +32,7 @@ function Reader({slug}:{slug:string}){
     <Pressable accessibilityRole="button" accessibilityLabel="Change text size" onPress={()=>setSize(value=>value>=22?14:value+2)} style={styles.control}><Text style={styles.font}>T{size>16?'+':''}</Text></Pressable>
   </View>
   <View style={styles.progress}><View style={[styles.fill,{width:(progress+'%') as `${number}%`}]}/></View>
-  <ScrollView ref={scroll} contentContainerStyle={styles.content} scrollEventThrottle={200} onScroll={({nativeEvent:e})=>{
+  <ScrollView contentContainerStyle={styles.content} scrollEventThrottle={200} onScroll={({nativeEvent:e})=>{
     if(!detail)return;const max=e.contentSize.height-e.layoutMeasurement.height;const value=max<=0?100:Math.min(100,Math.max(0,e.contentOffset.y/max*100));setProgress(value);record(value);
   }}>
     {archive.loading&&!item?<ActivityIndicator color={brand.accent}/>:!item?<Text style={styles.body}>{archive.error||'Nugget unavailable.'}</Text>:<>

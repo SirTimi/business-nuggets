@@ -20,8 +20,9 @@ export function FollowButton({ kind, value }: { kind:'Topic'|'Collection'|'Chall
   const ready=kind==='Topic'?!archive.loading&&!archive.followingError:local?.key===key;
   useFocusEffect(useCallback(()=>{
     if(kind==='Topic')return;
+    const localKind = kind;
     let active=true;setError('');
-    async function load(){try{const saved=await readLocalFollow(session?.user.id,kind,value);if(active)setLocal({key,followed:saved});}catch{if(active)setError('Could not load this device preference.');}}
+    async function load(){try{const saved=await readLocalFollow(session?.user.id,localKind,value);if(active)setLocal({key,followed:saved});}catch{if(active)setError('Could not load this device preference.');}}
     void load();return()=>{active=false;};
   },[key,kind,session?.user.id,value]));
   async function toggle(){
