@@ -40,7 +40,7 @@ export default function SavedScreen() {
   }
   function confirmRemove(item: Nugget) { Alert.alert('Remove saved Nugget?', item.title, [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => void remove(item) }]); }
   return <Shell active="Saved">
-    <Text accessibilityRole="header" style={styles.heading}>Saved Nuggets</Text>
+    <View style={{flexDirection:"row",alignItems:"center",paddingRight:16}}><Text accessibilityRole="header" style={[styles.heading,{flex:1}]}>Saved Nuggets</Text><Pressable accessibilityRole="button" onPress={()=>router.push("/notes")} style={{minHeight:44,justifyContent:"center",paddingHorizontal:12}}><Text style={{color:brand.accentOnCream,fontWeight:"700"}}>My Notes</Text></Pressable></View>
     {!session ? <View style={styles.message}><Text style={styles.text}>Sign in to view your saved Nuggets.</Text><Pressable style={styles.button} onPress={() => router.push('/login')}><Text style={styles.buttonText}>Sign In</Text></Pressable></View> :
       <ArchiveState>
         {archive.savedError ? <View style={styles.message}><Text style={styles.text}>{archive.savedError}</Text><Pressable onPress={archive.reload}><Text style={styles.retry}>Try again</Text></Pressable></View> : <>

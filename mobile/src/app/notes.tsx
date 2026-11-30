@@ -1,0 +1,34 @@
+import { useState } from 'react';
+import { router } from 'expo-router';
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { brand } from '@/constants/brand';
+import { useSession } from '@/lib/session';
+import { useArchive } from '@/lib/archive';
+import { request } from '@/lib/api';
+import { dateLabel,useMemberList,type Note } from '@/lib/workspace';
+import Shell from '@/components/archive/Shell';
+import { WorkspaceGuest,WorkspaceHeader,WorkspaceStatus } from '@/components/archive/WorkspaceUI';
+export default function NotesRoute(){const {session}=useSession();return <Shell active="Saved">{session?<Notes key={session.user.id} token={session.token}/>:<><WorkspaceHeader title="My Notes"/><WorkspaceGuest message="Sign in to access your study notes."/></>}</Shell>;}
+function Notes({token}:{token:string}){
+ const list=useMemberList<Note>('/notes',token),archive=useArchive();
+ const [editor,setEditor]=useState(false),[editing,setEditing]=useState<Note|null>(null),[title,setTitle]=useState(''),[content,setContent]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const notes=[...list.items].sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||''));
+ function edit(note:Note|null){setEditing(note);setTitle(note?.title||'');setContent(note?.content||'');setError('');setEditor(true);}
+ async function save(){if(busy||!content.trim())return;setBusy(true);setError('');try{await request('/notes'+(editing?'/'+editing.id:''),{token,method:editing?'PATCH':'POST',body:{title:title.trim(),content:content.trim()}});setEditor(false);await list.reload();}catch(cause){setError(cause instanceof Error?cause.message:'Could not save note.');}finally{setBusy(false);}}
+ async function remove(note:Note){if(busy)return;setBusy(true);setError('');try{await request('/notes/'+note.id,{token,method:'DELETE'});await list.reload();}catch(cause){setError(cause instanceof Error?cause.message:'Could not delete note.');}finally{setBusy(false);}}
+ return <><WorkspaceHeader title="My Notes" action="＋" onAction={()=>edit(null)}/>
+ <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={list.loading} onRefresh={()=>void list.reload()} colors={[brand.accent]} tintColor={brand.accent}/>}>
+ <WorkspaceStatus loading={list.loading} error={list.error} reload={()=>void list.reload()}/>
+ {!editor&&!!error&&<Text style={styles.error}>{error}</Text>}
+ {!list.loading&&!list.error&&!notes.length&&<Text style={styles.muted}>No notes yet. Tap + to write your first study note.</Text>}
+ {notes.map(note=>{const source=archive.nuggets.find(n=>n.id===note.nuggetId);return <View key={note.id} style={styles.card}>
+ <View style={styles.metaRow}><Text style={styles.source}>{source?.title||note.title||'Personal Note'}</Text><Text style={styles.date}>{[source?.scriptureRef,dateLabel(note.updatedAt||note.createdAt)].filter(Boolean).join(' · ')}</Text></View>
+ {!!source&&!!note.title&&note.title!==source.title&&<Text style={styles.noteTitle}>{note.title}</Text>}
+ <Text style={styles.body}>{note.content}</Text><View style={styles.actions}>
+ {source?<Pressable style={styles.sourceLink} onPress={()=>router.push({pathname:'/nugget/[slug]',params:{slug:source.slug}})}><Text style={styles.link}>View Source Nugget</Text></Pressable>:<View style={{flex:1}}/>}
+ <Pressable accessibilityLabel="Edit note" disabled={busy} onPress={()=>edit(note)} style={styles.icon}><Text style={styles.glyph}>✎</Text></Pressable><Pressable accessibilityLabel="Delete note" disabled={busy} onPress={()=>Alert.alert('Delete note?','This permanently removes the note from your account.',[{text:'Cancel',style:'cancel'},{text:'Delete',style:'destructive',onPress:()=>void remove(note)}])} style={styles.icon}><Text style={styles.glyph}>×</Text></Pressable>
+ </View></View>;})}
+ </ScrollView>
+ <Modal visible={editor} animationType="slide" transparent onRequestClose={()=>{if(!busy)setEditor(false);}}><KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS==='ios'?'padding':undefined}><View style={styles.sheet}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{gap:12}}><Text style={styles.heading}>{editing?'Edit Note':'Create Note'}</Text><TextInput accessibilityLabel="Note title" placeholder="Title (optional)" placeholderTextColor={brand.muted} value={title} onChangeText={setTitle} maxLength={120} editable={!busy} style={styles.input}/><TextInput accessibilityLabel="Note content" placeholder="Write your thoughts…" placeholderTextColor={brand.muted} value={content} onChangeText={setContent} maxLength={10000} multiline editable={!busy} style={[styles.input,styles.editor]}/>{!!error&&<Text style={styles.error}>{error}</Text>}<Pressable disabled={busy||!content.trim()} onPress={()=>void save()} style={[styles.button,(busy||!content.trim())&&{opacity:.5}]}><Text style={styles.buttonText}>{busy?'Saving…':'Save Note'}</Text></Pressable><Pressable disabled={busy} onPress={()=>setEditor(false)} style={styles.cancel}><Text style={styles.cancelText}>Cancel</Text></Pressable></ScrollView></View></KeyboardAvoidingView></Modal></>;
+}
+const styles=StyleSheet.create({content:{padding:16,gap:12,paddingBottom:24},card:{backgroundColor:brand.surface,borderRadius:9,borderColor:'#332C24',borderWidth:1,padding:13,gap:10},metaRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6},source:{color:'#FFC46B',fontWeight:'700',fontSize:10,textTransform:'uppercase'},date:{color:brand.lightMuted,fontSize:10},noteTitle:{color:brand.ivory,fontWeight:'700'},body:{color:brand.ivory,fontSize:14,lineHeight:22},actions:{flexDirection:'row',alignItems:'center',borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:'#3A3329'},sourceLink:{flex:1,minHeight:44,justifyContent:'center'},link:{color:'#FFC46B',fontSize:12,textDecorationLine:'underline'},icon:{width:44,height:44,alignItems:'center',justifyContent:'center'},glyph:{color:brand.lightMuted,fontSize:23},muted:{color:brand.muted,lineHeight:22},error:{color:'#9B2929',lineHeight:20},overlay:{flex:1,backgroundColor:'rgba(0,0,0,.6)',justifyContent:'flex-end'},sheet:{backgroundColor:brand.cream,borderTopLeftRadius:18,borderTopRightRadius:18,padding:20,paddingBottom:28,maxHeight:'90%'},heading:{color:brand.ink,fontSize:23,fontWeight:'700'},input:{backgroundColor:'#FFFDF8',borderColor:'#C8BAA5',borderWidth:1,borderRadius:8,minHeight:48,padding:12,color:brand.ink},editor:{minHeight:180,textAlignVertical:'top'},button:{backgroundColor:brand.accent,borderRadius:8,minHeight:48,alignItems:'center',justifyContent:'center'},buttonText:{color:brand.dark,fontWeight:'700'},cancel:{minHeight:44,alignItems:'center',justifyContent:'center'},cancelText:{color:brand.accentOnCream,fontWeight:'700'}});

@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
-import { router } from 'expo-router';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { readLocalFollow, writeLocalFollow } from '@/lib/local-follows';
+import { router, useFocusEffect } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { brand } from '@/constants/brand';
 import { request } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { canPreview, useArchive, type Nugget } from '@/lib/archive';
 import { Artwork, openNugget, serif } from './ArchiveUI';
 
-const webFollows = new Set<string>();
 export function Back({ label = 'Library', light = false }: { label?: string; light?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={'Back to '+label} onPress={()=>{if(router.canGoBack())router.back();else router.replace(label==='Search'?'/search':'/library');}} style={styles.back}><Text style={[styles.backText,light&&styles.light]}>‹  {label}</Text></Pressable>;
 }
@@ -19,12 +18,12 @@ export function FollowButton({ kind, value }: { kind:'Topic'|'Collection'|'Chall
   const key='bn.follow.'+(session?.user.id || 'guest')+'.'+kind.toLowerCase()+'.'+Array.from(value).map(c=>c.codePointAt(0)?.toString(16)).join('_');
   const followed=kind==='Topic'?archive.following.includes(value):local?.key===key&&local.followed;
   const ready=kind==='Topic'?!archive.loading&&!archive.followingError:local?.key===key;
-  useEffect(()=>{
+  useFocusEffect(useCallback(()=>{
     if(kind==='Topic')return;
     let active=true;setError('');
-    async function load(){try{const saved=Platform.OS==='web'?webFollows.has(key):(await SecureStore.getItemAsync(key))==='1';if(active)setLocal({key,followed:saved});}catch{if(active)setError('Could not load this device preference.');}}
+    async function load(){try{const saved=await readLocalFollow(session?.user.id,kind,value);if(active)setLocal({key,followed:saved});}catch{if(active)setError('Could not load this device preference.');}}
     void load();return()=>{active=false;};
-  },[key,kind]);
+  },[key,kind,session?.user.id,value]));
   async function toggle(){
     if(busy)return;
     if(kind==='Topic'&&!session){router.push('/login');return;}
@@ -36,8 +35,7 @@ export function FollowButton({ kind, value }: { kind:'Topic'|'Collection'|'Chall
         await request(followed?'/following/topics/'+encodeURIComponent(value):'/following/topics',{token:session.token,method:followed?'DELETE':'POST',...(followed?{}:{body:{topic:value}})});
         archive.updateFollowing(value,!followed);
       }else{
-        if(Platform.OS==='web'){if(followed)webFollows.delete(key);else webFollows.add(key);}
-        else if(followed)await SecureStore.deleteItemAsync(key);else await SecureStore.setItemAsync(key,'1');
+        await writeLocalFollow(session?.user.id,kind,value,!followed);
         setLocal({key,followed:!followed});
       }
     }catch(cause){setError(cause instanceof Error?cause.message:'Could not update follow status.');}

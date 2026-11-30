@@ -22,6 +22,8 @@ function navigateNotice(href?:string|null){
   router.push({pathname:'/challenge/[slug]',params:{slug}});return true;
  }
  if(path==='/home'||path==='/library'||path==='/profile'||path==='/search'){router.push(path);return true;}
+ if(path==='/library/playlist'){router.push('/playlists');return true;}
+ if(path==='/library/personal-notes'){router.push('/notes');return true;}
  if(path==='/library/account'){router.push('/profile');return true;}
  if(path==='/library/saved-nuggets'){router.push('/saved');return true;}
  return false;

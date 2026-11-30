@@ -13,7 +13,7 @@ import Shell from '@/components/archive/Shell';
 const menu = [
   { label: 'Personal Details', section: 'personal', icon: { ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' } },
   { label: 'Interests & Topics', section: 'interests', icon: { ios: 'book', android: 'book', web: 'book' } },
-  { label: 'Following Topics', section: 'following', icon: { ios: 'person.2', android: 'group', web: 'group' } },
+  { label: 'Following', section: 'following', icon: { ios: 'person.2', android: 'group', web: 'group' } },
   { label: 'Playback Preferences', section: 'playback', icon: { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' } },
   { label: 'Download Settings', section: 'downloads', icon: { ios: 'arrow.down.circle', android: 'download', web: 'download' } },
   { label: 'Notification Preferences', section: 'notifications', icon: { ios: 'bell', android: 'notifications', web: 'notifications' } },
@@ -58,7 +58,7 @@ export default function ProfileScreen() {
         <Text accessibilityRole="header" style={styles.name}>{session.user.name}</Text>
         <Text style={styles.membership}>{membership(session.user)}</Text>
       </View>
-      <View style={styles.menu}><Pressable accessibilityRole="button" onPress={()=>router.push("/notifications")} style={styles.row}><SymbolView name={{ios:"bell",android:"notifications",web:"notifications"}} size={19} tintColor="#FFC46B"/><Text style={styles.rowText}>Notifications</Text><Text style={styles.chevron}>›</Text></Pressable>{menu.map(item => <Pressable key={item.section} accessibilityRole="button" onPress={() => item.section === 'interests' ? router.push({pathname:'/onboarding',params:{edit:'1'}}) : router.push({ pathname: '/settings/[section]', params: { section: item.section } })} style={styles.row}>
+      <View style={styles.menu}><Pressable accessibilityRole="button" onPress={()=>router.push("/notifications")} style={styles.row}><SymbolView name={{ios:"bell",android:"notifications",web:"notifications"}} size={19} tintColor="#FFC46B"/><Text style={styles.rowText}>Notifications</Text><Text style={styles.chevron}>›</Text></Pressable>{menu.map(item => <Pressable key={item.section} accessibilityRole="button" onPress={() => item.section === 'following' ? router.push('/following') : item.section === 'interests' ? router.push({pathname:'/onboarding',params:{edit:'1'}}) : router.push({ pathname: '/settings/[section]', params: { section: item.section } })} style={styles.row}>
         <SymbolView name={item.icon} tintColor="#FFC46B" size={19} /><Text style={styles.rowText}>{item.label}</Text><Text style={styles.chevron}>›</Text>
       </Pressable>)}
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => Alert.alert('Sign out?', 'You can sign in again at any time.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign Out', style: 'destructive', onPress: () => void logout() }])} style={[styles.row, styles.last]}>

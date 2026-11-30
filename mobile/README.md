@@ -41,3 +41,7 @@ Library and Home discovery links open the new detail routes. Collections preserv
 ### Onboarding, queue and notifications
 
 Registration opens the same category and five-Nugget preference selection used on the web, followed by the confirmation screen. Login still opens Home. Both preference arrays are saved via /users/me/preferences; the ranking weights match the web helper. The queue is shared with the audio provider and supports search/add, accessible up/down reordering, removal and clear without stopping the current track. Automatic progression rechecks access. The notification inbox uses the existing API with read/unread, mark-all-read, refresh and supported native destinations; unsupported destinations display the message. Native push delivery is separate. Native runtime and TypeScript checks remain pending.
+
+### Notes, playlists and following
+
+My Notes is accessible from Saved, My Playlists from Library, and Following from Profile. Notes and playlists use the existing authenticated CRUD APIs; playlist sharing uses the existing share token. Playlist playback queues accessible commentary only. Topic follows synchronize with the account; collection and challenge follows read the existing device-local SecureStore keys. No fabricated new-content badges or duration totals are shown. Native testing and TypeScript validation remain pending; playlist API requires the existing database metadata migration to be applied.
