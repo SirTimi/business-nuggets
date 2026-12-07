@@ -14,11 +14,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { GripHorizontal, Maximize2, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
-
-import { getPlayableAudioNuggets } from "@/lib/nuggets-api";
-import { displayTopicName } from "@/lib/topic-display";
-import type { Nugget } from "@/types/nugget";
+import { Maximize2, Pause, Play, X } from "lucide-react";
 
 export type GlobalAudioTrack = {
   src: string;
@@ -350,15 +346,10 @@ export default function GlobalAudioPlayerProvider({ children }: { children: Reac
       />
       {showMiniPlayer && track && (
         <section
-          ref={stickerRef}
           aria-label="Floating audio player"
-          style={stickerPosition ? { left: stickerPosition.x, top: stickerPosition.y, right: "auto", bottom: "auto" } : undefined}
           className="fixed bottom-4 right-4 z-[90] w-[min(310px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/10 bg-[#171717]/95 text-[#FAF9F6] shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:bottom-6 sm:right-6"
         >
-          <button type="button" aria-label="Move floating audio player" title="Drag to move, or use arrow keys. Home resets position." onPointerDown={startStickerDrag} onPointerMove={moveSticker} onPointerUp={endStickerDrag} onPointerCancel={endStickerDrag} onLostPointerCapture={endStickerDrag} onKeyDown={moveStickerWithKeyboard} className={`flex h-6 w-full touch-none select-none items-center justify-center text-white/60 hover:text-[#E28906] focus-visible:outline focus-visible:outline-[#E28906] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}>
-            <GripHorizontal size={18} aria-hidden="true" />
-          </button>
-          <div className="flex items-center gap-3 px-3 pb-3">
+          <div className="flex items-center gap-3 p-3">
             <Link href={track.href} aria-label={`Open ${track.title} player`} className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-white/5">
               <Image src={track.coverImage || "/media-placeholder.svg"} alt="" fill sizes="44px" className="object-cover" />
             </Link>
@@ -369,23 +360,14 @@ export default function GlobalAudioPlayerProvider({ children }: { children: Reac
               <span className="mt-0.5 block truncate text-[12px] font-semibold">{track.title}</span>
               <span className="mt-0.5 block truncate text-[10px] text-white/45">{track.subtitle}</span>
             </Link>
-
+            <button type="button" aria-label={playing ? "Pause audio" : "Play audio"} onClick={() => void togglePlay()} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E28906] text-[#080808] transition hover:bg-[#f0a52e]">
+              {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+            </button>
             <Link href={track.href} aria-label="Open full audio player" className="flex h-8 w-7 shrink-0 items-center justify-center text-white/45 transition hover:text-white">
               <Maximize2 size={14} />
             </Link>
             <button type="button" aria-label="Close audio player and stop playback" onClick={stop} className="flex h-8 w-7 shrink-0 items-center justify-center text-white/45 transition hover:text-white">
               <X size={15} />
-            </button>
-          </div>
-          <div className="flex items-center justify-center gap-3 px-3 pb-2">
-            <button type="button" aria-label="Previous audio track" onClick={() => void moveMiniTrack(-1)} disabled={switchingTrack || !miniQueue.some(item => item.slug !== track.slug)} className="flex h-9 w-9 items-center justify-center text-white/70 hover:text-white disabled:opacity-30">
-              <SkipBack size={16} />
-            </button>
-            <button type="button" aria-label={playing ? "Pause audio" : "Play audio"} onClick={() => void togglePlay()} disabled={switchingTrack} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E28906] text-[#080808] transition hover:bg-[#f0a52e]">
-              {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
-            </button>
-            <button type="button" aria-label="Next audio track" onClick={() => void moveMiniTrack(1)} disabled={switchingTrack || !miniQueue.some(item => item.slug !== track.slug)} className="flex h-9 w-9 items-center justify-center text-white/70 hover:text-white disabled:opacity-30">
-              <SkipForward size={16} />
             </button>
           </div>
           <div className="flex items-center gap-2 px-3 pb-2.5">
