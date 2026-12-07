@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { brand } from '@/constants/brand';
 import { imageUri, plain, topicLabel, type Nugget, useArchive, canPreview } from '@/lib/archive';
@@ -7,7 +8,13 @@ import { imageUri, plain, topicLabel, type Nugget, useArchive, canPreview } from
 export const serif = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 export function Artwork({ image, style }: { image?: string; style?: import('react-native').StyleProp<import('react-native').ViewStyle> }) {
   const uri = imageUri(image);
-  return <View style={[styles.art, style]}>{uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <Text style={styles.placeholder}>B</Text>}</View>;
+  return <View style={[styles.art, style]}>{uri ? <RemoteArtwork key={uri} uri={uri} /> : <Text style={styles.placeholder}>B</Text>}</View>;
+}
+function RemoteArtwork({ uri }: { uri: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <Text style={styles.placeholder}>B</Text>;
+  return <Image source={{ uri }} style={styles.remoteImage} contentFit="cover" cachePolicy="memory-disk"
+    onError={() => { setFailed(true); if (__DEV__) console.warn('[Nugget artwork] Cover request failed'); }} />;
 }
 export function openNugget(item: Nugget) { router.push({ pathname: '/nugget/[slug]', params: { slug: item.slug } }); }
 export function Heading({ children }: { children: string }) { return <Text accessibilityRole="header" style={styles.heading}>{children}</Text>; }
@@ -36,6 +43,7 @@ export function NuggetCard({ item, variant = 'row' }: { item: Nugget; variant?: 
   </Pressable>;
 }
 const styles=StyleSheet.create({
+ remoteImage:{position:'absolute',top:0,left:0,width:'100%',height:'100%'},
  art:{backgroundColor:'#302B24',overflow:'hidden',alignItems:'center',justifyContent:'center',borderRadius:8},placeholder:{fontFamily:serif,color:brand.accent,fontSize:30},
  heading:{fontFamily:serif,fontSize:21,fontWeight:'700',color:brand.ink,marginTop:24,marginBottom:12},
  chip:{minHeight:36,paddingHorizontal:13,justifyContent:'center',borderWidth:1,borderColor:'#D8CFC1',borderRadius:7,backgroundColor:'#FFFDF8'},chipActive:{backgroundColor:brand.accent,borderColor:brand.accent},chipText:{fontSize:12,color:brand.muted,fontWeight:'600'},chipTextActive:{color:brand.dark},

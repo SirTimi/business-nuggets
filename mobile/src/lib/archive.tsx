@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { request } from './api';
+import { API_URL, request } from './api';
+import { resolveImageUri } from './media-url';
 import { useSession } from './session';
 
 export type Nugget = { id: string; slug: string; title: string; number?: number; topic: string; tag?: string; book?: string; scriptureRef?: string; scriptureText?: string; image?: string; keyPrinciple?: string; details?: string | null; marketplaceApplication?: string; practicalActionPlan?: string[]; musicalAudioUrl?: string | null; duration?: string; challenges?: string[]; publishedAt?: string; featured?: boolean; isGold?: boolean; locked?: boolean; accessLocked?: boolean; accessAvailable?: boolean; accessReason?: string; accessExpiresAt?: string | null; nuggetAudioUrl?: string | null; audioUrl?: string | null };
@@ -17,10 +18,8 @@ export function topicLabel(name: string) {
   return name.replace(/^\s*B\d{2,3}T\d{2,3}(?:\s*[-–—:.)]\s*|\s+)(?=\S)/i, '').replace(/^\s*\d{1,4}(?:[.)]\s*|\s*[-–—:]\s*|(?<=\b0\d)\s+)(?=\S)/, '').trim() || name;
 }
 export function plain(value?: string) { return (value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
-export function imageUri(value?: string) {
-  if (!value) return undefined;
-  if (/^https?:\/\//i.test(value)) return value;
-  return value.startsWith('/') ? 'https://businessnuggets.com.ng' + value : undefined;
+export function imageUri(value?: string | null) {
+  return resolveImageUri(value, API_URL);
 }
 export function newest(items: Nugget[]) {
   return [...items].sort((a,b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));

@@ -1,4 +1,4 @@
-const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'https://business-nuggets-api-r2625lsipq-ew.a.run.app').replace(/\/$/, '');
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'https://business-nuggets-api-r2625lsipq-ew.a.run.app').replace(/\/$/, '');
 
 export type Member = { id: number; name: string; email: string; role?: string; membershipTier?: string; subscriptionStatus?: string; subscriptionExpiresAt?: string | null; createdAt?: string };
 type AuthResponse = { token?: string; user?: Member; message?: string };
