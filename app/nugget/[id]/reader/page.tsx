@@ -19,6 +19,7 @@ import {
 } from "@/lib/nuggets-api";
 import {
   getServerMemberToken,
+  getServerVisitorHeaders,
 } from "@/lib/server-member-token";
 
 export default async function ReaderViewPage({
@@ -30,7 +31,10 @@ export default async function ReaderViewPage({
   const token =
     await getServerMemberToken();
 
-  if (!(await hasPremiumNuggetAccess(token))) {
+  const visitorHeaders =
+    await getServerVisitorHeaders();
+
+  if (!(await hasPremiumNuggetAccess(token, visitorHeaders))) {
     return <PremiumNuggetGate reader guest={!token} backHref={`/nugget/${encodeURIComponent(id)}`} />;
   }
 
@@ -41,6 +45,7 @@ export default async function ReaderViewPage({
       await getNuggetBySlugFromApi(
         id,
         token,
+        visitorHeaders,
       );
   } catch (error) {
     if (error instanceof PremiumRequiredError) {

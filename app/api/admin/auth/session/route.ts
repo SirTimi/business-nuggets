@@ -3,9 +3,11 @@ import {
 } from "next/server";
 import {
   cookies,
+  headers,
 } from "next/headers";
 
 import { API_URL } from "@/lib/api";
+import { visitorHeaders } from "@/lib/client-ip";
 import {
   ADMIN_SESSION_COOKIE,
 } from "@/lib/admin-session";
@@ -40,6 +42,9 @@ export async function GET() {
       `${API_URL}/admin/test`,
       {
         headers: {
+          ...visitorHeaders(
+            await headers(),
+          ),
           Authorization:
             `Bearer ${token}`,
           Accept:

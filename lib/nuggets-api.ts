@@ -62,18 +62,28 @@ function resolveToken(
   return null;
 }
 
+/**
+ * Server-rendered pages pass `forward`: the visitor's signed IP and user agent
+ * (see lib/client-ip.ts), so the API rate-limits the visitor, not this server.
+ */
+export type ForwardedHeaders = Record<string, string>;
+
 function authHeaders(
   token?: string | null,
+  forward?: ForwardedHeaders,
 ) {
   const resolvedToken =
     resolveToken(token);
 
-  return resolvedToken
-    ? {
-        Authorization:
-          `Bearer ${resolvedToken}`,
-      }
-    : undefined;
+  if (!resolvedToken) {
+    return forward;
+  }
+
+  return {
+    ...forward,
+    Authorization:
+      `Bearer ${resolvedToken}`,
+  };
 }
 
 function normalizeFeed(
@@ -122,16 +132,17 @@ function isNugget(value: unknown): value is Nugget {
 
 export async function getPublishedNuggets(
   token?: string | null,
+  forward?: ForwardedHeaders,
 ): Promise<Nugget[]> {
-  return (await getPublishedNuggetsWithAccess(token)).nuggets;
+  return (await getPublishedNuggetsWithAccess(token, forward)).nuggets;
 }
 
 // Read the same authoritative access flag as the Library without downloading every page.
-export async function hasPremiumNuggetAccess(token: string | null): Promise<boolean> {
+export async function hasPremiumNuggetAccess(token: string | null, forward?: ForwardedHeaders): Promise<boolean> {
   if (!token) return false;
   const response = await fetchWithRetry(`${API_URL}/nuggets?limit=1&page=1`, {
     cache: "no-store",
-    headers: authHeaders(token),
+    headers: authHeaders(token, forward),
   });
   if (!response.ok) throw new Error(`Could not verify Premium access: ${response.status}`);
   const result: NuggetsApiResponse = await response.json();
@@ -144,8 +155,9 @@ export async function hasPremiumNuggetAccess(token: string | null): Promise<bool
 // Use the backend's access decision rather than trusting stored profile data.
 export async function getPublishedNuggetsWithAccess(
   token?: string | null,
+  forward?: ForwardedHeaders,
 ): Promise<{ nuggets: Nugget[]; premium: boolean }> {
-  const headers = authHeaders(token);
+  const headers = authHeaders(token, forward);
   const nuggets: Nugget[] = [];
   let page = 1;
   let premium = false;
@@ -169,33 +181,15 @@ export async function getPublishedNuggetsWithAccess(
 }
 
 
-// Keep the preview selection independent of the visitor's filters and sort.
-export function getFreePreviewSlugs(nuggets: Nugget[]): Set<string> {
-  return new Set([...nuggets]
-    .sort((first, second) => second.publishedAt.localeCompare(first.publishedAt))
-    .slice(0, 3)
-    .map(nugget => nugget.slug));
-}
-
 // Only queue audio that the current visitor is already allowed to play.
+// The API decides that: a Nugget the visitor may not open arrives locked and without audio.
 export async function getPlayableAudioNuggets(kind: "nugget" | "music"): Promise<Nugget[]> {
-  const { nuggets, premium } = await getPublishedNuggetsWithAccess();
-  const previews = getFreePreviewSlugs(nuggets);
+  const { nuggets } = await getPublishedNuggetsWithAccess();
   return nuggets.filter(item =>
     !item.locked && !item.accessLocked &&
-    (premium || (!item.isGold && previews.has(item.slug))) &&
     (!item.accessExpiresAt || Date.parse(item.accessExpiresAt) > Date.now()) &&
     Boolean(kind === "nugget" ? item.nuggetAudioUrl : item.audioUrl)
   );
-}
-
-// Guard direct website routes as well as the Library cards. The existing
-// backend access policies still apply when the actual Nugget is opened.
-export async function requiresPremiumNuggetPreview(slug: string, token: string | null): Promise<boolean> {
-  if (await hasPremiumNuggetAccess(token)) return false;
-  const { nuggets } = await getPublishedNuggetsWithAccess(null);
-  const nugget = nuggets.find(item => item.slug === slug);
-  return Boolean(nugget && (nugget.isGold || !getFreePreviewSlugs(nuggets).has(slug)));
 }
 
 /* =========================================================
@@ -205,13 +199,14 @@ export async function requiresPremiumNuggetPreview(slug: string, token: string |
 export async function getNuggetBySlugFromApi(
   slug: string,
   token?: string | null,
+  forward?: ForwardedHeaders,
 ): Promise<Nugget | null> {
   const response = await fetch(
     `${API_URL}/nuggets/${encodeURIComponent(slug)}`,
     {
       cache: "no-store",
       headers:
-        authHeaders(token),
+        authHeaders(token, forward),
     },
   );
 
@@ -234,7 +229,8 @@ export async function getNuggetBySlugFromApi(
       );
     }
 
-    if (["NUGGET_QUOTA_REACHED", "NUGGET_ACCESS_EXPIRED", "TOPUP_CREDITS_EXHAUSTED", "SUBSCRIPTION_GRACE"].includes(data?.code)) {
+    // ACCOUNT_REQUIRED: a guest asked for a Nugget outside the public previews.
+    if (["ACCOUNT_REQUIRED", "NUGGET_QUOTA_REACHED", "NUGGET_ACCESS_EXPIRED", "TOPUP_CREDITS_EXHAUSTED", "SUBSCRIPTION_GRACE"].includes(data?.code)) {
       throw new NuggetAccessError(
         data.message || "This nugget is not currently available.",
         data.code,

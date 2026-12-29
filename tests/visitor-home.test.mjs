@@ -46,6 +46,7 @@ const Home = load('app/page.tsx', {
   '@/components/VisitorNuggetCounter': Counter,
   '@/components/PageEyebrow': passthrough,
   '@/lib/nuggets-api': { getPublishedNuggets: async () => Array.from({length: count}, (_, i) => nugget(i + 1)) },
+  '@/lib/server-member-token': { getServerVisitorHeaders: async () => ({}) },
   './visitor-home.module.css': styles,
 });
 test('homepage counter follows the complete backend total while its preview stays at nine', async () => {

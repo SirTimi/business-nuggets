@@ -10,7 +10,7 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 
 import { getPublishedNuggets } from "@/lib/nuggets-api";
-import { getServerMemberToken } from "@/lib/server-member-token";
+import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 
 import type { Nugget } from "@/types/nugget";
 
@@ -63,6 +63,7 @@ export default async function MusicalsPage({
     nuggets =
       (await getPublishedNuggets(
         token,
+        await getServerVisitorHeaders(),
       )) as MusicalNugget[];
   } catch (error) {
     console.error(

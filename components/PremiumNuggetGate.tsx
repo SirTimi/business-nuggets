@@ -2,7 +2,55 @@ import Link from "next/link";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 
-export default function PremiumNuggetGate({ reader = false, previewLimit = false, guest = false, backHref = "/library" }: { reader?: boolean; previewLimit?: boolean; guest?: boolean; backHref?: string } = {}) {
+export default function PremiumNuggetGate({ reader = false, previewLimit = false, guest = false, backHref = "/library", accountFor }: { reader?: boolean; previewLimit?: boolean; guest?: boolean; backHref?: string; accountFor?: string } = {}) {
+  // A guest opened a Nugget outside the public previews: a free account is enough.
+  if (accountFor) {
+    const destination = encodeURIComponent(accountFor);
+    return (
+      <div className="flex min-h-screen flex-col bn-cream-page bg-[#F5F0E8] text-[#211E19]">
+        <Navbar />
+
+        <main className="flex flex-1 items-center justify-center px-5 py-12 sm:px-8 lg:px-10">
+          <section className="w-full max-w-[620px] rounded-2xl border border-[#E28906]/35 bg-[#111111] p-6 text-center sm:p-9">
+            <span className="inline-flex rounded-full border border-[#E28906]/50 bg-[#E28906]/10 px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#E28906]">
+              Free account
+            </span>
+
+            <h1 className="bn-hero-title mt-5 font-serif text-[34px] leading-tight text-[#FAF9F6] sm:text-[40px]">
+              Create a free account to open this Nugget
+            </h1>
+
+            <p className="mx-auto mt-4 max-w-[500px] text-[16px] leading-7 text-white/55">
+              Guests can read the latest preview Nuggets. A free account lets you open more Nuggets every month, and Premium unlocks the full Wisdom Archive.
+            </p>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+              <Link
+                href={`/register?next=${destination}`}
+                className="bn-button inline-flex min-h-12 items-center justify-center rounded-lg bg-[#E28906] px-6 text-[15px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
+              >
+                Create free account
+              </Link>
+
+              <Link
+                href={`/login?next=${destination}`}
+                className="bn-button inline-flex min-h-12 items-center justify-center rounded-lg border border-white/12 px-6 text-[14px] font-medium text-white/65 transition hover:border-[#E28906]/40 hover:text-[#E28906]"
+              >
+                Log in
+              </Link>
+            </div>
+
+            <Link href={backHref} className="mt-5 inline-flex text-[13px] font-medium text-white/45 transition hover:text-[#E28906]">
+              Return to Library
+            </Link>
+          </section>
+        </main>
+
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bn-cream-page bg-[#F5F0E8] text-[#211E19]">
       <Navbar />

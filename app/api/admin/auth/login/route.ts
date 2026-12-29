@@ -4,6 +4,7 @@ import {
 } from "next/server";
 
 import { API_URL } from "@/lib/api";
+import { visitorHeaders } from "@/lib/client-ip";
 import {
   ADMIN_BROWSER_SESSION_MARKER,
   ADMIN_SESSION_COOKIE,
@@ -79,6 +80,11 @@ export async function POST(
       {
         method: "POST",
         headers: {
+          // The visitor's signed IP and user agent, so the API can rate-limit
+          // and record this visitor instead of this web server.
+          ...visitorHeaders(
+            request.headers,
+          ),
           "Content-Type":
             "application/json",
           Accept:

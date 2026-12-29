@@ -203,9 +203,20 @@ export class SessionsService {
         })
         .all();
 
+    /*
+      Website logins used to be recorded with the web server's details, so
+      those older sessions all read "Unknown device". They say nothing about
+      which devices the member really used and must not make the first
+      correctly recorded login look like a new device, or every member would
+      receive a security alert on their next login.
+    */
     const hasPreviousSessions =
-      previousSessions.length >
-      0;
+      previousSessions.some(
+        (session) =>
+          session.deviceName !== "Unknown device" ||
+          (session.browser ?? "Unknown browser") !== "Unknown browser" ||
+          (session.operatingSystem ?? "Unknown OS") !== "Unknown OS",
+      );
 
     const knownDevice =
       this.isKnownDevice(

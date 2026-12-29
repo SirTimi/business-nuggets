@@ -41,8 +41,12 @@ async function bootstrap() {
       .getHttpAdapter()
       .getInstance();
 
+  // Render and Cloud Run (which sets K_SERVICE) each put exactly one proxy in
+  // front of the app. Without this, request.ip is the proxy's address and
+  // every direct caller shares one rate-limit bucket.
   const defaultTrustedProxyHops =
-    process.env.RENDER_EXTERNAL_URL
+    process.env.RENDER_EXTERNAL_URL ||
+    process.env.K_SERVICE
       ? "1"
       : "0";
 

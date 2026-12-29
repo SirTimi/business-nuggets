@@ -13,7 +13,7 @@ import Footer from "@/components/Footer";
 import FollowChallengeButton from "@/components/FollowChallengeButton";
 
 import { getPublishedNuggets } from "@/lib/nuggets-api";
-import { getServerMemberToken } from "@/lib/server-member-token";
+import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 import { slugify } from "@/lib/nuggets";
 
 import type { Nugget } from "@/types/nugget";
@@ -59,7 +59,7 @@ export default async function ChallengeDetailPage({
   let nuggets: Nugget[] = [];
 
   try {
-    nuggets = await getPublishedNuggets(token);
+    nuggets = await getPublishedNuggets(token, await getServerVisitorHeaders());
   } catch (error) {
     console.error(
       "Failed to load challenge Nuggets:",

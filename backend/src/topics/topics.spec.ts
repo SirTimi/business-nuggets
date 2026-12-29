@@ -99,14 +99,17 @@ jest.mock('../prisma/db', () => {
     db: {
       orm,
       raw: {
-        sql: (_parts: TemplateStringsArray, ...values: unknown[]) => {
-          const build = () => ({ build: () => values });
+        sql: (parts: TemplateStringsArray, ...values: unknown[]) => {
+          const build = () => ({ build: () => Object.assign(values, { statement: parts.join('?') }) });
           return { affectedCount: build, returnsRow: build };
         },
       },
       runtime: () => ({
         execute: async () => undefined,
-        query: async () => Array.from(covers, ([topicId, image]) => ({ topicId, image })),
+        query: async (plan?: { statement?: string }) =>
+          plan?.statement?.includes('FROM "Nugget"')
+            ? state.Nugget.filter((row) => row.status === 'published').map(({ id, number, isGold, publishedAt }) => ({ id, number, isGold, publishedAt }))
+            : Array.from(covers, ([topicId, image]) => ({ topicId, image })),
       }),
       transaction: async (
         work: (tx: { orm: typeof orm; execute: (values: [number, string]) => Promise<void> }) => Promise<unknown>,
@@ -1223,15 +1226,18 @@ describe('Admin-controlled Free and Gold access', () => {
     expect(state.Nugget[0].isGold).toBe(false);
     await expect(bulkContent('categories', { ids: ['1'], action: 'gold' })).rejects.toThrow('not supported');
   });
-  it('allows unlimited free publication and free reading beyond the tenth Nugget while protecting Gold', async () => {
+  it('allows unlimited free publication, limits guests to the three public previews and protects Gold', async () => {
     const service = new NuggetsService();
     const data = { title: 'Wisdom', topic: 'Work', tag: 'Work', scriptureRef: 'Proverbs 1:1', scriptureText: 'Scripture', image: '/image.png', keyPrinciple: 'Wisdom', marketplaceApplication: 'Act wisely', practicalActionPlan: [], duration: '05:00', book: 'Proverbs', bibleSection: 'Wisdom Literature', challenges: [], status: 'published' };
     for (let number = 1; number <= 15; number++) await service.createNugget({ ...data, number, slug: `free-${number}` } as CreateNuggetDto);
     await service.createNugget({ ...data, number: 16, slug: 'gold', isGold: true } as CreateNuggetDto);
+    // Guests read the three newest non-Gold Nuggets; every other Nugget needs an account.
     expect(await service.getNuggetBySlug('free-15')).toHaveProperty('isGold', false);
+    await expect(service.getNuggetBySlug('free-1')).rejects.toThrow('Create a free account');
     const feed = await service.getPublishedNuggets({ limit: '100' });
     expect(feed.access.freeLimit).toBeNull();
-    expect(feed.data.filter(n => !n.locked)).toHaveLength(15);
+    expect(feed.data).toHaveLength(16);
+    expect(new Set(feed.data.filter(n => !n.locked).map(n => n.slug))).toEqual(new Set(['free-13', 'free-14', 'free-15']));
     await expect(service.getNuggetBySlug('gold')).rejects.toThrow('available to Premium');
     await service.updateNugget('nugget-16', { isGold: false });
     expect(await service.getNuggetBySlug('gold')).toHaveProperty('isGold', false);

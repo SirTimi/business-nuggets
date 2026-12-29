@@ -33,6 +33,10 @@ export type Nugget = {
   accessFromTopUp?: boolean;
   accessDurationHours?: number;
   accessAvailableAt?: string | null;
+  /** One of the public previews every visitor may read. */
+  publicPreview?: boolean;
+  /** Sent without the Reader-only teaching (Premium). */
+  previewOnly?: boolean;
   book: string;
   bibleSection: BibleSection;
   challenges: string[];

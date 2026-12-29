@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 
 import { db } from "../prisma/db";
+import { DEFAULT_FREE_MONTHLY_NUGGETS } from "../nuggets/nugget-access";
 
 type CreatePlanInput = {
   name: string;
@@ -61,7 +62,7 @@ export class SubscriptionsService {
 
   private async ensurePlanAccessPolicy(plan: SubscriptionPlanRow) {
     await this.ensureAccessPolicyTable();
-    const defaultLimit = plan.billingCycle === "free" ? 1 : 5;
+    const defaultLimit = plan.billingCycle === "free" ? DEFAULT_FREE_MONTHLY_NUGGETS : 5;
     await db.runtime().execute(db.raw.sql`
       INSERT INTO "SubscriptionAccessPolicy"
         ("planSlug", "maxNuggets", "accessDurationHours", "quotaWindowHours")
@@ -281,7 +282,7 @@ export class SubscriptionsService {
         .map((plan) => ({
           ...plan,
           ...(policyBySlug.get(plan.slug) ?? {
-            maxNuggets: plan.billingCycle === "free" ? 1 : 5,
+            maxNuggets: plan.billingCycle === "free" ? DEFAULT_FREE_MONTHLY_NUGGETS : 5,
             accessDurationHours: 24,
             quotaWindowHours: 24,
           }),
@@ -407,7 +408,7 @@ export class SubscriptionsService {
       .map(plan => ({
         ...plan,
         ...(policyBySlug.get(plan.slug) ?? {
-          maxNuggets: plan.billingCycle === "free" ? 1 : 5,
+          maxNuggets: plan.billingCycle === "free" ? DEFAULT_FREE_MONTHLY_NUGGETS : 5,
           accessDurationHours: 24,
           quotaWindowHours: 24,
         }),
@@ -509,7 +510,7 @@ export class SubscriptionsService {
         ("planSlug", "maxNuggets", "accessDurationHours", "quotaWindowHours")
       VALUES (
         ${slug},
-        ${input.maxNuggets ?? (input.billingCycle === "free" ? 1 : 5)},
+        ${input.maxNuggets ?? (input.billingCycle === "free" ? DEFAULT_FREE_MONTHLY_NUGGETS : 5)},
         ${input.accessDurationHours ?? 24},
         ${input.quotaWindowHours ?? 24}
       )
@@ -522,7 +523,7 @@ export class SubscriptionsService {
 
     return {
       ...created,
-      maxNuggets: input.maxNuggets ?? (input.billingCycle === "free" ? 1 : 5),
+      maxNuggets: input.maxNuggets ?? (input.billingCycle === "free" ? DEFAULT_FREE_MONTHLY_NUGGETS : 5),
       accessDurationHours: input.accessDurationHours ?? 24,
       quotaWindowHours: input.quotaWindowHours ?? 24,
     };

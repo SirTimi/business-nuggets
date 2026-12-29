@@ -12,6 +12,7 @@ import Footer from "@/components/Footer";
 
 import { BIBLE_BOOKS } from "@/lib/bible-books";
 import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { getServerVisitorHeaders } from "@/lib/server-member-token";
 import { slugify } from "@/lib/nuggets";
 
 import type { Nugget } from "@/types/nugget";
@@ -67,7 +68,7 @@ export default async function ScriptureIndexDetailPage({
 
   try {
     nuggets =
-      await getPublishedNuggets();
+      await getPublishedNuggets(undefined, await getServerVisitorHeaders());
   } catch (error) {
     console.error(
       "Failed to load Scripture Nuggets:",

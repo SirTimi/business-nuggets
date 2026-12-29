@@ -274,7 +274,7 @@ export default function AdminSubscriptionsPage() {
     setActive(
       plan.active,
     );
-    setMaxNuggets(String(plan.maxNuggets ?? (plan.billingCycle === "free" ? 1 : 5)));
+    setMaxNuggets(String(plan.maxNuggets ?? 5));
 
     setModalOpen(true);
   }

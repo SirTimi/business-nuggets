@@ -13,6 +13,7 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 
 import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { getServerVisitorHeaders } from "@/lib/server-member-token";
 import { slugify } from "@/lib/nuggets";
 
 const principleDetails = {
@@ -50,7 +51,7 @@ const principleDetails = {
 } as const;
 
 export default async function KingdomPrinciplesPage() {
-  const nuggets = await getPublishedNuggets();
+  const nuggets = await getPublishedNuggets(undefined, await getServerVisitorHeaders());
 
   const availablePrinciples = Object.entries(
     principleDetails,

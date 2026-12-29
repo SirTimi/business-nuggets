@@ -7,6 +7,7 @@ import {
 } from "next/server";
 
 import { API_URL } from "@/lib/api";
+import { visitorHeaders } from "@/lib/client-ip";
 import {
   MEMBER_SESSION_COOKIE,
 } from "@/lib/member-session";
@@ -212,6 +213,16 @@ async function proxyRequest(
       "Content-Type",
       contentType,
     );
+  }
+
+  // The visitor's signed IP and user agent, so the API rate-limits this
+  // visitor instead of counting every member against this web server.
+  for (const [name, value] of Object.entries(
+    visitorHeaders(
+      request.headers,
+    ),
+  )) {
+    headers.set(name, value);
   }
 
   const hasBody =
