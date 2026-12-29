@@ -47,6 +47,11 @@ export class RolesAccessService {
           const {
             passwordHash:
               _passwordHash,
+            // 2FA material never leaves the server, not even encrypted or hashed.
+            twoFactorSecret:
+              _twoFactorSecret,
+            twoFactorRecoveryCodes:
+              _twoFactorRecoveryCodes,
             ...safeUser
           } = user;
 
@@ -286,6 +291,11 @@ export class RolesAccessService {
     const {
       passwordHash:
         _passwordHash,
+      // 2FA material never leaves the server, not even encrypted or hashed.
+      twoFactorSecret:
+        _twoFactorSecret,
+      twoFactorRecoveryCodes:
+        _twoFactorRecoveryCodes,
       ...safeAdmin
     } = created;
 
@@ -375,6 +385,11 @@ export class RolesAccessService {
     const {
       passwordHash:
         _passwordHash,
+      // 2FA material never leaves the server, not even encrypted or hashed.
+      twoFactorSecret:
+        _twoFactorSecret,
+      twoFactorRecoveryCodes:
+        _twoFactorRecoveryCodes,
       ...safeAdmin
     } = updated;
 
@@ -503,6 +518,11 @@ export class RolesAccessService {
     const {
       passwordHash:
         _passwordHash,
+      // 2FA material never leaves the server, not even encrypted or hashed.
+      twoFactorSecret:
+        _twoFactorSecret,
+      twoFactorRecoveryCodes:
+        _twoFactorRecoveryCodes,
       ...safeAdmin
     } = updated;
 
@@ -571,6 +591,11 @@ export class RolesAccessService {
     const {
       passwordHash:
         _passwordHash,
+      // 2FA material never leaves the server, not even encrypted or hashed.
+      twoFactorSecret:
+        _twoFactorSecret,
+      twoFactorRecoveryCodes:
+        _twoFactorRecoveryCodes,
       ...safeUser
     } = updated;
 

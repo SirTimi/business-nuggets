@@ -428,6 +428,9 @@ export class AdminController {
     "manageUsers",
   )
   updateAdminUser(
+    @Request()
+    req: any,
+
     @Param("id")
     id: string,
 
@@ -443,6 +446,7 @@ export class AdminController {
     return this.usersService.updateUserForAdmin(
       Number(id),
       body,
+      req.user,
     );
   }
 

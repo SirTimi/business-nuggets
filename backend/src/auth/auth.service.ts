@@ -44,9 +44,16 @@ export class AuthService {
       ipAddress?: string;
     },
   ) {
+    // Login and password reset look emails up in lower case, so they must
+    // be stored that way or the new account can never sign in.
+    const email =
+      dto.email
+        .trim()
+        .toLowerCase();
+
     const existingUser =
       await this.usersService.findByEmail(
-        dto.email,
+        email,
       );
 
     if (existingUser) {
@@ -64,7 +71,7 @@ export class AuthService {
     const user =
       await this.usersService.createUser(
         dto.name,
-        dto.email,
+        email,
         passwordHash,
       );
 
@@ -215,7 +222,18 @@ export class AuthService {
       const twoFactorAdminsRequired =
         settings[0]?.twoFactorAdmins ?? false;
 
-      if (twoFactorAdminsRequired) {
+      // An admin who has enrolled an authenticator is always challenged.
+      // The setting only decides whether enrolling is compulsory.
+      const hasTwoFactor =
+        Boolean(
+          user.twoFactorEnabled &&
+            user.twoFactorSecret,
+        );
+
+      if (
+        twoFactorAdminsRequired ||
+        hasTwoFactor
+      ) {
         if (
           !user.twoFactorEnabled ||
           !user.twoFactorSecret

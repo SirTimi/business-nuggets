@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
@@ -48,9 +49,45 @@ export class UsersService {
   ========================================================= */
 
   async findByEmail(email: string) {
+    const normalizedEmail =
+      email
+        .trim()
+        .toLowerCase();
+
+    const exact =
+      await db.orm.public.User
+        .where({
+          email: normalizedEmail,
+        })
+        .first();
+
+    if (exact) {
+      return exact;
+    }
+
+    /*
+      Accounts registered before emails were normalised may be stored with
+      capital letters. Find them as well, so those members can sign in and
+      reset their password, and so the same address cannot be registered
+      twice in a different case. The oldest account wins if two exist.
+    */
+    const legacy = await db.runtime().query(db.raw.sql`
+      SELECT "id"
+      FROM "User"
+      WHERE lower("email") = ${normalizedEmail}
+      ORDER BY "id"
+      LIMIT 1
+    `.returnsRow({
+      id: "pg/int4@1",
+    }).build());
+
+    if (!legacy.length) {
+      return null;
+    }
+
     return db.orm.public.User
       .where({
-        email,
+        id: legacy[0].id,
       })
       .first();
   }
@@ -133,18 +170,25 @@ export class UsersService {
       );
     }
 
+    // Stored in lower case, like registration, so login can always find it.
+    const email =
+      data.email !== undefined
+        ? data.email.trim().toLowerCase()
+        : undefined;
+
     if (
-      data.email &&
-      data.email !== user.email
+      email &&
+      email !== user.email
     ) {
       const existingEmail =
-        await db.orm.public.User
-          .where({
-            email: data.email,
-          })
-          .first();
+        await this.findByEmail(
+          email,
+        );
 
-      if (existingEmail) {
+      if (
+        existingEmail &&
+        existingEmail.id !== userId
+      ) {
         throw new ConflictException(
           "Email is already in use",
         );
@@ -160,8 +204,8 @@ export class UsersService {
           ...(data.name !== undefined && {
             name: data.name,
           }),
-          ...(data.email !== undefined && {
-            email: data.email,
+          ...(email !== undefined && {
+            email,
           }),
         });
 
@@ -408,6 +452,10 @@ export class UsersService {
       membershipTier?: string;
       accountStatus?: string;
     },
+    actor: {
+      role?: string | null;
+      adminRole?: string | null;
+    },
   ) {
     const user =
       await db.orm.public.User
@@ -422,18 +470,44 @@ export class UsersService {
       );
     }
 
+    /*
+      This endpoint is for member accounts. Changing an admin's email here
+      would let the editor reset that admin's password and take the account
+      over, so the owner is never editable here and other admins only by a
+      Super Admin.
+    */
+    if (user.role === "owner") {
+      throw new ForbiddenException(
+        "The owner account cannot be changed from Users",
+      );
+    }
+
+    const targetIsAdmin =
+      user.role === "admin" ||
+      Boolean(user.adminRole);
+
+    const actorIsSuperAdmin =
+      actor.role === "owner" ||
+      actor.adminRole === "super-admin";
+
+    if (
+      targetIsAdmin &&
+      !actorIsSuperAdmin
+    ) {
+      throw new ForbiddenException(
+        "Only a Super Admin can change an admin account",
+      );
+    }
+
     if (
       data.email &&
       data.email.trim().toLowerCase() !==
         user.email.trim().toLowerCase()
     ) {
       const existing =
-        await db.orm.public.User
-          .where({
-            email:
-              data.email.trim().toLowerCase(),
-          })
-          .first();
+        await this.findByEmail(
+          data.email,
+        );
 
       if (
         existing &&
