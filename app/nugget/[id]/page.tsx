@@ -14,12 +14,12 @@ import NuggetAccessLimitGate from "@/components/NuggetAccessLimitGate";
 import NuggetAnalyticsTracker from "@/components/analytics/NuggetAnalyticsTracker";
 import {
   getNuggetBySlugFromApi,
-  requiresPremiumNuggetPreview,
   PremiumRequiredError,
   NuggetAccessError,
 } from "@/lib/nuggets-api";
 import {
   getServerMemberToken,
+  getServerVisitorHeaders,
 } from "@/lib/server-member-token";
 
 export default async function NuggetDetailPage({
@@ -31,10 +31,8 @@ export default async function NuggetDetailPage({
   const token =
     await getServerMemberToken();
 
-  if (await requiresPremiumNuggetPreview(id, token)) {
-    return <PremiumNuggetGate previewLimit guest={!token} />;
-  }
-
+  // The API decides who may open this Nugget: guests get the public previews,
+  // free members their monthly allowance, and Gold stays Premium.
   let nugget = null;
 
   try {
@@ -42,6 +40,7 @@ export default async function NuggetDetailPage({
       await getNuggetBySlugFromApi(
         id,
         token,
+        await getServerVisitorHeaders(),
       );
   } catch (error) {
     if (
@@ -51,6 +50,10 @@ export default async function NuggetDetailPage({
       return (
         <PremiumNuggetGate />
       );
+    }
+
+    if (error instanceof NuggetAccessError && error.code === "ACCOUNT_REQUIRED") {
+      return <PremiumNuggetGate accountFor={`/nugget/${id}`} />;
     }
 
     if (error instanceof NuggetAccessError) {

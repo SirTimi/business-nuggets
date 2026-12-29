@@ -33,7 +33,7 @@ import {
 } from "@/lib/nuggets";
 import { BIBLE_GROUPS } from "@/lib/bible-books";
 import { getCollections, type PublicCollection } from "@/lib/collections-api";
-import { getPublishedNuggetsWithAccess, getFreePreviewSlugs } from "@/lib/nuggets-api";
+import { getPublishedNuggetsWithAccess } from "@/lib/nuggets-api";
 import { libraryPageNumbers } from "@/lib/library-pagination";
 import { displayTopicName } from "@/lib/topic-display";
 
@@ -430,8 +430,6 @@ function LibraryContent() {
     sort,
   ]);
 
-  const freePreviewSlugs = useMemo(() => getFreePreviewSlugs(apiNuggets), [apiNuggets]);
-
   const ITEMS_PER_PAGE = 12;
 
   const totalPages = Math.max(
@@ -779,7 +777,7 @@ function LibraryContent() {
                         key={nugget.slug}
                         nugget={nugget}
                         now={clockNow}
-                        premiumLocked={!premiumAccess && (!freePreviewSlugs.has(nugget.slug) || nugget.isGold)}
+                        premiumLocked={nugget.accessReason === "PREMIUM_REQUIRED"}
                         onPremiumRequired={() => upgradeDialog.current?.showModal()}
                       />
                     ))}
@@ -1405,7 +1403,9 @@ function NuggetCard({
   onPremiumRequired?: () => void;
 }) {
   const batchExpired = Boolean(nugget.accessExpiresAt && new Date(nugget.accessExpiresAt).getTime() <= now);
-  const unavailable = Boolean(nugget.accessLocked && !nugget.accessAvailable && nugget.accessReason !== "PREMIUM_REQUIRED" && !batchExpired);
+  // A guest outside the public previews: a free account opens this Nugget (decided by the API).
+  const accountRequired = nugget.accessReason === "ACCOUNT_REQUIRED";
+  const unavailable = Boolean(nugget.accessLocked && !nugget.accessAvailable && nugget.accessReason !== "PREMIUM_REQUIRED" && !accountRequired && !batchExpired);
   const countdown = nugget.accessExpiresAt && !batchExpired
     ? (() => {
         const seconds = Math.max(0, Math.floor((new Date(nugget.accessExpiresAt!).getTime() - now) / 1000));
@@ -1417,7 +1417,7 @@ function NuggetCard({
     : null;
   return (
     <Link
-      href={premiumLocked ? "/membership" : `/nugget/${nugget.slug}`}
+      href={premiumLocked ? "/membership" : accountRequired ? `/register?next=${encodeURIComponent(`/nugget/${nugget.slug}`)}` : `/nugget/${nugget.slug}`}
       aria-disabled={!premiumLocked && unavailable}
       aria-haspopup={premiumLocked ? "dialog" : undefined}
       onClick={event => {
@@ -1461,6 +1461,8 @@ function NuggetCard({
           <span className="text-[12px] font-medium text-[#E28906]">
             {premiumLocked || nugget.accessReason === "PREMIUM_REQUIRED"
               ? "Premium required"
+              : accountRequired
+                ? "Create a free account to open"
               : nugget.accessReason === "SUBSCRIPTION_GRACE"
                 ? "Renew your subscription to open new Nuggets"
               : nugget.accessReason === "ACCESS_PERIOD_EXPIRED"
@@ -1478,6 +1480,8 @@ function NuggetCard({
 
           {premiumLocked ? (
             <span className="rounded border border-[#E28906]/40 bg-[#E28906]/10 px-2 py-1 text-[10px] font-semibold text-[#E28906]">PREMIUM</span>
+          ) : accountRequired ? (
+            <span className="rounded border border-[#E28906]/40 bg-[#E28906]/10 px-2 py-1 text-[10px] font-semibold text-[#E28906]">FREE ACCOUNT</span>
           ) : nugget.accessLocked || batchExpired ? (
             <span className="rounded border border-white/15 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold text-white/45">
               {batchExpired ? "EXPIRED" : nugget.accessAvailable ? "UNOPENED" : "LOCKED"}

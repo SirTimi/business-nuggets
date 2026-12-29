@@ -10,6 +10,7 @@ import {
 } from "next/server";
 
 import { API_URL } from "@/lib/api";
+import { visitorIp } from "@/lib/client-ip";
 import {
   ADMIN_SESSION_COOKIE,
 } from "@/lib/admin-session";
@@ -69,43 +70,16 @@ function isSameOriginMutation(
   return true;
 }
 
-function firstForwardedIp(
-  value: string | null,
-) {
-  return (value ?? "")
-    .split(",")[0]
-    .trim();
-}
-
+/*
+ * The hosting platform's own proxy header is the only trustworthy source.
+ * x-vercel-forwarded-for does not exist on Cloud Run, where a visitor could
+ * send it themselves, so the shared helper reads x-forwarded-for instead.
+ */
 function clientIp(
   request: NextRequest,
 ) {
-  const vercelIp =
-    firstForwardedIp(
-      request.headers.get(
-        "x-vercel-forwarded-for",
-      ),
-    );
-
-  if (
-    process.env.NODE_ENV ===
-    "production"
-  ) {
-    return vercelIp;
-  }
-
-  return (
-    vercelIp ||
-    firstForwardedIp(
-      request.headers.get(
-        "x-forwarded-for",
-      ),
-    ) ||
-    firstForwardedIp(
-      request.headers.get(
-        "x-real-ip",
-      ),
-    )
+  return visitorIp(
+    request.headers,
   );
 }
 

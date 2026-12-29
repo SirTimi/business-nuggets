@@ -36,6 +36,10 @@ import {
 } from "./admin.guard";
 
 import {
+  clientIp,
+} from "./client-ip";
+
+import {
   RegisterDto,
 } from "./dto/register.dto";
 
@@ -72,11 +76,9 @@ export class AuthController {
         "user-agent"
       ];
 
+    // The visitor's IP, not the website server's (see client-ip.ts).
     const ipAddress =
-      req.ip ??
-      req.socket
-        ?.remoteAddress ??
-      undefined;
+      clientIp(req);
 
     return {
       userAgent,

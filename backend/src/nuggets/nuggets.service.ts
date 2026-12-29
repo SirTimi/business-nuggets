@@ -8,6 +8,7 @@ import { db } from "../prisma/db";
 import { hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGrace, paidReadingExpiry, graceGrantExpiry, restoredPaidHistoryExpiry } from "./paid-history-access";
 import { TopUpsService } from "../topups/topups.service";
 import { monthlyNuggetAllowanceExpiry } from "./monthly-nugget-allowance";
+import { DEFAULT_FREE_MONTHLY_NUGGETS, lockedTeaser, publicPreviewIds, withoutReaderFields } from "./nugget-access";
 
 import {
   CreateNuggetDto,
@@ -66,6 +67,21 @@ export class NuggetsService {
       Boolean(user.adminRole) ||
       hasPaidReadingAccess(user)
     );
+  }
+
+  /** Same rule as the list endpoint, without loading every Nugget's text. */
+  private async getPublicPreviewIds() {
+    const published = await db.runtime().query(db.raw.sql`
+      SELECT "id", "number", "isGold", "publishedAt"
+      FROM "Nugget"
+      WHERE "status" = 'published'
+    `.returnsRow({
+      id: "pg/text@1",
+      number: "pg/int4@1",
+      isGold: "pg/bool@1",
+      publishedAt: "pg/timestamptz-string@1",
+    }).build());
+    return publicPreviewIds(published);
   }
 
   private accessTables?: Promise<void>;
@@ -134,7 +150,7 @@ export class NuggetsService {
     }).build());
 
     if (!policies.length) {
-      const maxNuggets = planSlug === "free" ? 1 : 5;
+      const maxNuggets = planSlug === "free" ? DEFAULT_FREE_MONTHLY_NUGGETS : 5;
       await db.runtime().execute(db.raw.sql`
         INSERT INTO "SubscriptionAccessPolicy"
           ("planSlug", "maxNuggets", "accessDurationHours", "quotaWindowHours")
@@ -354,22 +370,53 @@ export class NuggetsService {
         userId,
       );
 
-    let nuggets =
+    // Everyone may read the public previews; they never use a monthly allowance.
+    const previewIds = premium
+      ? new Set<string>()
+      : publicPreviewIds(published);
+
+    let nuggets: any[] =
       published.map(
         (nugget) => {
-          if (
-            premium ||
-            !nugget.isGold
-          ) {
+          if (premium) {
             return {
               ...nugget,
               locked: false,
             };
           }
 
-          return this.toLockedPreview(
-            nugget,
-          );
+          if (nugget.isGold) {
+            // Gold stays Premium-only. Guests get the same reason code members already receive.
+            return {
+              ...this.toLockedPreview(
+                nugget,
+              ),
+              accessLocked: true,
+              accessAvailable: false,
+              accessReason: "PREMIUM_REQUIRED",
+            };
+          }
+
+          if (previewIds.has(nugget.id)) {
+            return {
+              ...nugget,
+              locked: false,
+              accessLocked: false,
+              accessAvailable: true,
+              publicPreview: true,
+            };
+          }
+
+          if (!userId) {
+            // Guests only read the public previews. A free account opens more.
+            return lockedTeaser(nugget, "ACCOUNT_REQUIRED");
+          }
+
+          // Free member: the monthly allowance below decides.
+          return {
+            ...nugget,
+            locked: false,
+          };
         },
       );
 
@@ -407,6 +454,8 @@ export class NuggetsService {
           if (nugget.isGold && !premium) {
             return { ...nugget, accessLocked: true, accessAvailable: false, accessReason: "PREMIUM_REQUIRED" };
           }
+          // Public previews are already open and never count against the allowance.
+          if (nugget.publicPreview) return nugget;
 
           const previousGrant = previousGrants.get(nugget.id);
           const graceExpiry = graceGrantExpiry(context.user, previousGrant, now);
@@ -474,6 +523,11 @@ export class NuggetsService {
           graceEndsAt: inGrace ? paidReadingExpiry(context.user) : null,
         };
       }
+    }
+
+    // The full teaching (Reader) is Premium. Opened Nuggets keep their preview-level text and audio.
+    if (!premium) {
+      nuggets = nuggets.map((nugget) => nugget.locked ? nugget : withoutReaderFields(nugget));
     }
 
     /* =========================================================
@@ -780,6 +834,21 @@ export class NuggetsService {
       });
     }
 
+    if (!premium) {
+      // Public previews are open to everyone and never use a monthly allowance.
+      if ((await this.getPublicPreviewIds()).has(nugget.id)) {
+        return { ...withoutReaderFields(nugget), publicPreview: true };
+      }
+
+      if (!userId) {
+        throw new ForbiddenException({
+          statusCode: 403,
+          code: "ACCOUNT_REQUIRED",
+          message: "Create a free account to open more Business Nuggets each month.",
+        });
+      }
+    }
+
     if (userId) {
       const context = await this.getAccessContext(userId);
       if (!context.isAdmin) {
@@ -800,11 +869,13 @@ export class NuggetsService {
           message: "Your paid plan is in its three-day grace period. You can reread Nuggets already opened; renew to open new Nuggets.",
         });
         const access = await this.openNuggetAccess(userId, nugget.id, context);
-        return {
+        const opened = {
           ...nugget,
           accessExpiresAt: this.effectiveAccessExpiry(access.expiresAt, context.user),
           allowancePeriod: "monthly",
         };
+        // A free member's monthly selection opens the Nugget page; the Reader stays Premium.
+        return premium ? opened : withoutReaderFields(opened);
       }
     }
 

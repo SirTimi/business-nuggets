@@ -13,7 +13,7 @@ import Footer from "@/components/Footer";
 import FollowTopicButton from "@/components/FollowTopicButton";
 
 import { getPublishedNuggets } from "@/lib/nuggets-api";
-import { getServerMemberToken } from "@/lib/server-member-token";
+import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 import { getTopicCatalog } from "@/lib/topics-api";
 import { displayTopicName } from "@/lib/topic-display";
 
@@ -36,7 +36,7 @@ export default async function TopicDetailPage({
   let topicRecord;
 
   try {
-    const [data, catalog] = await Promise.all([getPublishedNuggets(token), getTopicCatalog()]);
+    const [data, catalog] = await Promise.all([getPublishedNuggets(token, await getServerVisitorHeaders()), getTopicCatalog()]);
     nuggets = data;
     topicRecord = catalog.topics.find(topic => topic.slug === slug);
   } catch (error) {

@@ -106,16 +106,18 @@ import {
 
 import { R2AudioModule } from './r2-audio/r2-audio.module';
 
+import {
+  throttlerOptions,
+} from "./auth/throttling";
+
 @Module({
   imports: [
     ScheduleModule.forRoot(),
 
-    ThrottlerModule.forRoot([
-      {
-        ttl: 60_000,
-        limit: 100,
-      },
-    ]),
+    // Counts requests per visitor and per login account (see auth/throttling.ts).
+    ThrottlerModule.forRoot(
+      throttlerOptions,
+    ),
 
     UsersModule,
     AuthModule,

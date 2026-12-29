@@ -9,13 +9,13 @@ import NuggetAccessLimitGate from "@/components/NuggetAccessLimitGate";
 
 import {
   getNuggetBySlugFromApi,
-  requiresPremiumNuggetPreview,
   getPublishedNuggets,
   PremiumRequiredError,
   NuggetAccessError,
 } from "@/lib/nuggets-api";
 import {
   getServerMemberToken,
+  getServerVisitorHeaders,
 } from "@/lib/server-member-token";
 
 import type { Nugget } from "@/types/nugget";
@@ -35,9 +35,9 @@ export default async function AudioPlayerPage({
   const token =
     await getServerMemberToken();
 
-  if (await requiresPremiumNuggetPreview(id, token)) {
-    return <PremiumNuggetGate previewLimit guest={!token} />;
-  }
+  // The API decides who may open this Nugget (see app/nugget/[id]/page.tsx).
+  const visitorHeaders =
+    await getServerVisitorHeaders();
 
   let nugget: AudioNugget | null = null;
   let nuggets: AudioNugget[] = [];
@@ -47,9 +47,11 @@ export default async function AudioPlayerPage({
       getNuggetBySlugFromApi(
         id,
         token,
+        visitorHeaders,
       ),
       getPublishedNuggets(
         token,
+        visitorHeaders,
       ).catch(() => []),
     ]);
 
@@ -58,6 +60,9 @@ export default async function AudioPlayerPage({
   } catch (error) {
     if (error instanceof PremiumRequiredError) {
       return <PremiumNuggetGate />;
+    }
+    if (error instanceof NuggetAccessError && error.code === "ACCOUNT_REQUIRED") {
+      return <PremiumNuggetGate accountFor={`/nugget/${id}`} />;
     }
     if (error instanceof NuggetAccessError) {
       return <NuggetAccessLimitGate message={error.message} />;

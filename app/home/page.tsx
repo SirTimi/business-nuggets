@@ -13,7 +13,7 @@ import {
   rankPersonalizedNuggets,
   type UserPreferences,
 } from "@/lib/personalization";
-import { getServerMemberToken } from "@/lib/server-member-token";
+import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 
 import type { Nugget } from "@/types/nugget";
 
@@ -49,7 +49,8 @@ async function loadMemberPersonalization(token: string | null) {
     };
   }
 
-  const headers = authHeaders(token);
+  // Include the visitor's signed IP so these calls count against the member, not this server.
+  const headers = { ...(await getServerVisitorHeaders()), ...authHeaders(token) };
 
   try {
     const [preferencesResponse, followingResponse, historyResponse] =
@@ -154,7 +155,7 @@ export default async function HomePage() {
   let nuggets: Nugget[] = [];
 
   try {
-    nuggets = await getPublishedNuggets(token);
+    nuggets = await getPublishedNuggets(token, await getServerVisitorHeaders());
   } catch (error) {
     console.error("Could not load member home Nuggets:", error);
   }

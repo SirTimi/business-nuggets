@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getPublishedNuggets } from "@/lib/nuggets-api";
-import { getServerMemberToken } from "@/lib/server-member-token";
+import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 import NuggetCard from "@/components/NuggetCard";
@@ -16,7 +16,7 @@ export default async function SearchPage({
   const query = (rawQuery ?? "").trim();
   const token = await getServerMemberToken();
 
-  const apiNuggets = await getPublishedNuggets(token);
+  const apiNuggets = await getPublishedNuggets(token, await getServerVisitorHeaders());
   const results = filterNuggets({ query }, apiNuggets);
 
   return (

@@ -17,6 +17,7 @@ import {
 } from "@/lib/nuggets-api";
 import {
   getServerMemberToken,
+  getServerVisitorHeaders,
 } from "@/lib/server-member-token";
 
 import type { Nugget } from "@/types/nugget";
@@ -54,6 +55,7 @@ export default async function CollectionDetailPage({
     nuggets =
       await getPublishedNuggets(
         token,
+        await getServerVisitorHeaders(),
       );
   } catch (error) {
     console.error(

@@ -4,6 +4,7 @@ import {
 } from "next/server";
 
 import { API_URL } from "@/lib/api";
+import { visitorHeaders } from "@/lib/client-ip";
 import {
   MEMBER_BROWSER_SESSION_MARKER,
   MEMBER_SESSION_COOKIE,
@@ -80,6 +81,9 @@ export async function POST(
       `${API_URL}/users/me`,
       {
         headers: {
+          ...visitorHeaders(
+            request.headers,
+          ),
           Authorization:
             `Bearer ${token}`,
           Accept:
