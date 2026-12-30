@@ -27,15 +27,15 @@ JOB="${JOB:-business-nuggets-migrate}"
 MIGRATION_SECRET="${MIGRATION_SECRET:-bn-migration-database-url:latest}"
 RUNTIME_DB_ROLE="${RUNTIME_DB_ROLE:-}"
 
-settings="$(
-  gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT_ID" --format=json \
-    | python3 "$(dirname "$0")/service-database-settings.py"
-)"
+# Read with gcloud's own --format, so the step needs nothing but gcloud itself
+# (the build image has no python3 on its PATH).
+service_setting() {
+  gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT_ID" --format="value($1)"
+}
 
-mapfile -t setting <<<"$settings"
-cloudsql="${setting[0]:-}"
-account="${MIGRATION_SERVICE_ACCOUNT:-${setting[1]:-}}"
-connector="${setting[2]:-}"
+cloudsql="$(service_setting 'spec.template.metadata.annotations."run.googleapis.com/cloudsql-instances"')"
+connector="$(service_setting 'spec.template.metadata.annotations."run.googleapis.com/vpc-access-connector"')"
+account="${MIGRATION_SERVICE_ACCOUNT:-$(service_setting 'spec.template.spec.serviceAccountName')}"
 
 flags=(
   --image="$IMAGE"
