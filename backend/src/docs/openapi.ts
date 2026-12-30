@@ -814,9 +814,19 @@ export function createOpenApiDocument() {
       "/comments/nugget/{nuggetId}": {
         get: {
           tags: ["Comments"],
-          summary: "Get approved comments for a Nugget",
+          summary: "Get approved comments for a Nugget, newest first",
+          description: "Returns { comments, total, page, limit, hasMore }. Each comment has id, authorName, body, adminReply and createdAt.",
+          parameters: [pathParam("nuggetId"), queryParam("page", "integer"), queryParam("limit", "integer", "1 to 50, default 20")],
+          responses: ok("A page of approved comments"),
+        },
+      },
+      "/comments/nugget/{nuggetId}/mine": {
+        get: {
+          tags: ["Comments"],
+          summary: "The signed-in member's own comments on a Nugget that are awaiting review",
+          security: bearerSecurity,
           parameters: [pathParam("nuggetId")],
-          responses: ok("Approved comments"),
+          responses: protectedResponses("Own comments awaiting review"),
         },
       },
       "/comments": {

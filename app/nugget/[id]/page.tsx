@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ShareNuggetButton from "@/components/ShareNuggetButton";
 import NuggetLibraryActions from "@/components/NuggetLibraryActions";
+import NuggetComments from "@/components/NuggetComments";
 import AudioBar from "@/components/AudioBar";
 
 import Navbar from "@/components/navbar";
@@ -149,6 +150,8 @@ export default async function NuggetDetailPage({
               >
                 Read full teaching →
               </Link>
+
+              <NuggetComments key={nugget.id} nuggetId={nugget.id} slug={nugget.slug} />
             </div>
 
             {/* RIGHT ACTIONS */}
