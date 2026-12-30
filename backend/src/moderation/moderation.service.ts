@@ -12,6 +12,14 @@ type ModerationStatus =
   | "flagged"
   | "rejected";
 
+/*
+  How many different members must report an approved comment before it is
+  hidden without a moderator. One report used to be enough, so any member
+  could take down any comment. Reports below this number leave the comment
+  showing and put it in the moderators' Flagged list.
+*/
+export const COMMENT_REPORTS_TO_HIDE = 3;
+
 @Injectable()
 export class ModerationService {
   private commentReportsTableReady = false;
@@ -221,7 +229,12 @@ export class ModerationService {
         UPDATE "Comment"
         SET
           "reportCount" = "reportCount" + 1,
-          "status" = 'flagged',
+          "status" = CASE
+            WHEN "status" = 'approved'
+              AND "reportCount" + 1 >= ${COMMENT_REPORTS_TO_HIDE}
+            THEN 'flagged'
+            ELSE "status"
+          END,
           "updatedAt" = now()
         WHERE "id" = ${id}
       `
@@ -316,11 +329,15 @@ export class ModerationService {
             "approved",
         ).length,
 
+      // Hidden after enough reports, or still showing with reports to review.
       flagged:
         rows.filter(
           (item) =>
             item.status ===
-            "flagged",
+              "flagged" ||
+            (item.status ===
+              "approved" &&
+              item.reportCount > 0),
         ).length,
 
       rejected:
@@ -383,6 +400,10 @@ export class ModerationService {
         })
         .update({
           status,
+          // Approving is the moderator's answer to the reports so far.
+          ...(status === "approved"
+            ? { reportCount: 0 }
+            : {}),
         });
 
     if (!updated) {
@@ -494,6 +515,9 @@ export class ModerationService {
           })
           .update({
             status,
+            ...(status === "approved"
+              ? { reportCount: 0 }
+              : {}),
           });
 
       if (updated) {

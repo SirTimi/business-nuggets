@@ -73,7 +73,13 @@ export default function FollowChallengeButton({
     }
   }
 
+  /*
+   * Challenge follows are still kept on this device only, and the note under
+   * the button says so. They move to the account when the challenge list is
+   * rebuilt (the taxonomy batch); topic follows already save to the account.
+   */
   return (
+    <div className="flex w-fit flex-col items-start gap-2">
     <button
       type="button"
       onClick={toggleFollow}
@@ -95,5 +101,10 @@ export default function FollowChallengeButton({
         ? "Following Challenge"
         : "Follow Challenge"}
     </button>
+
+      <p className="min-h-[18px] max-w-[260px] text-[12px] leading-[18px] text-white/55">
+        {followed ? "Saved on this device only." : ""}
+      </p>
+    </div>
   );
 }

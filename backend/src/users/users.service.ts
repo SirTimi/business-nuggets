@@ -9,6 +9,7 @@ import {
 import * as bcrypt from "bcrypt";
 
 import { db } from "../prisma/db";
+import { removeMemberData } from "../prisma/cleanup";
 
 @Injectable()
 export class UsersService {
@@ -336,6 +337,11 @@ export class UsersService {
         "Password is incorrect",
       );
     }
+
+    // The member's saved items, playlists, notes, history, follows,
+    // notifications and sessions go with the account. Payment records are
+    // kept (prisma/cleanup.ts).
+    await removeMemberData(userId);
 
     await db.orm.public.User
       .where({

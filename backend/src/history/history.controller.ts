@@ -11,6 +11,7 @@ import {
 
 import { HistoryService } from "./history.service";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+import { UpdateHistoryDto } from "./dto/update-history.dto";
 
 @Controller("history")
 @UseGuards(JwtAuthGuard)
@@ -30,10 +31,7 @@ export class HistoryController {
   updateHistory(
     @Request() req: any,
     @Body()
-    body: {
-      nuggetId: string;
-      progress?: number;
-    }
+    body: UpdateHistoryDto
   ) {
     return this.historyService.updateHistory(
       req.user.sub,
