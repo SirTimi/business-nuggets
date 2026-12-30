@@ -1,6 +1,7 @@
 import type { ThrottlerModuleOptions } from "@nestjs/throttler";
 
 import { clientIp, loginAccountTracker } from "./client-ip";
+import { sharedThrottlerStorage } from "./redis-throttler.storage";
 
 /**
  * Rate limits are counted per visitor, not per web server: the website
@@ -11,6 +12,10 @@ import { clientIp, loginAccountTracker } from "./client-ip";
  */
 export const throttlerOptions: ThrottlerModuleOptions = {
   getTracker: (request) => clientIp(request),
+
+  // Counted in Redis when REDIS_URL is set, so every copy of the API shares
+  // one count; in memory otherwise (redis-throttler.storage.ts).
+  storage: sharedThrottlerStorage(),
 
   throttlers: [
     {
