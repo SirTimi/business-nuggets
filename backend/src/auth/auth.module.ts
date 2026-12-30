@@ -44,10 +44,12 @@ import {
 } from "./two-factor.service";
 
 import { EmailModule } from "../email/email.module";
+import { AuditLogsModule } from "../audit-logs/audit-logs.module";
 
 @Module({
   imports: [
     EmailModule,
+    AuditLogsModule,
     forwardRef(
       () =>
         UsersModule,

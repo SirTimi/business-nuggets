@@ -15,6 +15,7 @@ import {
 import {
   AuditLogsService,
 } from "./audit-logs.service";
+import { clientIp } from "../auth/client-ip";
 
 @Injectable()
 export class AdminAuditInterceptor
@@ -66,6 +67,10 @@ export class AdminAuditInterceptor
     const user =
       request.user;
 
+    // The admin's own address, not the website server's (see client-ip.ts).
+    const ipAddress =
+      clientIp(request);
+
     const body =
       request.body ??
       {};
@@ -101,6 +106,8 @@ export class AdminAuditInterceptor
 
           result:
             "success",
+
+          ipAddress,
         });
       }),
 
@@ -125,6 +132,8 @@ export class AdminAuditInterceptor
 
             result:
               "failed",
+
+            ipAddress,
           });
 
           return throwError(

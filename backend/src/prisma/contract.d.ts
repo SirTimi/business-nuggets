@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'49d7923478ba7c0f9de920943c5e3a547e2aa94d454c432f5d9feffe9735b132'>;
+  StorageHashBase<'e4467426b0708c057f44b48a60ef31f7f6f68d444c8a9e3dcc0c2f244b1349d6'>;
 export type ExecutionHash =
   ExecutionHashBase<'c3b6675d6b718f99391cba12df45076eaa712c6a00461fe8648f8471ed534615'>;
 export type ProfileHash =
@@ -266,6 +266,7 @@ export type FieldOutputTypes = {
       readonly adminId: CodecTypes['pg/int4@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly ipAddress: CodecTypes['pg/text@1']['output'] | null;
       readonly method: CodecTypes['pg/text@1']['output'];
       readonly path: CodecTypes['pg/text@1']['output'];
       readonly result: CodecTypes['pg/text@1']['output'];
@@ -581,6 +582,7 @@ export type FieldInputTypes = {
       readonly adminId: CodecTypes['pg/int4@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly ipAddress: CodecTypes['pg/text@1']['input'] | null;
       readonly method: CodecTypes['pg/text@1']['input'];
       readonly path: CodecTypes['pg/text@1']['input'];
       readonly result: CodecTypes['pg/text@1']['input'];
@@ -896,6 +898,7 @@ export type StorageColumnTypes = {
       readonly adminId: CodecTypes['pg/int4@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly ipAddress: CodecTypes['pg/text@1']['output'] | null;
       readonly method: CodecTypes['pg/text@1']['output'];
       readonly path: CodecTypes['pg/text@1']['output'];
       readonly result: CodecTypes['pg/text@1']['output'];
@@ -1211,6 +1214,7 @@ export type StorageColumnInputTypes = {
       readonly adminId: CodecTypes['pg/int4@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly ipAddress: CodecTypes['pg/text@1']['input'] | null;
       readonly method: CodecTypes['pg/text@1']['input'];
       readonly path: CodecTypes['pg/text@1']['input'];
       readonly result: CodecTypes['pg/text@1']['input'];
@@ -1528,6 +1532,7 @@ export namespace Models {
     adminId: CodecTypes['pg/int4@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     id: CodecTypes['pg/int4@1']['output'];
+    ipAddress: CodecTypes['pg/text@1']['output'] | null;
     method: CodecTypes['pg/text@1']['output'];
     path: CodecTypes['pg/text@1']['output'];
     result: CodecTypes['pg/text@1']['output'];
@@ -2190,6 +2195,12 @@ type ContractBase = Omit<
                     readonly kind: 'function';
                     readonly expression: 'autoincrement()';
                   };
+                  readonly many: false;
+                };
+                readonly ipAddress: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly method: {
@@ -4735,6 +4746,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly ipAddress: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly method: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4762,6 +4777,7 @@ type ContractBase = Omit<
                 readonly adminId: { readonly column: 'adminId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly ipAddress: { readonly column: 'ipAddress' };
                 readonly method: { readonly column: 'method' };
                 readonly path: { readonly column: 'path' };
                 readonly result: { readonly column: 'result' };

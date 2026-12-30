@@ -407,6 +407,13 @@
                   "kind": "scalar"
                 }
               },
+              "ipAddress": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "method": {
                 "nullable": false,
                 "type": {
@@ -453,6 +460,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "ipAddress": {
+                  "column": "ipAddress"
                 },
                 "method": {
                   "column": "method"
@@ -3666,6 +3676,11 @@
                   },
                   "nullable": false
                 },
+                "ipAddress": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "method": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -6255,7 +6270,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "49d7923478ba7c0f9de920943c5e3a547e2aa94d454c432f5d9feffe9735b132"
+    "storageHash": "e4467426b0708c057f44b48a60ef31f7f6f68d444c8a9e3dcc0c2f244b1349d6"
   },
   "execution": {
     "executionHash": "c3b6675d6b718f99391cba12df45076eaa712c6a00461fe8648f8471ed534615",

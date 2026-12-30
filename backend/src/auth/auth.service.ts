@@ -16,6 +16,15 @@ import { TwoFactorService } from "./two-factor.service";
 import { RegisterDto } from "./dto/register.dto";
 import { db } from "../prisma/db";
 import { EmailService } from "../email/email.service";
+import { AuditLogsService } from "../audit-logs/audit-logs.service";
+import { isAdminRole } from "./sessions.service";
+
+/*
+  The answer to a correct password when a 2FA code is still needed. It is the
+  normal first step of an admin sign-in, not a failed one.
+*/
+export const TWO_FACTOR_CODE_REQUIRED =
+  "Two-factor authentication code or recovery code required";
 
 @Injectable()
 export class AuthService {
@@ -25,7 +34,44 @@ export class AuthService {
     private readonly sessionsService: SessionsService,
     private readonly twoFactorService: TwoFactorService,
     private readonly emailService: EmailService,
+    private readonly auditLogsService: AuditLogsService,
   ) {}
+
+  /*
+    Writes an audit row when an admin or owner signs in, or fails to. Member
+    sign-ins are not audit material and are skipped. It never throws: the
+    sign-in itself must not depend on the audit log.
+  */
+  async recordAdminSignIn(
+    email: string,
+    result: "success" | "failed",
+    ipAddress?: string,
+  ) {
+    try {
+      if (typeof email !== "string" || !email.trim()) return;
+
+      const user =
+        await this.usersService.findByEmail(email);
+
+      if (!user || !isAdminRole(user.role)) return;
+
+      await this.auditLogsService.createLog({
+        adminId: user.id,
+        adminEmail: user.email,
+        action:
+          result === "success"
+            ? "Signed in"
+            : "Failed sign-in",
+        target: null,
+        method: "POST",
+        path: "/auth/login",
+        result,
+        ipAddress,
+      });
+    } catch {
+      /* The audit log is best effort. */
+    }
+  }
 
   private authenticationUnavailable() {
     return new InternalServerErrorException(
@@ -291,7 +337,7 @@ export class AuthService {
           !recoveryCode
         ) {
           throw new UnauthorizedException(
-            "Two-factor authentication code or recovery code required",
+            TWO_FACTOR_CODE_REQUIRED,
           );
         }
 

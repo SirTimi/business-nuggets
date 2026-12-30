@@ -1,0 +1,44 @@
+[
+  {
+    "id": "column.public.AuditLog.ipAddress",
+    "label": "Add column \"ipAddress\" to \"AuditLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ipAddress",
+        "table": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ipAddress\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditLog",
+          "ipAddress"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"ipAddress\"",
+        "sql": "ALTER TABLE \"public\".\"AuditLog\" ADD COLUMN \"ipAddress\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ipAddress\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditLog",
+          "ipAddress"
+        ]
+      }
+    ]
+  }
+]
