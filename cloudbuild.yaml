@@ -49,6 +49,8 @@ steps:
       - IMAGE=europe-west1-docker.pkg.dev/$PROJECT_ID/business-nuggets/api:$BUILD_ID
       # Migrations connect as the account that owns the tables, not as the API.
       - MIGRATION_SECRET=bn-migration-database-url:latest
+      # Only this Google account may read that secret; the API's own account cannot.
+      - MIGRATION_SERVICE_ACCOUNT=bn-migrate@$PROJECT_ID.iam.gserviceaccount.com
       # The API's own database account: the step confirms it can use every table.
       - RUNTIME_DB_ROLE=bn_runtime
 
