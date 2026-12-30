@@ -85,13 +85,6 @@ export default function AdminNotificationsPage() {
   );
 
   const [
-    platform,
-    setPlatform,
-  ] = useState(
-    "ios-android",
-  );
-
-  const [
     sendTime,
     setSendTime,
   ] = useState("");
@@ -178,9 +171,6 @@ export default function AdminNotificationsPage() {
     setMessage("");
     setAudience(
       "all",
-    );
-    setPlatform(
-      "ios-android",
     );
     setSendTime("");
     setError("");
@@ -269,7 +259,8 @@ export default function AdminNotificationsPage() {
 
                 audience,
 
-                platform,
+                // Every device; platform targeting is hidden until the apps ship.
+                platform: "all",
 
                 sendAt:
                   localDate.toISOString(),
@@ -483,7 +474,7 @@ export default function AdminNotificationsPage() {
               className="mt-2 resize-none rounded-md border border-white/10 bg-[#080808] px-3 py-3 text-[9px] leading-5 text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/30"
             />
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid gap-3">
               <div>
                 <label className="block text-[7px] text-white/30">
                   Audience
@@ -518,47 +509,11 @@ export default function AdminNotificationsPage() {
                 </select>
               </div>
 
-              <div>
-                <label className="block text-[7px] text-white/30">
-                  Platform
-                </label>
-
-                <select
-                  value={
-                    platform
-                  }
-                  onChange={(
-                    event,
-                  ) =>
-                    setPlatform(
-                      event
-                        .target
-                        .value,
-                    )
-                  }
-                  className="mt-2 h-10 w-full rounded-md border border-white/10 bg-[#080808] px-3 text-[8px] text-white/60 outline-none"
-                >
-                  <option value="ios-android">
-                    iOS + Android
-                  </option>
-
-                  <option value="all">
-                    All Platforms
-                  </option>
-
-                  <option value="web">
-                    Web
-                  </option>
-
-                  <option value="ios">
-                    iOS
-                  </option>
-
-                  <option value="android">
-                    Android
-                  </option>
-                </select>
-              </div>
+              {/*
+                Campaigns reach members as in-app notifications on every
+                device. Choosing a platform comes back with the mobile apps;
+                until then a platform choice here would do nothing.
+              */}
             </div>
 
             <label className="mt-4 block text-[7px] text-white/30">

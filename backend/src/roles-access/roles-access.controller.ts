@@ -4,7 +4,9 @@ import {
   ForbiddenException,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
+  Post,
   Request,
   UseGuards,
   UseInterceptors,
@@ -35,10 +37,12 @@ import {
   RolesAccessService,
 } from "./roles-access.service";
 
-import type {
-  AdminPermission,
-  AdminRole,
-} from "../auth/admin-permissions";
+import {
+  CreateAdminDto,
+  PromoteUserDto,
+  UpdateAdminDto,
+  UpdateRolePermissionDto,
+} from "./dto/roles-access.dto";
 
 @Controller("admin/roles")
 @UseGuards(
@@ -91,11 +95,7 @@ export class RolesAccessController {
     req: any,
 
     @Body()
-    body: {
-      role: AdminRole;
-      permission: AdminPermission;
-      enabled: boolean;
-    },
+    body: UpdateRolePermissionDto,
   ) {
     if (
       !this.isSuperAdmin(
@@ -112,6 +112,24 @@ export class RolesAccessController {
     );
   }
 
+  /*
+    Add New Admin on the Roles & Access page. The service method has always
+    existed; the route was never connected, so the form answered "not found".
+    The service refuses the Super Admin role here (create, then promote).
+  */
+  @Post("admins")
+  @RequireAdminPermission(
+    "manageAdmins",
+  )
+  createAdmin(
+    @Body()
+    body: CreateAdminDto,
+  ) {
+    return this.rolesAccessService.createAdmin(
+      body,
+    );
+  }
+
   @Patch("users/:id/promote")
   @RequireAdminPermission(
     "manageAdmins",
@@ -120,16 +138,14 @@ export class RolesAccessController {
     @Request()
     req: any,
 
-    @Param("id")
-    id: string,
+    @Param("id", ParseIntPipe)
+    id: number,
 
     @Body()
-    body: {
-      adminRole: AdminRole;
-    },
+    body: PromoteUserDto,
   ) {
     return this.rolesAccessService.promoteUser(
-      Number(id),
+      id,
       body.adminRole,
       this.isSuperAdmin(
         req.user,
@@ -145,19 +161,12 @@ export class RolesAccessController {
     @Request()
     req: any,
 
-    @Param("id")
-    id: string,
+    @Param("id", ParseIntPipe)
+    adminId: number,
 
     @Body()
-    body: {
-      adminRole?: AdminRole;
-      accountStatus?:
-        | "active"
-        | "suspended";
-    },
+    body: UpdateAdminDto,
   ) {
-    const adminId =
-      Number(id);
 
     if (
       Number(
@@ -186,11 +195,9 @@ export class RolesAccessController {
     @Request()
     req: any,
 
-    @Param("id")
-    id: string,
+    @Param("id", ParseIntPipe)
+    adminId: number,
   ) {
-    const adminId =
-      Number(id);
 
     if (
       Number(
