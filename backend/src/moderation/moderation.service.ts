@@ -20,6 +20,37 @@ type ModerationStatus =
 */
 export const COMMENT_REPORTS_TO_HIDE = 3;
 
+export const COMMENT_PAGE_SIZE = 20;
+export const MAX_COMMENT_PAGE_SIZE = 50;
+
+type CommentRow = {
+  id: number;
+  authorName: string;
+  body: string;
+  adminReply?: string | null;
+  createdAt: string;
+  status: string;
+};
+
+/** What any reader may see of an approved comment. */
+export function publicComment(row: CommentRow) {
+  return {
+    id: row.id,
+    authorName: row.authorName,
+    body: row.body,
+    adminReply: row.adminReply || null,
+    createdAt: row.createdAt,
+  };
+}
+
+/** What a member may see of their own comment: the same, plus where it stands. */
+export function ownComment(row: CommentRow) {
+  return {
+    ...publicComment(row),
+    status: row.status,
+  };
+}
+
 @Injectable()
 export class ModerationService {
   private commentReportsTableReady = false;
@@ -87,7 +118,11 @@ export class ModerationService {
         })
         .first();
 
-    if (!nugget) {
+    // A draft answers exactly like a Nugget that does not exist.
+    if (
+      !nugget ||
+      nugget.status !== "published"
+    ) {
       throw new NotFoundException(
         "Nugget not found",
       );
@@ -122,36 +157,77 @@ export class ModerationService {
       );
     }
 
-    return created;
+    return ownComment(created);
   }
 
   /* =========================================================
      PUBLIC: APPROVED COMMENTS FOR A NUGGET
   ========================================================= */
 
+  /*
+    The approved comments of one Nugget, newest first, a page at a time.
+
+    The database filters, sorts and pages (this used to load every comment on
+    the site and filter in JavaScript), and only the fields a reader needs are
+    returned: the author's account id, the report count and the moderation
+    status stay on the server.
+  */
   async getApprovedForNugget(
     nuggetId: string,
+    options: { page?: number; limit?: number } = {},
   ) {
-    const comments =
-      await db.orm.public.Comment.all();
+    const limit = Math.min(Math.max(Math.trunc(options.limit ?? COMMENT_PAGE_SIZE) || COMMENT_PAGE_SIZE, 1), MAX_COMMENT_PAGE_SIZE);
+    const page = Math.max(Math.trunc(options.page ?? 1) || 1, 1);
 
-    return comments
-      .filter(
-        (comment) =>
-          comment.nuggetId ===
-            nuggetId &&
-          comment.status ===
-            "approved",
-      )
-      .sort(
-        (a, b) =>
-          new Date(
-            b.createdAt,
-          ).getTime() -
-          new Date(
-            a.createdAt,
-          ).getTime(),
-      );
+    const approved = () =>
+      db.orm.public.Comment.where({
+        nuggetId,
+        status: "approved",
+      });
+
+    const [rows, counted] = await Promise.all([
+      approved()
+        .orderBy([(comment) => comment.createdAt.desc(), (comment) => comment.id.desc()])
+        .offset((page - 1) * limit)
+        .limit(limit)
+        .all(),
+      approved().aggregate((aggregate) => ({ total: aggregate.count() })),
+    ]);
+
+    const total = Number(counted?.total ?? 0);
+
+    return {
+      comments: rows.map(publicComment),
+      total,
+      page,
+      limit,
+      hasMore: page * limit < total,
+    };
+  }
+
+  /* =========================================================
+     MEMBER: OWN COMMENTS STILL AWAITING REVIEW
+  ========================================================= */
+
+  /*
+    A member's own comments on a Nugget that a moderator has not reviewed yet,
+    so the page can say "awaiting review" after a reload instead of looking as
+    if the comment was lost.
+  */
+  async getOwnPendingForNugget(
+    nuggetId: string,
+    userId: number,
+  ) {
+    const rows = await db.orm.public.Comment.where({
+      nuggetId,
+      userId,
+      status: "pending",
+    })
+      .orderBy((comment) => comment.createdAt.desc())
+      .limit(MAX_COMMENT_PAGE_SIZE)
+      .all();
+
+    return rows.map(ownComment);
   }
 
   /* =========================================================
@@ -169,7 +245,13 @@ export class ModerationService {
         })
         .first();
 
-    if (!comment) {
+    // Only a comment readers can see can be reported. Anything else (awaiting
+    // review, rejected, already hidden) answers as if it does not exist, so
+    // the endpoint cannot be used to probe or read unpublished comments.
+    if (
+      !comment ||
+      comment.status !== "approved"
+    ) {
       throw new NotFoundException(
         "Comment not found",
       );
@@ -217,7 +299,7 @@ export class ModerationService {
 
     if (inserted.length === 0) {
       return {
-        ...comment,
+        id,
         alreadyReported: true,
         message:
           "You have already reported this comment",
@@ -242,22 +324,13 @@ export class ModerationService {
         .build(),
     );
 
-    const updated =
-      await db.orm.public.Comment
-        .where({
-          id,
-        })
-        .first();
-
-    if (!updated) {
-      throw new NotFoundException(
-        "Comment not found",
-      );
-    }
-
+    // The reporter learns that the report was taken, nothing about the
+    // comment's author, report count or moderation status.
     return {
-      ...updated,
+      id,
       alreadyReported: false,
+      message:
+        "Thank you. A moderator will review this comment.",
     };
   }
 

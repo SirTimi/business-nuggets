@@ -5,6 +5,7 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Query,
   Request,
   UseGuards,
 } from "@nestjs/common";
@@ -32,9 +33,37 @@ export class ModerationController {
   getApprovedComments(
     @Param("nuggetId")
     nuggetId: string,
+
+    @Query("page")
+    page?: string,
+
+    @Query("limit")
+    limit?: string,
   ) {
     return this.moderationService.getApprovedForNugget(
       nuggetId,
+      {
+        page: Number(page) || undefined,
+        limit: Number(limit) || undefined,
+      },
+    );
+  }
+
+  // The signed-in member's own comments here that are still awaiting review.
+  @Get("nugget/:nuggetId/mine")
+  @UseGuards(
+    JwtAuthGuard,
+  )
+  getOwnPendingComments(
+    @Request()
+    req: any,
+
+    @Param("nuggetId")
+    nuggetId: string,
+  ) {
+    return this.moderationService.getOwnPendingForNugget(
+      nuggetId,
+      req.user.sub,
     );
   }
 
