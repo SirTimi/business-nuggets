@@ -25,12 +25,16 @@ DB_PASSWORD="$(node -e '
 DB_HOST="$(node -e '
   try { process.stdout.write(new URL(process.env.DATABASE_URL).hostname); } catch {}
 ' 2>/dev/null)"
-export DB_PASSWORD DB_HOST
+# A Cloud SQL socket path, when the address uses one (?host=/cloudsql/...).
+DB_SOCKET="$(node -e '
+  try { process.stdout.write(new URL(process.env.DATABASE_URL).searchParams.get("host") || ""); } catch {}
+' 2>/dev/null)"
+export DB_PASSWORD DB_HOST DB_SOCKET
 
 mask() {
   sed -E 's#postgres(ql)?://[^[:space:]"'"'"']+#[database url hidden]#g' \
     | node -e '
-        const hide = [[process.env.DB_PASSWORD, "[password hidden]"], [process.env.DB_HOST, "[database host hidden]"]];
+        const hide = [[process.env.DB_PASSWORD, "[password hidden]"], [process.env.DB_SOCKET, "[database socket hidden]"], [process.env.DB_HOST, "[database host hidden]"]];
         let text = "";
         process.stdin.on("data", (chunk) => (text += chunk)).on("end", () => {
           for (const [value, label] of hide) {
