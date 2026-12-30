@@ -45,10 +45,39 @@ test('moving browser follows is capped', () => {
   assert.equal(follows.localFollowsToMove(['x'.repeat(5000)], [])[0].length, 160);
 });
 
+test('unfollowing uses the name exactly as the account stores it', () => {
+  const stored = [{ topic: ' leadership ' }, { topic: 'Money & Stewardship' }];
+  assert.equal(follows.storedFollowName(stored, 'Leadership'), ' leadership ');
+  assert.equal(follows.storedFollowName(stored, 'money & stewardship'), 'Money & Stewardship');
+  assert.equal(follows.storedFollowName(stored, 'Strategy'), null);
+  assert.equal(follows.storedFollowName(null, 'Strategy'), null);
+});
+
+test('a browser follow is forgotten only once the account has it', () => {
+  const local = ['Leadership', 'Strategy', 'Growth', 'Character'];
+  // The account already had Leadership; Strategy was accepted; Growth failed; Character was not tried.
+  assert.deepEqual(follows.localFollowsLeft(local, account, ['Strategy']), ['Growth', 'Character']);
+  // Everything accepted: nothing is left behind.
+  assert.deepEqual(follows.localFollowsLeft(local, account, ['Strategy', 'Growth', 'Character']), []);
+  // Nothing accepted (offline): every unsaved follow is kept.
+  assert.deepEqual(follows.localFollowsLeft(local, account, []), ['Strategy', 'Growth', 'Character']);
+});
+
+test('follows past the cap are kept for a later visit, not dropped', () => {
+  const many = Array.from({ length: 50 }, (_, index) => `Topic ${index}`);
+  const tried = follows.localFollowsToMove(many, []);
+  const left = follows.localFollowsLeft(many, [], tried);
+  assert.equal(tried.length, 20);
+  assert.equal(left.length, 30);
+  assert.equal(left[0], 'Topic 20');
+});
+
 test('the Follow button saves to the account, not only to the browser', () => {
   const button = fs.readFileSync(new URL('../components/FollowTopicButton.tsx', import.meta.url), 'utf8');
   assert.match(button, /FOLLOWS_PATH/);
   assert.match(button, /method: "POST"/);
   assert.match(button, /method: "DELETE"/);
-  assert.doesNotMatch(button, /localStorage\.setItem/);
+  // It unfollows with the account's own spelling and only forgets accepted follows.
+  assert.match(button, /storedName \?\? topic/);
+  assert.match(button, /localFollowsLeft\(local, saved, moved\)/);
 });

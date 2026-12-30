@@ -15,8 +15,10 @@ import { loginFor } from "@/lib/auth-return";
 import {
   FOLLOWS_PATH,
   isFollowing,
+  localFollowsLeft,
   localFollowsToMove,
   readLocalFollows,
+  storedFollowName,
 } from "@/lib/topic-follows";
 
 /*
@@ -37,6 +39,8 @@ export default function FollowTopicButton({
 
   const [signedIn, setSignedIn] = useState(false);
   const [followed, setFollowed] = useState(false);
+  // The topic's name as the account stores it (see storedFollowName).
+  const [storedName, setStoredName] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<"" | "saved" | "removed" | "failed">("");
 
@@ -52,20 +56,36 @@ export default function FollowTopicButton({
         const response = await fetch(FOLLOWS_PATH, { cache: "no-store" });
         if (!response.ok) return;
         const saved: unknown = await response.json().catch(() => []);
-        if (active) setFollowed(isFollowing(saved, topic));
+        if (active) {
+          setFollowed(isFollowing(saved, topic));
+          setStoredName(storedFollowName(saved, topic));
+        }
 
         // Follows made on this browser before they were saved to the
-        // account are moved across once, then forgotten here.
-        const toMove = localFollowsToMove(readLocalFollows(localStorage), saved);
-        for (const name of toMove) {
-          await fetch(FOLLOWS_PATH, {
+        // account are moved across. Only the ones the account accepted are
+        // forgotten here; a failed or not-yet-tried one stays for next time.
+        const local = readLocalFollows(localStorage);
+        if (local.length === 0) return;
+
+        const moved: string[] = [];
+        for (const name of localFollowsToMove(local, saved)) {
+          const accepted = await fetch(FOLLOWS_PATH, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ topic: name }),
-          }).catch(() => undefined);
+          }).then((result) => result.ok).catch(() => false);
+          if (accepted) moved.push(name);
         }
-        localStorage.removeItem("followedTopics");
-        if (active && isFollowing(toMove.map((name) => ({ topic: name })), topic)) setFollowed(true);
+
+        const left = localFollowsLeft(local, saved, moved);
+        if (left.length === 0) localStorage.removeItem("followedTopics");
+        else localStorage.setItem("followedTopics", JSON.stringify(left));
+
+        const movedName = storedFollowName(moved, topic);
+        if (active && movedName) {
+          setFollowed(true);
+          setStoredName(movedName);
+        }
       } catch {
         /* The button still works; it just starts as "Follow Topic". */
       }
@@ -86,7 +106,7 @@ export default function FollowTopicButton({
 
     try {
       const response = followed
-        ? await fetch(`${FOLLOWS_PATH}/${encodeURIComponent(topic)}`, { method: "DELETE" })
+        ? await fetch(`${FOLLOWS_PATH}/${encodeURIComponent(storedName ?? topic)}`, { method: "DELETE" })
         : await fetch(FOLLOWS_PATH, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -101,6 +121,7 @@ export default function FollowTopicButton({
       if (!response.ok && !(followed && response.status === 404)) throw new Error("Follow request failed");
 
       setFollowed(!followed);
+      setStoredName(followed ? null : topic);
       setNote(followed ? "removed" : "saved");
     } catch {
       setNote("failed");
