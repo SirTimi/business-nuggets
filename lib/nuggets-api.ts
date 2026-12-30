@@ -154,11 +154,18 @@ function isNugget(value: unknown): value is Nugget {
    GET ALL PUBLISHED NUGGETS
 ========================================================= */
 
+/** Narrows a list request in the API, so a page loads only the Nuggets it shows. */
+export type NuggetListFilter = {
+  topic?: string;
+  gold?: boolean;
+};
+
 export async function getPublishedNuggets(
   token?: string | null,
   forward?: ForwardedHeaders,
+  filter?: NuggetListFilter,
 ): Promise<Nugget[]> {
-  return (await getPublishedNuggetsWithAccess(token, forward)).nuggets;
+  return (await getPublishedNuggetsWithAccess(token, forward, filter)).nuggets;
 }
 
 // Read the same authoritative access flag as the Library without downloading every page.
@@ -187,11 +194,34 @@ const CATALOGUE_PAGE_SIZE = 500;
 export async function getVisitorHomeNuggets(
   forward?: ForwardedHeaders,
   count = 9,
+  options: {
+    /** Reuse the answer for this many seconds instead of asking on every visit. */
+    reuseForSeconds?: number;
+    /** Give up on one attempt after this long, so a silent API cannot hang the caller. */
+    timeoutMs?: number;
+    /** How many times to try before giving up (default 3). */
+    attempts?: number;
+  } = {},
 ): Promise<{ nuggets: Nugget[]; total: number | null }> {
-  const response = await fetchWithRetry(`${API_URL}/nuggets?limit=${count}&page=1&previewFirst=true`, {
-    cache: "no-store",
+  const { reuseForSeconds, timeoutMs, attempts } = options;
+  const url = `${API_URL}/nuggets?limit=${count}&page=1&previewFirst=true`;
+  // A fresh timeout for every attempt.
+  const init = () => ({
+    ...(reuseForSeconds ? { next: { revalidate: reuseForSeconds } } : { cache: "no-store" as const }),
+    ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
     headers: authHeaders(undefined, forward),
   });
+  let response: Response | undefined;
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= (attempts ?? 3) && !response; attempt += 1) {
+    try {
+      response = await fetchWithRetry(url, init(), 1);
+      if (!response.ok && response.status >= 500 && attempt < (attempts ?? 3)) response = undefined;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  if (!response) throw lastError ?? new Error("Could not load nuggets");
   if (!response.ok) throw new Error(`Could not load nuggets: ${response.status}`);
   const result: unknown = await response.json();
   if (!result || typeof result !== "object" || !("data" in result)) return { nuggets: [], total: null };
@@ -208,14 +238,19 @@ export async function getVisitorHomeNuggets(
 export async function getPublishedNuggetsWithAccess(
   token?: string | null,
   forward?: ForwardedHeaders,
+  filter?: NuggetListFilter,
 ): Promise<{ nuggets: Nugget[]; premium: boolean }> {
   const headers = authHeaders(token, forward);
+  const narrowed = new URLSearchParams();
+  if (filter?.topic) narrowed.set("topic", filter.topic);
+  if (typeof filter?.gold === "boolean") narrowed.set("gold", String(filter.gold));
+  const extra = narrowed.size ? `&${narrowed.toString()}` : "";
   const nuggets: Nugget[] = [];
   let page = 1;
   let premium = false;
   while (true) {
     // Pages are card fields only, so large pages are cheap: two requests cover the catalogue.
-    const response = await fetchWithRetry(`${API_URL}/nuggets?limit=${CATALOGUE_PAGE_SIZE}&page=${page}`, {
+    const response = await fetchWithRetry(`${API_URL}/nuggets?limit=${CATALOGUE_PAGE_SIZE}&page=${page}${extra}`, {
       cache: "no-store",
       headers,
     });

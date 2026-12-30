@@ -149,7 +149,17 @@ export default function AuthCookieSync() {
             },
           );
 
-        if (!response.ok) {
+        const data =
+          await response
+            .json()
+            .catch(() => ({}));
+
+        // Signed out: either the session was refused, or there is no session
+        // cookie at all (answered as 200 with authenticated: false).
+        if (
+          !response.ok ||
+          data.authenticated === false
+        ) {
           if (token) {
             clearLocalMemberSession();
             window.dispatchEvent(
@@ -161,11 +171,6 @@ export default function AuthCookieSync() {
           }
           return;
         }
-
-        const data =
-          await response
-            .json()
-            .catch(() => ({}));
 
         const hadMarker =
           token ===

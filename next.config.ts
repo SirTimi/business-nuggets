@@ -66,7 +66,15 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Media Library URLs may use the API proxy, Cloudinary, or external storage.
   // Let browsers load them directly without the optimizer hostname restriction.
-  images: { unoptimized: true },
+  // Images are not passed through the Next.js optimiser. Cover artwork is
+  // scaled by /api/r2-image instead: lib/image-loader.ts adds the width the
+  // browser needs to a cover address and leaves every other image untouched.
+  images: {
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
+    deviceSizes: [640, 828, 1080, 1376],
+    imageSizes: [96, 256, 384],
+  },
   // Keep old cover URLs saved in the database usable until an admin replaces them.
   async rewrites() {
     return [{

@@ -488,15 +488,21 @@ function LibraryContent() {
 
   const challengeCards =
     useMemo(() => {
+      // One pass over the Nuggets. This used to scan every Nugget once per
+      // challenge, which is millions of comparisons with thousands of challenges.
+      const members = new Map<string, { count: number; firstNugget: (typeof apiNuggets)[number] }>();
+
+      for (const nugget of apiNuggets) {
+        for (const challenge of new Set(nugget.challenges ?? [])) {
+          const entry = members.get(challenge);
+          if (entry) entry.count += 1;
+          else members.set(challenge, { count: 1, firstNugget: nugget });
+        }
+      }
+
       return challenges.map(
         (challenge) => {
-          const members =
-            apiNuggets.filter(
-              (nugget) =>
-                nugget.challenges?.includes(
-                  challenge,
-                ),
-            );
+          const entry = members.get(challenge);
 
           const copy =
             challengeDescriptions[
@@ -506,7 +512,7 @@ function LibraryContent() {
           return {
             title: challenge,
 
-            count: members.length,
+            count: entry?.count ?? 0,
 
             kicker:
               copy?.kicker ??
@@ -517,11 +523,17 @@ function LibraryContent() {
               `Explore biblical wisdom related to ${challenge}.`,
 
             firstNugget:
-              members[0] ?? null,
+              entry?.firstNugget ?? null,
           };
         },
       );
     }, [challenges, apiNuggets]);
+
+  // The Challenges tab draws a page of cards at a time. Drawing every card at
+  // once (thousands of them) made the tab slow to open and to scroll.
+  const CHALLENGES_PER_PAGE = 24;
+  const [challengeLimit, setChallengeLimit] = useState(CHALLENGES_PER_PAGE);
+  const visibleChallengeCards = challengeCards.slice(0, challengeLimit);
 
   const scriptureGroups = useMemo(() => BIBLE_GROUPS.map(group => ({
     title: group.name,
@@ -1040,7 +1052,7 @@ function LibraryContent() {
             </p>
 
             <div role="region" aria-label="Challenges Index cards" tabIndex={0} className={`mt-8 ${cardStyles.grid} ${cardStyles.challenges}`}>
-              {challengeCards.map(
+              {visibleChallengeCards.map(
                 (item, index) => (
                   <Link
                     key={
@@ -1103,6 +1115,24 @@ function LibraryContent() {
                 ),
               )}
             </div>
+
+            {challengeCards.length > 0 && (
+              <div className="mt-8 flex flex-col items-center gap-3 text-center">
+                <p aria-live="polite" className="text-[13px] text-[#4F4941]">
+                  Showing {visibleChallengeCards.length.toLocaleString()} of {challengeCards.length.toLocaleString()} challenges
+                </p>
+
+                {visibleChallengeCards.length < challengeCards.length && (
+                  <button
+                    type="button"
+                    onClick={() => setChallengeLimit((current) => current + CHALLENGES_PER_PAGE)}
+                    className="bn-button inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E28906] px-6 text-[14px] font-semibold text-[#79500A] transition hover:bg-[#E28906] hover:text-[#080808]"
+                  >
+                    Show more challenges
+                  </button>
+                )}
+              </div>
+            )}
           </ArchivePanel>
         )}
 
