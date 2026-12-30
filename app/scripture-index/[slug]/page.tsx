@@ -12,11 +12,13 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 
 import { BIBLE_BOOKS } from "@/lib/bible-books";
-import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { getNuggetSummary, getPublishedNuggets } from "@/lib/nuggets-api";
 import { getServerVisitorHeaders } from "@/lib/server-member-token";
 import { slugify } from "@/lib/nuggets";
 
 import type { Nugget } from "@/types/nugget";
+import CardPager from "@/components/CardPager";
+import { cardPage } from "@/lib/card-pages";
 
 const bookDescriptions: Record<
   string,
@@ -58,24 +60,15 @@ const bookDescriptions: Record<
 
 export default async function ScriptureIndexDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{
     slug: string;
   }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 }) {
   const { slug } = await params;
-
-  let nuggets: Nugget[] = [];
-
-  try {
-    nuggets =
-      await getPublishedNuggets(undefined, await getServerVisitorHeaders());
-  } catch (error) {
-    console.error(
-      "Failed to load Scripture Nuggets:",
-      error,
-    );
-  }
+  const query = await searchParams;
 
   const availableBooks = BIBLE_BOOKS;
 
@@ -86,6 +79,25 @@ export default async function ScriptureIndexDetailPage({
 
   if (!book) {
     notFound();
+  }
+
+  // Only this book's Nuggets, plus the per-book counts for "related books".
+  // The whole catalogue used to be loaded for both.
+  let nuggets: Nugget[] = [];
+  let bookCounts: Record<string, number> = {};
+
+  try {
+    const [members, summary] = await Promise.all([
+      getPublishedNuggets(undefined, await getServerVisitorHeaders(), { books: [book] }),
+      getNuggetSummary().catch(() => ({ total: 0, books: [] })),
+    ]);
+    nuggets = members;
+    bookCounts = Object.fromEntries(summary.books.map((row) => [row.book, row.count]));
+  } catch (error) {
+    console.error(
+      "Failed to load Scripture Nuggets:",
+      error,
+    );
   }
 
   /*
@@ -110,6 +122,9 @@ export default async function ScriptureIndexDetailPage({
    * Prefer Gold Nuggets for featured
    * wisdom, then use remaining entries.
    */
+  // The full list is drawn 24 to a page (lib/card-pages.ts).
+  const { items: pageNuggets, page: bookPage, pages: bookPages } = cardPage(bookNuggets, query.page);
+
   const featuredNuggets = [
     ...bookNuggets,
   ]
@@ -145,10 +160,7 @@ export default async function ScriptureIndexDetailPage({
       .map((item) => ({
         title: item,
 
-        count: nuggets.filter(
-          (nugget) =>
-            nugget.book === item,
-        ).length,
+        count: bookCounts[item] ?? 0,
       }))
       .sort(
         (a, b) =>
@@ -319,8 +331,8 @@ export default async function ScriptureIndexDetailPage({
 
             {bookNuggets.length >
             0 ? (
-              <div className="mt-6 divide-y divide-white/[0.07] border-y border-white/[0.07]">
-                {bookNuggets.map(
+              <div id="book-nuggets" className="mt-6 scroll-mt-24 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+                {pageNuggets.map(
                   (nugget) => (
                     <div
                       key={
@@ -368,6 +380,14 @@ export default async function ScriptureIndexDetailPage({
                 </p>
               </div>
             )}
+
+            <CardPager
+              label="Book pages"
+              path={`/scripture-index/${slug}`}
+              page={bookPage}
+              pages={bookPages}
+              anchor="book-nuggets"
+            />
           </section>
 
           {/* RELATED BOOKS */}

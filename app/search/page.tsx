@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { getNuggetPage } from "@/lib/nuggets-api";
 import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 import NuggetCard from "@/components/NuggetCard";
-import { filterNuggets } from "@/lib/nuggets";
 
 export default async function SearchPage({
   searchParams,
@@ -16,8 +15,19 @@ export default async function SearchPage({
   const query = (rawQuery ?? "").trim();
   const token = await getServerMemberToken();
 
-  const apiNuggets = await getPublishedNuggets(token, await getServerVisitorHeaders());
-  const results = filterNuggets({ query }, apiNuggets);
+  // The API does the search and sends one page of matches, newest first.
+  // With nothing typed, the page shows the newest Nuggets.
+  const SEARCH_PAGE_SIZE = 48;
+  const page = await getNuggetPage(
+    { page: 1, limit: SEARCH_PAGE_SIZE, filter: { search: query || undefined, sort: "published-newest" } },
+    token,
+    await getServerVisitorHeaders(),
+  ).catch((error) => {
+    console.error("Search failed:", error);
+    return { nuggets: [], total: 0, totalPages: 1, page: 1, premium: false };
+  });
+  const results = page.nuggets;
+  const total = page.total;
 
   return (
     <div className="flex min-h-screen flex-col bn-cream-page bg-[#F5F0E8] text-[#211E19]">
@@ -66,8 +76,16 @@ export default async function SearchPage({
             role="status"
             className="break-words text-[14px] leading-6 text-[#8A8781]"
           >
-            {results.length} nugget{results.length === 1 ? "" : "s"}{" "}
+            {total.toLocaleString()} nugget{total === 1 ? "" : "s"}{" "}
             {query ? `matching “${query}”` : "in the wisdom library"}
+            {total > results.length && (
+              <>
+                . Showing the newest {results.length}.{" "}
+                <Link href={query ? `/library?q=${encodeURIComponent(query)}` : "/library"} className="text-[#E28906] underline underline-offset-2">
+                  Browse them all in the Library
+                </Link>
+              </>
+            )}
           </p>
 
           {query && (

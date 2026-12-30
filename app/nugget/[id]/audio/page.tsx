@@ -49,9 +49,11 @@ export default async function AudioPlayerPage({
         token,
         visitorHeaders,
       ),
+      // "Up next" only ever lists Nuggets that have narration.
       getPublishedNuggets(
         token,
         visitorHeaders,
+        { audio: true },
       ).catch(() => []),
     ]);
 

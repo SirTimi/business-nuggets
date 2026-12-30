@@ -8,7 +8,7 @@ import { RotateCcw, Trash2 } from "lucide-react";
 import AuthRouteGuard from "@/components/AuthRouteGuard";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/navbar";
-import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { getNuggetsForRecords } from "@/lib/nuggets-api";
 import type { Nugget } from "@/types/nugget";
 
 type HistoryItem = {
@@ -48,7 +48,7 @@ export default function HistoryPage() {
         fetch("/api/member/proxy/history", {
           cache: "no-store",
         }),
-        getPublishedNuggets(),
+        Promise.resolve<Nugget[]>([]),
       ]);
 
       const data = (await response.json().catch(() => ({}))) as
@@ -67,8 +67,10 @@ export default function HistoryPage() {
         return;
       }
 
-      setHistory(Array.isArray(data) ? data : []);
-      setApiNuggets(publishedNuggets);
+      const items = Array.isArray(data) ? data : [];
+      setHistory(items);
+      // Only the Nuggets in this member's history, not the catalogue.
+      setApiNuggets(publishedNuggets.length ? publishedNuggets : await getNuggetsForRecords(items.map(item => item.nuggetId)));
     } catch {
       setError("Could not connect to the server.");
     } finally {

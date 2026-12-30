@@ -13,7 +13,7 @@ import CollectionProgressActions from "@/components/CollectionProgressActions";
 import { getCollection } from "@/lib/collections-api";
 
 import {
-  getPublishedNuggets,
+  getNuggetsByKeys,
 } from "@/lib/nuggets-api";
 import {
   getServerMemberToken,
@@ -52,8 +52,10 @@ export default async function CollectionDetailPage({
   let nuggets: Nugget[] = [];
 
   try {
+    // Only this collection's Nuggets, not the catalogue.
     nuggets =
-      await getPublishedNuggets(
+      await getNuggetsByKeys(
+        { slugs: collection.nuggetSlugs },
         token,
         await getServerVisitorHeaders(),
       );

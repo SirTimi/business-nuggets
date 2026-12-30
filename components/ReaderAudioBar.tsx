@@ -52,7 +52,8 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
 
   useEffect(() => {
     let active = true;
-    void getPublishedNuggets().then(data => {
+    // Previous / next only move between Nuggets that have narration.
+    void getPublishedNuggets(undefined, undefined, { audio: true }).then(data => {
       if (active) setTracks(data.filter(item => item.nuggetAudioUrl && !item.locked));
     }).catch(() => {});
     return () => { active = false; };

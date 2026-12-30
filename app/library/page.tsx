@@ -27,13 +27,20 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 import PageEyebrow from "@/components/PageEyebrow";
 
-import {
-  filterNuggets,
-  slugify,
-} from "@/lib/nuggets";
+
+import { slugify } from "@/lib/nuggets";
 import { BIBLE_GROUPS } from "@/lib/bible-books";
 import { getCollections, type PublicCollection } from "@/lib/collections-api";
-import { getPublishedNuggetsWithAccess } from "@/lib/nuggets-api";
+import {
+  getChallengePage,
+  getNuggetPage,
+  getNuggetSummary,
+  getNuggetsByKeys,
+  type ChallengeSummary,
+  type NuggetListFilter,
+  type NuggetPage,
+} from "@/lib/nuggets-api";
+import { libraryListFilter } from "@/lib/library-filter";
 import { libraryPageNumbers } from "@/lib/library-pagination";
 import { displayTopicName } from "@/lib/topic-display";
 import { nuggetHasAudio } from "@/lib/nugget-card";
@@ -164,14 +171,24 @@ function LibraryContent() {
   const params = useSearchParams();
   const router = useRouter();
 
-  const [apiNuggets, setApiNuggets] = useState<
-    Nugget[]
-  >([]);
+  /*
+   * The Library asks the API for what each tab shows: one page of Nuggets,
+   * the per-book counts, a page of challenges, a collection's members. It
+   * used to download every published Nugget and work all of this out here.
+   */
+  const [listing, setListing] = useState<NuggetPage | null>(null);
+  const [listLoading, setListLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [bookCounts, setBookCounts] = useState<Record<string, number>>({});
+  const [challengeList, setChallengeList] = useState<{ items: ChallengeSummary[]; total: number } | null>(null);
+  const [challengesLoading, setChallengesLoading] = useState(false);
+  const [collectionMembers, setCollectionMembers] = useState<Nugget[] | null>(null);
 
   const [collections, setCollections] = useState<PublicCollection[]>([]);
   const [collectionsError, setCollectionsError] = useState("");
 
   const [catalog, setCatalog] = useState<TopicCatalog>({ topics: [], categories: [] });
+  const [catalogReady, setCatalogReady] = useState(false);
 
   const [premiumAccess, setPremiumAccess] = useState(false);
   const upgradeDialog = useRef<HTMLDialogElement>(null);
@@ -206,59 +223,42 @@ function LibraryContent() {
   useEffect(() => {
     let mounted = true;
 
-    async function loadNuggets() {
-      try {
-        setLoading(true);
+    async function loadLibrary() {
+      // Each part loads independently, so a failure in one cannot hide the rest.
+      const [taxonomyResult, collectionsResult, summaryResult] = await Promise.all([
+        getTopicCatalog().then(value => ({ ok: true as const, value })).catch(error => ({ ok: false as const, error })),
+        getCollections().then(value => ({ ok: true as const, value })).catch(error => ({ ok: false as const, error })),
+        getNuggetSummary().then(value => ({ ok: true as const, value })).catch(error => ({ ok: false as const, error })),
+      ]);
 
-        // Nuggets are the primary Library content. Load them independently so
-        // a temporary taxonomy/collections failure cannot hide the nuggets.
-        const [data, taxonomyResult, collectionsResult] = await Promise.all([
-          getPublishedNuggetsWithAccess(),
-          getTopicCatalog().then(value => ({ ok: true as const, value })).catch(error => ({ ok: false as const, error })),
-          getCollections().then(value => ({ ok: true as const, value })).catch(error => ({ ok: false as const, error })),
-        ]);
+      if (!mounted) return;
 
-        if (!mounted) return;
-
-        setApiNuggets(data.nuggets);
-        setPremiumAccess(data.premium);
-
-        if (taxonomyResult.ok) {
-          setCatalog(taxonomyResult.value);
-        } else {
-          console.error("Could not load topic catalogue:", taxonomyResult.error);
-          setCatalog({ topics: [], categories: [] });
-        }
-
-        if (collectionsResult.ok) {
-          setCollections(collectionsResult.value);
-          setCollectionsError("");
-        } else {
-          console.error("Could not load collections:", collectionsResult.error);
-          setCollections([]);
-          setCollectionsError("Collections could not be loaded. Please try again later.");
-        }
-
-        setError("");
-      } catch (err) {
-        console.error(
-          "Failed to load Nuggets:",
-          err,
-        );
-
-        if (!mounted) return;
-
-        setError(
-          "Could not load the Wisdom Archive. Make sure the backend is running.",
-        );
-      } finally {
-        if (mounted) {
-          setLoading(false);
-        }
+      if (taxonomyResult.ok) {
+        setCatalog(taxonomyResult.value);
+      } else {
+        console.error("Could not load topic catalogue:", taxonomyResult.error);
+        setCatalog({ topics: [], categories: [] });
       }
+
+      if (collectionsResult.ok) {
+        setCollections(collectionsResult.value);
+        setCollectionsError("");
+      } else {
+        console.error("Could not load collections:", collectionsResult.error);
+        setCollections([]);
+        setCollectionsError("Collections could not be loaded. Please try again later.");
+      }
+
+      if (summaryResult.ok) {
+        setBookCounts(Object.fromEntries(summaryResult.value.books.map(row => [row.book, row.count])));
+      } else {
+        console.error("Could not load book counts:", summaryResult.error);
+      }
+
+      setCatalogReady(true);
     }
 
-    loadNuggets();
+    void loadLibrary();
 
     return () => {
       mounted = false;
@@ -273,7 +273,7 @@ function LibraryContent() {
 
   // Restored history can expire at subscription end while current selections
   // have a different reading deadline. Refresh at the earliest deadline.
-  const currentBatchExpiry = apiNuggets.reduce<string | null>((earliest, nugget) => {
+  const currentBatchExpiry = (listing?.nuggets ?? []).reduce<string | null>((earliest, nugget) => {
     const expiry = nugget.accessExpiresAt;
     if (!expiry) return earliest;
     return !earliest || Date.parse(expiry) < Date.parse(earliest) ? expiry : earliest;
@@ -284,17 +284,9 @@ function LibraryContent() {
     const expiryTime = new Date(currentBatchExpiry).getTime();
     if (clockNow < expiryTime || expiredSessionRefresh.current === currentBatchExpiry) return;
 
+    // Load the page again so its cards show the access the member has now.
     expiredSessionRefresh.current = currentBatchExpiry;
-    let active = true;
-    getPublishedNuggetsWithAccess()
-      .then(data => {
-        if (!active) return;
-        setApiNuggets(data.nuggets);
-        setPremiumAccess(data.premium);
-      })
-      .catch(error => console.error("Could not refresh expired nugget access:", error));
-
-    return () => { active = false; };
+    setReloadKey(key => key + 1);
   }, [currentBatchExpiry, clockNow]);
 
   const requestedTab =
@@ -412,55 +404,65 @@ function LibraryContent() {
 
   const bibleSections = BIBLE_GROUPS.map(group => group.name);
 
-  const challenges = useMemo(() => {
-    return [
-      ...new Set(
-        apiNuggets.flatMap(
-          (nugget) =>
-            nugget.challenges ?? [],
-        ),
-      ),
-    ];
-  }, [apiNuggets]);
-
-  const filteredNuggets = useMemo(() => {
-    return filterNuggets(
-      {
-        query: nuggetQuery,
-        topics: selectedTopics,
-        sections: selectedSections,
-        challenge: selectedChallenge,
-        book: selectedBook,
-        sort,
-      },
-      selectedCategories.length
-        ? apiNuggets.filter(nugget => catalog.topics.some(topic =>
-            topic.name.trim().toLowerCase() === nugget.topic.trim().toLowerCase() &&
-            catalog.categories.some(category => category.id === topic.categoryId && selectedCategories.includes(category.slug)),
-          ))
-        : apiNuggets,
-    );
-  }, [
-    apiNuggets,
-    catalog,
-    nuggetQuery,
-    selectedCategories,
-    selectedTopics,
-    selectedSections,
-    selectedChallenge,
-    selectedBook,
-    sort,
-  ]);
+  // What the visitor typed, once they pause: one request, not one per key.
+  const [searchText, setSearchText] = useState(nuggetQuery);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearchText(nuggetQuery), 300);
+    return () => window.clearTimeout(timer);
+  }, [nuggetQuery]);
 
   const ITEMS_PER_PAGE = 12;
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(
-      filteredNuggets.length /
-        ITEMS_PER_PAGE,
-    ),
-  );
+  // The address bar's filters as one API request, as text so the effect below
+  // only runs when the request really changes. "null" = nothing can match.
+  const listFilterKey = JSON.stringify(libraryListFilter({
+    query: searchText,
+    categories: selectedCategories,
+    topics: selectedTopics,
+    sections: selectedSections,
+    challenge: selectedChallenge,
+    book: selectedBook,
+    sort,
+  }, catalog));
+
+  // A category filter needs the topic list before it can be turned into topics.
+  const waitingForCatalog = selectedCategories.length > 0 && !catalogReady;
+
+  useEffect(() => {
+    if (waitingForCatalog) return;
+    let active = true;
+
+    async function loadPage() {
+      const listFilter = JSON.parse(listFilterKey) as NuggetListFilter | null;
+      setListLoading(true);
+      try {
+        if (!listFilter) {
+          if (active) { setListing(previous => ({ nuggets: [], total: 0, totalPages: 1, page: 1, premium: previous?.premium ?? false })); setError(""); }
+          return;
+        }
+        let page = await getNuggetPage({ page: currentPage, limit: ITEMS_PER_PAGE, filter: listFilter });
+        // An address past the last page shows the last page.
+        if (page.nuggets.length === 0 && page.total > 0 && currentPage > page.totalPages) {
+          page = await getNuggetPage({ page: page.totalPages, limit: ITEMS_PER_PAGE, filter: listFilter });
+        }
+        if (!active) return;
+        setListing(page);
+        setPremiumAccess(page.premium);
+        setError("");
+      } catch (err) {
+        console.error("Failed to load Nuggets:", err);
+        if (active) setError("Could not load the Wisdom Archive. Make sure the backend is running.");
+      } finally {
+        if (active) { setListLoading(false); setLoading(false); }
+      }
+    }
+
+    void loadPage();
+    return () => { active = false; };
+  }, [listFilterKey, currentPage, reloadKey, waitingForCatalog]);
+
+  const totalNuggets = listing?.total ?? 0;
+  const totalPages = Math.max(1, listing?.totalPages ?? 1);
 
   const safePage = Math.min(
     currentPage,
@@ -469,12 +471,7 @@ function LibraryContent() {
 
   const pageRequiresPremium = safePage > 2 && !premiumAccess;
 
-  const paginatedNuggets = pageRequiresPremium ? [] :
-    filteredNuggets.slice(
-      (safePage - 1) *
-        ITEMS_PER_PAGE,
-      safePage * ITEMS_PER_PAGE,
-    );
+  const paginatedNuggets = pageRequiresPremium ? [] : listing?.nuggets ?? [];
 
   const topicCards = useMemo(() => {
     return catalog.topics.map((topic, index) => ({
@@ -486,62 +483,56 @@ function LibraryContent() {
     }));
   }, [catalog]);
 
-  const challengeCards =
-    useMemo(() => {
-      // One pass over the Nuggets. This used to scan every Nugget once per
-      // challenge, which is millions of comparisons with thousands of challenges.
-      const members = new Map<string, { count: number; firstNugget: (typeof apiNuggets)[number] }>();
-
-      for (const nugget of apiNuggets) {
-        for (const challenge of new Set(nugget.challenges ?? [])) {
-          const entry = members.get(challenge);
-          if (entry) entry.count += 1;
-          else members.set(challenge, { count: 1, firstNugget: nugget });
-        }
-      }
-
-      return challenges.map(
-        (challenge) => {
-          const entry = members.get(challenge);
-
-          const copy =
-            challengeDescriptions[
-              challenge
-            ];
-
-          return {
-            title: challenge,
-
-            count: entry?.count ?? 0,
-
-            kicker:
-              copy?.kicker ??
-              "CURATED PATHWAY",
-
-            subtitle:
-              copy?.subtitle ??
-              `Explore biblical wisdom related to ${challenge}.`,
-
-            firstNugget:
-              entry?.firstNugget ?? null,
-          };
-        },
-      );
-    }, [challenges, apiNuggets]);
-
-  // The Challenges tab draws a page of cards at a time. Drawing every card at
-  // once (thousands of them) made the tab slow to open and to scroll.
+  // The Challenges tab asks for 24 challenges at a time, most used first.
   const CHALLENGES_PER_PAGE = 24;
-  const [challengeLimit, setChallengeLimit] = useState(CHALLENGES_PER_PAGE);
-  const visibleChallengeCards = challengeCards.slice(0, challengeLimit);
+
+  const challengesWanted = activeTab === "Challenges" && challengeList === null;
+  useEffect(() => {
+    if (!challengesWanted) return;
+    let active = true;
+    getChallengePage({ offset: 0, limit: CHALLENGES_PER_PAGE })
+      .then(page => { if (active) setChallengeList({ total: page.total, items: page.items }); })
+      .catch(err => {
+        console.error("Could not load challenges:", err);
+        if (active) setChallengeList({ items: [], total: 0 });
+      });
+    return () => { active = false; };
+  }, [challengesWanted]);
+
+  async function loadMoreChallenges() {
+    const offset = challengeList?.items.length ?? 0;
+    setChallengesLoading(true);
+    try {
+      const page = await getChallengePage({ offset, limit: CHALLENGES_PER_PAGE });
+      setChallengeList(previous => ({ total: page.total, items: [...(previous?.items ?? []), ...page.items] }));
+    } catch (err) {
+      console.error("Could not load more challenges:", err);
+    } finally {
+      setChallengesLoading(false);
+    }
+  }
+
+  const challengeCards = (challengeList?.items ?? []).map(item => {
+    const copy = challengeDescriptions[item.name];
+    return {
+      title: item.name,
+      slug: item.slug,
+      count: item.count,
+      kicker: copy?.kicker ?? "CURATED PATHWAY",
+      subtitle: copy?.subtitle ?? `Explore biblical wisdom related to ${item.name}.`,
+      firstTitle: item.firstTitle ?? "",
+    };
+  });
+  const challengeTotal = challengeList?.total ?? 0;
+  const visibleChallengeCards = challengeCards;
 
   const scriptureGroups = useMemo(() => BIBLE_GROUPS.map(group => ({
     title: group.name,
     books: group.books.map(book => {
-      const count = apiNuggets.filter(nugget => nugget.book === book).length;
+      const count = bookCounts[book] ?? 0;
       return { title: book, count, description: `${count} published ${count === 1 ? "Nugget" : "Nuggets"} from ${book}.` };
     }),
-  })), [apiNuggets]);
+  })), [bookCounts]);
 
   const normalizedBookQuery =
     bookQuery.trim().toLowerCase();
@@ -565,12 +556,19 @@ function LibraryContent() {
           group.books.length > 0,
       );
 
-  const proverbsCount =
-    apiNuggets.filter(
-      (nugget) =>
-        nugget.book.toLowerCase() ===
-        "proverbs",
-    ).length;
+  const proverbsCount = bookCounts["Proverbs"] ?? 0;
+
+  // The Collections tab loads only the Nuggets its collections name.
+  const collectionSlugKey = [...new Set(collections.flatMap(collection => collection.nuggetSlugs))].sort().join(",");
+  const collectionsWanted = activeTab === "Collections" && collectionSlugKey !== "";
+  useEffect(() => {
+    if (!collectionsWanted) return;
+    let active = true;
+    getNuggetsByKeys({ slugs: collectionSlugKey.split(",") })
+      .then(nuggets => { if (active) setCollectionMembers(nuggets); })
+      .catch(err => { console.error("Could not load collection Nuggets:", err); if (active) setCollectionMembers([]); });
+    return () => { active = false; };
+  }, [collectionsWanted, collectionSlugKey]);
 
   const collectionCards =
     useMemo(() => {
@@ -579,7 +577,7 @@ function LibraryContent() {
           const members =
             collection.nuggetSlugs
               .map((slug) =>
-                apiNuggets.find(
+                (collectionMembers ?? []).find(
                   (nugget) =>
                     nugget.slug === slug,
                 ),
@@ -605,7 +603,7 @@ function LibraryContent() {
           };
         },
       );
-    }, [apiNuggets, collections]);
+    }, [collectionMembers, collections]);
 
   const resultContext =
     selectedCategories.length === 1
@@ -782,9 +780,9 @@ function LibraryContent() {
                     Showing{" "}
                     <span className="text-[#211E19]">
                       {
-                        filteredNuggets.length
+                        totalNuggets.toLocaleString()
                       }{" "}
-                      {filteredNuggets.length ===
+                      {totalNuggets ===
                       1
                         ? "Nugget"
                         : "Nuggets"}
@@ -825,7 +823,7 @@ function LibraryContent() {
                   <LibraryUpgradePrompt onReturn={() => updateParam("page", "2")} />
                 ) : paginatedNuggets.length >
                 0 ? (
-                  <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  <div aria-busy={listLoading} className={`grid gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${listLoading ? "opacity-60" : ""}`}>
                     {paginatedNuggets.map((nugget) => (
                       <NuggetCard
                         key={nugget.slug}
@@ -1058,9 +1056,7 @@ function LibraryContent() {
                     key={
                       item.title
                     }
-                    href={`/challenges/${slugify(
-                   item.title,
-                   )}`}
+                    href={`/challenges/${item.slug}`}
                     className={`flex min-w-0 flex-col overflow-hidden rounded-xl border bg-[#111111] p-6 transition hover:border-[#E28906]/50 ${
                       index === 1
                         ? "border-[#E28906]/70"
@@ -1093,14 +1089,10 @@ function LibraryContent() {
                       }
                     </p>
 
-                    {item.firstNugget && (
+                    {item.firstTitle && (
                       <p className="mt-4 line-clamp-1 text-[13px] leading-5 text-white/40">
                         Begin with:{" "}
-                        {
-                          item
-                            .firstNugget
-                            .title
-                        }
+                        {item.firstTitle}
                       </p>
                     )}
 
@@ -1116,16 +1108,21 @@ function LibraryContent() {
               )}
             </div>
 
+            {challengeList === null && (
+              <p aria-live="polite" className="mt-8 text-center text-[13px] text-[#4F4941]">Loading challenges...</p>
+            )}
+
             {challengeCards.length > 0 && (
               <div className="mt-8 flex flex-col items-center gap-3 text-center">
                 <p aria-live="polite" className="text-[13px] text-[#4F4941]">
-                  Showing {visibleChallengeCards.length.toLocaleString()} of {challengeCards.length.toLocaleString()} challenges
+                  Showing {visibleChallengeCards.length.toLocaleString()} of {challengeTotal.toLocaleString()} challenges
                 </p>
 
-                {visibleChallengeCards.length < challengeCards.length && (
+                {visibleChallengeCards.length < challengeTotal && (
                   <button
                     type="button"
-                    onClick={() => setChallengeLimit((current) => current + CHALLENGES_PER_PAGE)}
+                    disabled={challengesLoading}
+                    onClick={() => void loadMoreChallenges()}
                     className="bn-button inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E28906] px-6 text-[14px] font-semibold text-[#79500A] transition hover:bg-[#E28906] hover:text-[#080808]"
                   >
                     Show more challenges

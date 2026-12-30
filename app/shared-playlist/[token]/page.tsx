@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 import { API_URL } from "@/lib/api";
-import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { getNuggetsForRecords } from "@/lib/nuggets-api";
 import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 
 export const metadata = {
@@ -21,7 +21,8 @@ export default async function SharedPlaylistPage({ params }: { params: Promise<{
   if (!response.ok) throw new Error("Could not load this playlist.");
 
   const playlist: { name: string; description: string; nuggetIds: string[] } = await response.json();
-  const nuggets = await getPublishedNuggets(await getServerMemberToken(), await getServerVisitorHeaders());
+  // Only this playlist's Nuggets, not the catalogue.
+  const nuggets = await getNuggetsForRecords(playlist.nuggetIds, await getServerMemberToken(), await getServerVisitorHeaders());
   const byId = new Map(nuggets.map(nugget => [String(nugget.id), nugget]));
   const items = playlist.nuggetIds.flatMap(id => byId.get(id) ?? []);
 

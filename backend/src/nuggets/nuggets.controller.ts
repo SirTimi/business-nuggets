@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Logger,
+  NotFoundException,
   Param,
   Query,
   Request,
@@ -15,6 +16,19 @@ import {
 import {
   NuggetsService,
 } from "./nuggets.service";
+import { challengeBySlug, challengePage, publishedSummary } from "./nugget-summary.query";
+
+/** A query value given once. A repeated one keeps its first value. */
+function one(value: unknown): string | undefined {
+  const first = Array.isArray(value) ? value[0] : value;
+  return typeof first === "string" ? first : undefined;
+}
+
+/** A query value that may be repeated, as a list of strings. */
+function many(value: unknown): string[] {
+  const list = Array.isArray(value) ? value : value === undefined ? [] : [value];
+  return list.filter((item): item is string => typeof item === "string").slice(0, 200);
+}
 
 @Controller("nuggets")
 @UseGuards(
@@ -40,11 +54,28 @@ export class NuggetsController {
     @Query("search")
     search?: string,
 
+    // "topic" and "book" may be repeated to ask for any of several.
     @Query("topic")
-    topic?: string,
+    topic?: string | string[],
 
     @Query("book")
-    book?: string,
+    book?: string | string[],
+
+    @Query("challenge")
+    challenge?: string,
+
+    // Comma-separated lists of specific Nuggets.
+    @Query("slugs")
+    slugs?: string,
+
+    @Query("ids")
+    ids?: string,
+
+    @Query("audio")
+    audio?: string,
+
+    @Query("music")
+    music?: string,
 
     @Query("bibleSection")
     bibleSection?: string,
@@ -69,10 +100,15 @@ export class NuggetsController {
   ) {
     const result = await this.nuggetsService.getPublishedNuggets(
       {
-        search,
-        topic,
-        book,
-        bibleSection,
+        search: one(search),
+        topics: many(topic),
+        books: many(book),
+        challenge: one(challenge),
+        slugs: slugs === undefined ? undefined : many(one(slugs)?.split(",")),
+        ids: ids === undefined ? undefined : many(one(ids)?.split(",")),
+        hasAudio: audio === "true" ? true : undefined,
+        hasMusic: music === "true" ? true : undefined,
+        bibleSection: one(bibleSection),
         gold,
         featured,
         sort,
@@ -98,6 +134,57 @@ export class NuggetsController {
       ),
     };
 
+  }
+
+  /** The Nuggets recommended to the signed-in member; the newest for a visitor. */
+  @Get("recommended")
+  async getRecommended(
+    @Request() req: any,
+    @Query("limit") limit?: string,
+  ) {
+    const result = await this.nuggetsService.getRecommendedNuggets(
+      Number.parseInt(one(limit) ?? "4", 10) || 4,
+      req.user?.sub ? Number(req.user.sub) : undefined,
+    );
+
+    return {
+      ...result,
+      data: await Promise.all(
+        result.data.map(async (nugget) => ({
+          ...nugget,
+          audioUrl: await this.playbackUrl(nugget.audioUrl),
+          nuggetAudioUrl: await this.playbackUrl(nugget.nuggetAudioUrl),
+        })),
+      ),
+    };
+  }
+
+  /** Published total and how many Nuggets each book has (the Library's Scripture tab). */
+  @Get("summary")
+  getSummary() {
+    return publishedSummary();
+  }
+
+  /** One page of challenges with their Nugget counts (the Library's Challenges tab). */
+  @Get("challenges")
+  getChallenges(
+    @Query("search") search?: string,
+    @Query("offset") offset?: string,
+    @Query("limit") limit?: string,
+  ) {
+    return challengePage({
+      search: one(search),
+      offset: Number.parseInt(one(offset) ?? "0", 10) || 0,
+      limit: Number.parseInt(one(limit) ?? "24", 10) || 24,
+    });
+  }
+
+  /** The challenge a page address stands for. */
+  @Get("challenges/:slug")
+  async getChallenge(@Param("slug") slug: string) {
+    const challenge = await challengeBySlug(slug);
+    if (!challenge) throw new NotFoundException("Challenge not found");
+    return challenge;
   }
 
   @Get(":slug")

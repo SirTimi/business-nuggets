@@ -29,7 +29,7 @@ import {
 import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 
-import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { getNuggetsForRecords } from "@/lib/nuggets-api";
 
 import type { Nugget } from "@/types/nugget";
 
@@ -114,7 +114,7 @@ export default function PlaylistDetailPage() {
             },
           ),
 
-          getPublishedNuggets(),
+          Promise.resolve<Nugget[]>([]),
         ]);
 
         if (!playlistResponse.ok) {
@@ -143,10 +143,13 @@ export default function PlaylistDetailPage() {
 
         setPlaylist(found);
 
+        // Only the Nuggets in this playlist, not the catalogue.
         setNuggets(
-          Array.isArray(nuggetData)
+          nuggetData.length
             ? nuggetData
-            : [],
+            : await getNuggetsForRecords(
+                (found.items ?? []).map((item) => item.nuggetId),
+              ),
         );
 
         setError("");

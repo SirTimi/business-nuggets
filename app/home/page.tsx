@@ -8,20 +8,12 @@ import Navbar from "@/components/navbar";
 import NuggetCard from "@/components/NuggetCard";
 
 import { API_URL } from "@/lib/api";
-import { getPublishedNuggets } from "@/lib/nuggets-api";
-import {
-  rankPersonalizedNuggets,
-  type UserPreferences,
-} from "@/lib/personalization";
+import { getNuggetsForRecords, getRecommendedNuggets } from "@/lib/nuggets-api";
 import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 
 import type { Nugget } from "@/types/nugget";
 
 import styles from "./home-typography.module.css";
-
-type FollowedTopic = {
-  topic?: string;
-};
 
 type HistoryItem = {
   nuggetId: string;
@@ -37,88 +29,21 @@ function authHeaders(token: string | null) {
     : undefined;
 }
 
-async function loadMemberPersonalization(token: string | null) {
-  if (!token) {
-    return {
-      preferences: {
-        interests: [],
-        wisdomNeeds: [],
-      } as UserPreferences,
-      followedTopics: [] as string[],
-      history: [] as HistoryItem[],
-    };
-  }
+async function loadMemberHistory(token: string | null): Promise<HistoryItem[]> {
+  if (!token) return [];
 
-  // Include the visitor's signed IP so these calls count against the member, not this server.
+  // Include the visitor's signed IP so this call counts against the member, not this server.
   const headers = { ...(await getServerVisitorHeaders()), ...authHeaders(token) };
 
   try {
-    const [preferencesResponse, followingResponse, historyResponse] =
-      await Promise.all([
-        fetch(`${API_URL}/users/me/preferences`, {
-          headers,
-          cache: "no-store",
-        }),
-        fetch(`${API_URL}/following/topics`, {
-          headers,
-          cache: "no-store",
-        }),
-        fetch(`${API_URL}/history`, {
-          headers,
-          cache: "no-store",
-        }),
-      ]);
-
-    const preferencesData = preferencesResponse.ok
-      ? await preferencesResponse.json().catch(() => ({}))
-      : {};
-
-    const followingData = followingResponse.ok
-      ? await followingResponse.json().catch(() => [])
+    const response = await fetch(`${API_URL}/history`, { headers, cache: "no-store" });
+    const data = response.ok ? await response.json().catch(() => []) : [];
+    return Array.isArray(data)
+      ? data.filter((item): item is HistoryItem => Boolean(item) && typeof item.nuggetId === "string")
       : [];
-
-    const historyData = historyResponse.ok
-      ? await historyResponse.json().catch(() => [])
-      : [];
-
-    const preferences: UserPreferences = {
-      interests: Array.isArray(preferencesData.interests)
-        ? preferencesData.interests
-        : [],
-      wisdomNeeds: Array.isArray(preferencesData.wisdomNeeds)
-        ? preferencesData.wisdomNeeds
-        : [],
-    };
-
-    const followedTopics = Array.isArray(followingData)
-      ? followingData
-          .map((item: string | FollowedTopic) =>
-            typeof item === "string" ? item : item.topic,
-          )
-          .filter((value): value is string => Boolean(value))
-      : [];
-
-    const history = Array.isArray(historyData)
-      ? historyData.filter(
-          (item): item is HistoryItem =>
-            Boolean(item) && typeof item.nuggetId === "string",
-        )
-      : [];
-
-    return {
-      preferences,
-      followedTopics,
-      history,
-    };
-  } catch {
-    return {
-      preferences: {
-        interests: [],
-        wisdomNeeds: [],
-      } as UserPreferences,
-      followedTopics: [] as string[],
-      history: [] as HistoryItem[],
-    };
+  } catch (error) {
+    console.error("Could not load member history:", error);
+    return [];
   }
 }
 
@@ -152,25 +77,30 @@ function getContinueListening(
 export default async function HomePage() {
   const token = await getServerMemberToken();
 
-  let nuggets: Nugget[] = [];
+  const visitorHeaders = await getServerVisitorHeaders();
 
-  try {
-    nuggets = await getPublishedNuggets(token, await getServerVisitorHeaders());
-  } catch (error) {
-    console.error("Could not load member home Nuggets:", error);
-  }
+  const history = await loadMemberHistory(token);
 
-  const { preferences, followedTopics, history } =
-    await loadMemberPersonalization(token);
+  // The API ranks the recommendations and sends four; the Nuggets behind the
+  // member's recent history are asked for by id. This page used to download
+  // every published Nugget to work both out.
+  const recentHistoryIds = [...history]
+    .sort((a, b) => (b.lastOpenedAt ? Date.parse(b.lastOpenedAt) : 0) - (a.lastOpenedAt ? Date.parse(a.lastOpenedAt) : 0))
+    .slice(0, 24)
+    .map((item) => item.nuggetId);
 
-  const recommendations = rankPersonalizedNuggets(
-    nuggets,
-    preferences,
-    followedTopics,
-    4,
-  );
+  const [recommendations, historyNuggets] = await Promise.all([
+    getRecommendedNuggets(4, token, visitorHeaders).catch((error) => {
+      console.error("Could not load member home recommendations:", error);
+      return [] as Nugget[];
+    }),
+    getNuggetsForRecords(recentHistoryIds, token, visitorHeaders).catch((error) => {
+      console.error("Could not load member home history Nuggets:", error);
+      return [] as Nugget[];
+    }),
+  ]);
 
-  const continueListening = getContinueListening(nuggets, history);
+  const continueListening = getContinueListening(historyNuggets, history);
 
   return (
     <AuthRouteGuard type="protected">

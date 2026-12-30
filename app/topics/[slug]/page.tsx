@@ -19,6 +19,8 @@ import { displayTopicName } from "@/lib/topic-display";
 import { nuggetCardLabel, nuggetHasAudio } from "@/lib/nugget-card";
 
 import type { Nugget } from "@/types/nugget";
+import CardPager from "@/components/CardPager";
+import { cardPage } from "@/lib/card-pages";
 
 export default async function TopicDetailPage({
   params,
@@ -27,6 +29,7 @@ export default async function TopicDetailPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{
     segment?: string | string[];
+    page?: string | string[];
   }>;
 }) {
   const { slug } = await params;
@@ -86,6 +89,9 @@ export default async function TopicDetailPage({
           nugget.tag === selectedSegment,
       )
     : topicNuggets;
+
+  // The cards are drawn 24 to a page (lib/card-pages.ts).
+  const { items: pageNuggets, page: topicPage, pages: topicPages } = cardPage(displayedNuggets, query.page);
 
   const heroImage =
     featured?.image ??
@@ -277,8 +283,9 @@ export default async function TopicDetailPage({
             </div>
 
             {displayedNuggets.length > 0 ? (
-              <div role="region" aria-label="Topic Nuggets" tabIndex={0} className={`mt-7 ${cardStyles.grid} ${cardStyles.nuggets}`}>
-                {displayedNuggets.map((nugget) => (
+              <>
+              <div id="topic-nuggets" role="region" aria-label="Topic Nuggets" tabIndex={0} className={`mt-7 scroll-mt-24 ${cardStyles.grid} ${cardStyles.nuggets}`}>
+                {pageNuggets.map((nugget) => (
                   <Link
                     key={nugget.slug}
                     href={`/nugget/${nugget.slug}`}
@@ -330,6 +337,16 @@ export default async function TopicDetailPage({
                   </Link>
                 ))}
               </div>
+
+              <CardPager
+                label="Topic pages"
+                path={`/topics/${slug}`}
+                page={topicPage}
+                pages={topicPages}
+                keep={{ segment: selectedSegment }}
+                anchor="topic-nuggets"
+              />
+              </>
             ) : (
               <div className="mt-7 rounded-xl border border-white/10 bg-[#111111] p-8 text-center">
                 <p className="text-[14px] text-white/50">

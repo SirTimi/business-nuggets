@@ -51,7 +51,8 @@ const principleDetails = {
 } as const;
 
 export default async function KingdomPrinciplesPage() {
-  const nuggets = await getPublishedNuggets(undefined, await getServerVisitorHeaders());
+  // Only the topics this page lists, not the catalogue.
+  const nuggets = await getPublishedNuggets(undefined, await getServerVisitorHeaders(), { topics: Object.keys(principleDetails) });
 
   const availablePrinciples = Object.entries(
     principleDetails,

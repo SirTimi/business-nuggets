@@ -64,6 +64,8 @@ export default async function MusicalsPage({
       (await getPublishedNuggets(
         token,
         await getServerVisitorHeaders(),
+        // Only Nuggets that have a musical track.
+        { music: true },
       )) as MusicalNugget[];
   } catch (error) {
     console.error(

@@ -19,6 +19,7 @@ import ContentImage from "@/components/ContentImage";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/navbar";
 import type { Nugget } from "@/types/nugget";
+import { getNuggetsForRecords } from "@/lib/nuggets-api";
 
 type SavedNuggetRecord = {
   id: number;
@@ -41,14 +42,6 @@ type SavedFolder = {
   items: SavedFolderItem[];
 };
 
-type NuggetsEnvelope = {
-  data?: Nugget[];
-  pagination?: {
-    hasNextPage?: boolean;
-    totalPages?: number;
-  };
-};
-
 type ClassificationTab = {
   value: string;
   label: string;
@@ -61,50 +54,6 @@ function nuggetClassification(nugget: Nugget) {
   return nugget.topic?.trim() || "Unclassified";
 }
 
-async function loadPublishedNuggets() {
-  const nuggets: Nugget[] = [];
-  let page = 1;
-
-  while (true) {
-    const response = await fetch(
-      `/api/member/proxy/nuggets?limit=100&page=${page}`,
-      { cache: "no-store" },
-    );
-
-    if (!response.ok) {
-      throw new Error("Unable to load published Nuggets.");
-    }
-
-    const result: unknown = await response.json();
-
-    if (Array.isArray(result)) {
-      return result as Nugget[];
-    }
-
-    if (!result || typeof result !== "object") {
-      break;
-    }
-
-    const envelope = result as NuggetsEnvelope;
-
-    if (!Array.isArray(envelope.data)) {
-      break;
-    }
-
-    nuggets.push(...envelope.data);
-
-    if (
-      !envelope.pagination?.hasNextPage ||
-      page >= (envelope.pagination.totalPages ?? page)
-    ) {
-      break;
-    }
-
-    page += 1;
-  }
-
-  return nuggets;
-}
 
 export default function SavedNuggetsPage() {
   const [savedRecords, setSavedRecords] = useState<SavedNuggetRecord[]>([]);
@@ -129,7 +78,7 @@ export default function SavedNuggetsPage() {
         fetch("/api/member/proxy/saved-nuggets", {
           cache: "no-store",
         }),
-        loadPublishedNuggets(),
+        Promise.resolve<Nugget[]>([]),
       ]);
 
       const data = await savedResponse.json().catch(() => []);
@@ -141,8 +90,14 @@ export default function SavedNuggetsPage() {
         return;
       }
 
-      setSavedRecords(Array.isArray(data) ? data : []);
-      setApiNuggets(publishedNuggets);
+      const records = Array.isArray(data) ? data : [];
+      setSavedRecords(records);
+      // Only the Nuggets this member has saved, not the catalogue.
+      setApiNuggets(
+        publishedNuggets.length
+          ? publishedNuggets
+          : await getNuggetsForRecords(records.map((record: { nuggetId?: string }) => record.nuggetId)),
+      );
       setError("");
     } catch {
       setError("Could not connect to the server.");

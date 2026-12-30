@@ -9,18 +9,10 @@ import AuthRouteGuard from "@/components/AuthRouteGuard";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/navbar";
 import {
-  getCurrentCategories,
   getOnboardingNuggetChoices,
 } from "@/lib/personalization";
 import type { Nugget } from "@/types/nugget";
-
-type NuggetsEnvelope = {
-  data?: Nugget[];
-  pagination?: {
-    hasNextPage?: boolean;
-    totalPages?: number;
-  };
-};
+import { getCurrentTopicNames, getNuggetPage, getNuggetsForRecords } from "@/lib/nuggets-api";
 
 type PopularNuggetResponse = {
   data?: Array<{
@@ -28,45 +20,6 @@ type PopularNuggetResponse = {
   }>;
 };
 
-async function loadPublishedNuggets() {
-  const nuggets: Nugget[] = [];
-  let page = 1;
-
-  while (true) {
-    const response = await fetch(
-      `/api/member/proxy/nuggets?limit=100&page=${page}`,
-      { cache: "no-store" },
-    );
-
-    if (!response.ok) {
-      throw new Error("Could not load published Nuggets.");
-    }
-
-    const result: unknown = await response.json();
-
-    if (Array.isArray(result)) {
-      return result as Nugget[];
-    }
-
-    if (!result || typeof result !== "object") break;
-
-    const envelope = result as NuggetsEnvelope;
-    if (!Array.isArray(envelope.data)) break;
-
-    nuggets.push(...envelope.data);
-
-    if (
-      !envelope.pagination?.hasNextPage ||
-      page >= (envelope.pagination.totalPages ?? page)
-    ) {
-      break;
-    }
-
-    page += 1;
-  }
-
-  return nuggets;
-}
 
 async function loadPopularNuggetIds() {
   try {
@@ -95,6 +48,7 @@ export default function OnboardingPage() {
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [selectedWisdom, setSelectedWisdom] = useState<string[]>([]);
   const [nuggets, setNuggets] = useState<Nugget[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   const [popularNuggetIds, setPopularNuggetIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -108,7 +62,7 @@ export default function OnboardingPage() {
             fetch("/api/member/proxy/users/me/preferences", {
               cache: "no-store",
             }),
-            loadPublishedNuggets(),
+            getCurrentTopicNames(),
             loadPopularNuggetIds(),
           ]);
 
@@ -116,7 +70,7 @@ export default function OnboardingPage() {
           ? await preferencesResponse.json().catch(() => ({}))
           : {};
 
-        setNuggets(publishedNuggets);
+        setCategories(publishedNuggets);
         setPopularNuggetIds(popularIds);
         setSelectedInterests(
           Array.isArray(preferencesData.interests)
@@ -142,10 +96,37 @@ export default function OnboardingPage() {
     void loadOnboarding();
   }, []);
 
-  const categories = useMemo(
-    () => getCurrentCategories(nuggets),
-    [nuggets],
-  );
+  /*
+   * The suggestions are picked from a short list of candidates asked for by
+   * need: the newest in the chosen categories, the popular ones, the featured
+   * ones and the newest overall. This page used to download every Nugget.
+   */
+  const interestKey = selectedInterests.join("\u0000");
+  const popularKey = popularNuggetIds.join(",");
+  useEffect(() => {
+    let active = true;
+    const interests = interestKey ? interestKey.split("\u0000") : [];
+    const popular = popularKey ? popularKey.split(",") : [];
+
+    Promise.all([
+      interests.length
+        ? getNuggetPage({ limit: 12, filter: { topics: interests, sort: "newest" } }).then((page) => page.nuggets)
+        : Promise.resolve([] as Nugget[]),
+      getNuggetsForRecords(popular),
+      getNuggetPage({ limit: 12, filter: { featured: true, sort: "newest" } }).then((page) => page.nuggets),
+      getNuggetPage({ limit: 12, filter: { sort: "newest" } }).then((page) => page.nuggets),
+    ])
+      .then((groups) => {
+        if (!active) return;
+        const seen = new Set<string>();
+        setNuggets(groups.flat().filter((nugget) => !seen.has(nugget.id) && Boolean(seen.add(nugget.id))));
+      })
+      .catch(() => {
+        /* The page still works without suggestions. */
+      });
+
+    return () => { active = false; };
+  }, [interestKey, popularKey]);
 
   const nuggetChoices = useMemo(
     () =>

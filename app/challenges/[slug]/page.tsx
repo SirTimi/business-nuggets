@@ -13,11 +13,13 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 import FollowChallengeButton from "@/components/FollowChallengeButton";
 
-import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { getChallengeBySlug, getChallengePage, getPublishedNuggets } from "@/lib/nuggets-api";
 import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 import { slugify } from "@/lib/nuggets";
 
 import type { Nugget } from "@/types/nugget";
+import CardPager from "@/components/CardPager";
+import { cardPage } from "@/lib/card-pages";
 
 const challengeCopy: Record<
   string,
@@ -51,16 +53,42 @@ const challengeCopy: Record<
 
 export default async function ChallengeDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 }) {
   const { slug } = await params;
+  const query = await searchParams;
   const token = await getServerMemberToken();
 
+  // The API says which challenge this address stands for, then sends only
+  // that challenge's Nuggets. The whole catalogue used to be loaded for both.
+  let found: Awaited<ReturnType<typeof getChallengeBySlug>> = null;
   let nuggets: Nugget[] = [];
+  let others: Array<{ title: string; slug: string; count: number }> = [];
 
   try {
-    nuggets = await getPublishedNuggets(token, await getServerVisitorHeaders());
+    found = await getChallengeBySlug(slug);
+  } catch (error) {
+    console.error("Failed to load the challenge:", error);
+  }
+
+  if (!found) {
+    notFound();
+  }
+
+  const challenge = found.name;
+
+  try {
+    const [members, popular] = await Promise.all([
+      getPublishedNuggets(token, await getServerVisitorHeaders(), { challenge }),
+      getChallengePage({ limit: 7 }),
+    ]);
+    nuggets = members;
+    others = popular.items
+      .filter((item) => item.name !== challenge)
+      .map((item) => ({ title: item.name, slug: item.slug, count: item.count }));
   } catch (error) {
     console.error(
       "Failed to load challenge Nuggets:",
@@ -68,31 +96,7 @@ export default async function ChallengeDetailPage({
     );
   }
 
-  const availableChallenges = [
-    ...new Set(
-      nuggets.flatMap(
-        (nugget) =>
-          nugget.challenges ?? [],
-      ),
-    ),
-  ];
-
-  const challenge =
-    availableChallenges.find(
-      (item) =>
-        slugify(item) === slug,
-    );
-
-  if (!challenge) {
-    notFound();
-  }
-
-  const challengeNuggets =
-    nuggets.filter((nugget) =>
-      nugget.challenges?.includes(
-        challenge,
-      ),
-    );
+  const challengeNuggets = nuggets;
 
   const sortedSolutions = [
     ...challengeNuggets,
@@ -106,31 +110,16 @@ export default async function ChallengeDetailPage({
     return 0;
   });
 
+  // The list is drawn 24 to a page (lib/card-pages.ts).
+  const { items: pageNuggets, page: challengePageNumber, pages: challengePages } = cardPage(sortedSolutions, query.page);
+
   const description =
     challengeCopy[challenge]
       ?.description ??
     `Explore biblical business wisdom and practical marketplace principles for navigating ${challenge.toLowerCase()}.`;
 
-  const relatedChallenges =
-    availableChallenges
-      .filter(
-        (item) =>
-          item !== challenge,
-      )
-      .map((item) => ({
-        title: item,
-        count: nuggets.filter(
-          (nugget) =>
-            nugget.challenges?.includes(
-              item,
-            ),
-        ).length,
-      }))
-      .sort(
-        (a, b) =>
-          b.count - a.count,
-      )
-      .slice(0, 5);
+  // The most used other challenges, counted by the API.
+  const relatedChallenges = others.slice(0, 5);
 
   return (
     <div className="min-h-screen bn-cream-page bg-[#F5F0E8] text-[#211E19]">
@@ -187,8 +176,8 @@ export default async function ChallengeDetailPage({
           </div>
 
           {sortedSolutions.length > 0 ? (
-            <div role="region" aria-label="Challenge Nuggets" tabIndex={0} className={`mt-7 ${cardStyles.grid} ${cardStyles.nuggets} ${cardStyles.fourColumns}`}>
-              {sortedSolutions.map((nugget) => (
+            <div id="challenge-nuggets" role="region" aria-label="Challenge Nuggets" tabIndex={0} className={`mt-7 scroll-mt-24 ${cardStyles.grid} ${cardStyles.nuggets} ${cardStyles.fourColumns}`}>
+              {pageNuggets.map((nugget) => (
                 <Link
                   key={nugget.slug}
                   href={`/nugget/${nugget.slug}`}
@@ -251,6 +240,14 @@ export default async function ChallengeDetailPage({
               </p>
             </div>
           )}
+
+          <CardPager
+            label="Challenge pages"
+            path={`/challenges/${slug}`}
+            page={challengePageNumber}
+            pages={challengePages}
+            anchor="challenge-nuggets"
+          />
 
           {relatedChallenges.length > 0 && (
             <section className="mt-12 border-t border-white/[0.06] pt-10">
