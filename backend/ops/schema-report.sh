@@ -7,8 +7,8 @@
 # Usage (from backend/, after `npm ci`):
 #   DATABASE_URL=... bash ops/schema-report.sh
 #
-# The connection string is never printed; anything that looks like one is
-# masked before it reaches the screen, so the output is safe to share.
+# The connection string, its password and its host name are masked before
+# anything reaches the screen, so the output is safe to share.
 
 set -uo pipefail
 
@@ -17,8 +17,29 @@ if [ -z "${DATABASE_URL:-}" ]; then
   exit 2
 fi
 
+# The password and host on their own, in case a tool echoes one outside a URL
+# (a failed connection names the host in its error).
+DB_PASSWORD="$(node -e '
+  try { process.stdout.write(decodeURIComponent(new URL(process.env.DATABASE_URL).password)); } catch {}
+' 2>/dev/null)"
+DB_HOST="$(node -e '
+  try { process.stdout.write(new URL(process.env.DATABASE_URL).hostname); } catch {}
+' 2>/dev/null)"
+export DB_PASSWORD DB_HOST
+
 mask() {
-  sed -E 's#postgres(ql)?://[^[:space:]"'"'"']+#[database url hidden]#g'
+  sed -E 's#postgres(ql)?://[^[:space:]"'"'"']+#[database url hidden]#g' \
+    | node -e '
+        const hide = [[process.env.DB_PASSWORD, "[password hidden]"], [process.env.DB_HOST, "[database host hidden]"]];
+        let text = "";
+        process.stdin.on("data", (chunk) => (text += chunk)).on("end", () => {
+          for (const [value, label] of hide) {
+            // Short values and "localhost" are left alone: masking them would garble ordinary words.
+            if (value && value.length >= 4 && value !== "localhost") text = text.split(value).join(label);
+          }
+          process.stdout.write(text);
+        });
+      '
 }
 
 section() {
@@ -34,11 +55,20 @@ run() {
 section "Environment"
 printf 'node %s\n' "$(node -v)"
 node -e '
-  const host = new URL(process.env.DATABASE_URL).hostname;
+  // A malformed connection string makes URL parsing throw an error that
+  // quotes the whole string, password included, so it is caught here and
+  // never printed.
+  let host;
+  try {
+    host = new URL(process.env.DATABASE_URL).hostname;
+  } catch {
+    console.log("database host kind: unreadable (DATABASE_URL is not a valid URL)");
+    process.exit(0);
+  }
   const isAddress = /^[0-9.]+$/.test(host) || host.includes(":");
   // Only the kind of host is shown (its last two labels), never the full name.
   console.log("database host kind:", isAddress ? "an IP address" : host === "localhost" ? "localhost" : "*." + host.split(".").slice(-2).join("."));
-'
+' 2>&1
 
 section "1. Migrations: applied and pending"
 run npx prisma migration status --format human --ascii
@@ -83,13 +113,14 @@ npx prisma db verify --strict --schema-only --json 2>/dev/null | node -e '
       const result = await client.query("select table_name from information_schema.tables where table_schema = $1 and table_type = $2 order by 1", ["public", "BASE TABLE"]);
       for (const row of result.rows) if (!known.has(row.table_name)) lines.push(`extra   table   ${row.table_name}`);
     } catch (error) {
-      lines.push(`could not list tables: ${String(error?.code ?? error?.message ?? error).slice(0, 80)}`);
+      // Only the error code: a driver message can quote the host or the connection string.
+      lines.push(`could not list tables: ${typeof error?.code === "string" ? error.code : "connection failed"}`);
     } finally {
       await client.end().catch(() => {});
     }
 
     console.log(lines.length ? [...new Set(lines)].sort().join("\n") : "none");
   });
-' | mask
+' 2>&1 | mask
 
 printf '\nDone. Nothing was changed.\n'
