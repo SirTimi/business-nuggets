@@ -11,6 +11,7 @@ import {
 
 import { FollowingService } from "./following.service";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+import { FollowTopicDto } from "./dto/follow-topic.dto";
 
 @Controller("following")
 @UseGuards(JwtAuthGuard)
@@ -22,7 +23,7 @@ export class FollowingController {
   @Post("topics")
   followTopic(
     @Request() req: any,
-    @Body() body: { topic: string }
+    @Body() body: FollowTopicDto
   ) {
     return this.followingService.followTopic(
       req.user.sub,

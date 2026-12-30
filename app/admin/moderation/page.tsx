@@ -242,7 +242,11 @@ export default function AdminModerationPage() {
         comments.filter(
           (comment) =>
             comment.status ===
-            activeTab,
+              activeTab ||
+            // Still showing, but reported: listed under Flagged for review.
+            (activeTab === "flagged" &&
+              comment.status === "approved" &&
+              comment.reportCount > 0),
         ),
       [
         comments,

@@ -5,6 +5,7 @@ import {
 } from "@nestjs/common";
 
 import { db } from "../prisma/db";
+import { removeNuggetReferences } from "../prisma/cleanup";
 import { hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGrace, paidReadingExpiry, graceGrantExpiry, restoredPaidHistoryExpiry } from "./paid-history-access";
 import { TopUpsService } from "../topups/topups.service";
 import { monthlyNuggetAllowanceExpiry } from "./monthly-nugget-allowance";
@@ -895,6 +896,10 @@ export class NuggetsService {
         "Nugget not found",
       );
     }
+
+    // Saved items, playlist entries, history, schedules, comments and
+    // access grants that point at this Nugget go first (prisma/cleanup.ts).
+    await removeNuggetReferences(id);
 
     return db.orm.public.Nugget
       .where({

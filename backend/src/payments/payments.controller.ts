@@ -11,6 +11,7 @@ import {
 
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { PaymentsService } from "./payments.service";
+import { InitializePaymentDto } from "./dto/initialize-payment.dto";
 
 @Controller("payments")
 export class PaymentsController {
@@ -31,17 +32,11 @@ export class PaymentsController {
     req: any,
 
     @Body()
-    body: {
-      planSlug: string;
-    },
+    body: InitializePaymentDto,
   ) {
-    // This body has no DTO, so guard the type here: a non-string would
-    // otherwise crash on .trim() and return a 500.
     return this.paymentsService.initializePayment(
       req.user.sub,
-      typeof body?.planSlug === "string"
-        ? body.planSlug
-        : "",
+      body.planSlug,
     );
   }
 
