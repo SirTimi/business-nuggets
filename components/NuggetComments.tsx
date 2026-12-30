@@ -49,6 +49,9 @@ export default function NuggetComments({ nuggetId, slug }: Props) {
   const [confirming, setConfirming] = useState<number | null>(null);
   const [reporting, setReporting] = useState<number | null>(null);
   const [reportNotes, setReportNotes] = useState<Record<number, string>>({});
+  // A report that did not go through. Kept apart from the acknowledgements
+  // above so the Report control stays and the member can try again.
+  const [reportFailures, setReportFailures] = useState<Record<number, string>>({});
 
   // Signing in or out in another tab, or on this page, reloads the section.
   useEffect(() => {
@@ -152,6 +155,11 @@ export default function NuggetComments({ nuggetId, slug }: Props) {
   async function report(id: number) {
     if (reporting !== null) return;
     setReporting(id);
+    setReportFailures((failures) => {
+      const rest = { ...failures };
+      delete rest[id];
+      return rest;
+    });
     try {
       const response = await fetch(`/api/member/proxy/comments/${id}/report`, { method: "POST" });
       const data = await response.json().catch(() => null);
@@ -162,7 +170,7 @@ export default function NuggetComments({ nuggetId, slug }: Props) {
         [id]: data?.alreadyReported ? "You have already reported this comment." : "Reported. A moderator will review it.",
       }));
     } catch (error) {
-      setReportNotes((notes) => ({ ...notes, [id]: error instanceof Error ? error.message : "Could not report this comment." }));
+      setReportFailures((failures) => ({ ...failures, [id]: error instanceof Error ? error.message : "Could not report this comment. Please try again." }));
     } finally {
       setReporting(null);
       setConfirming(null);
@@ -248,6 +256,7 @@ export default function NuggetComments({ nuggetId, slug }: Props) {
           {comments.map((comment) => {
             const date = commentDateLabel(comment.createdAt);
             const note = reportNotes[comment.id];
+            const failure = reportFailures[comment.id];
             return (
               <li key={comment.id} className="py-5 first:pt-0">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -279,9 +288,12 @@ export default function NuggetComments({ nuggetId, slug }: Props) {
                         </button>
                       </span>
                     ) : (
-                      <button type="button" onClick={() => setConfirming(comment.id)} className="bn-button text-[#6B645A] underline underline-offset-2 hover:text-[#211E19]">
-                        Report
-                      </button>
+                      <>
+                        {failure && <span role="alert" className="mr-2 text-red-700">{failure}</span>}
+                        <button type="button" onClick={() => setConfirming(comment.id)} className="bn-button text-[#6B645A] underline underline-offset-2 hover:text-[#211E19]">
+                          {failure ? "Try again" : "Report"}
+                        </button>
+                      </>
                     )}
                   </div>
                 )}
