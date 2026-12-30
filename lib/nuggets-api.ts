@@ -176,6 +176,34 @@ export async function hasPremiumNuggetAccess(token: string | null, forward?: For
   return result.access.premium;
 }
 
+/** The API serves at most this many cards per page; an older API simply caps it lower. */
+const CATALOGUE_PAGE_SIZE = 500;
+
+/*
+ * The visitor homepage shows nine cards and a total. One small request gets
+ * both: the API puts the Nuggets a guest can open first and reports how many
+ * are published. It used to download the whole catalogue for this.
+ */
+export async function getVisitorHomeNuggets(
+  forward?: ForwardedHeaders,
+  count = 9,
+): Promise<{ nuggets: Nugget[]; total: number | null }> {
+  const response = await fetchWithRetry(`${API_URL}/nuggets?limit=${count}&page=1&previewFirst=true`, {
+    cache: "no-store",
+    headers: authHeaders(undefined, forward),
+  });
+  if (!response.ok) throw new Error(`Could not load nuggets: ${response.status}`);
+  const result: unknown = await response.json();
+  if (!result || typeof result !== "object" || !("data" in result)) return { nuggets: [], total: null };
+  const envelope = result as NuggetsApiResponse;
+  if (!Array.isArray(envelope.data)) return { nuggets: [], total: null };
+  const total = Number(envelope.pagination?.total);
+  return {
+    nuggets: normalizeFeed(envelope.data, false),
+    total: Number.isFinite(total) ? total : null,
+  };
+}
+
 // Use the backend's access decision rather than trusting stored profile data.
 export async function getPublishedNuggetsWithAccess(
   token?: string | null,
@@ -186,7 +214,8 @@ export async function getPublishedNuggetsWithAccess(
   let page = 1;
   let premium = false;
   while (true) {
-    const response = await fetchWithRetry(`${API_URL}/nuggets?limit=100&page=${page}`, {
+    // Pages are card fields only, so large pages are cheap: two requests cover the catalogue.
+    const response = await fetchWithRetry(`${API_URL}/nuggets?limit=${CATALOGUE_PAGE_SIZE}&page=${page}`, {
       cache: "no-store",
       headers,
     });

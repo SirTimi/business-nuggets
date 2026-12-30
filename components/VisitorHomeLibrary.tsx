@@ -72,21 +72,28 @@ export default function VisitorHomeLibrary({ nuggets }: { nuggets: HomeNugget[] 
     });
   }, [filter, nuggets, term]);
 
+  // Only nine cards are on this page. Typing narrows them at once, and Enter
+  // (or the button) carries the same words to the Library, which searches
+  // every Nugget.
+  const searchTerm = term.trim();
+  const libraryHref = searchTerm ? `/library?q=${encodeURIComponent(searchTerm)}` : "/library";
+
   return (
     <>
-      <div className={styles.searchbox}>
+      <form className={styles.searchbox} action="/library" method="get" role="search">
         <span className={styles.searchIcon} aria-hidden="true">⌕</span>
         <input
           type="search"
+          name="q"
           aria-label="Search nuggets"
           placeholder="Search Leadership, Finance, Proverbs, Vision..."
           value={term}
           onChange={(event) => setTerm(event.target.value)}
         />
-        <Link href="/library" className={`bn-button ${styles.btn}`}>
-          Open Library ↗
+        <Link href={libraryHref} className={`bn-button ${styles.btn}`}>
+          {searchTerm ? "Search Library ↗" : "Open Library ↗"}
         </Link>
-      </div>
+      </form>
 
       <div className={styles.pills} role="group" aria-label="Filter by topic">
         {filters.map((item) => (
@@ -121,7 +128,9 @@ export default function VisitorHomeLibrary({ nuggets }: { nuggets: HomeNugget[] 
           ))}
         </div>
       ) : (
-        <p className={styles.empty}>No nuggets match your search. Try another keyword or topic.</p>
+        <p className={styles.empty}>
+          None of these nine match. <Link href={libraryHref}>Search the whole Library ↗</Link>
+        </p>
       )}
     </>
   );

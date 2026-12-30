@@ -63,6 +63,9 @@ export class NuggetsController {
 
     @Query("limit")
     limit?: string,
+
+    @Query("previewFirst")
+    previewFirst?: string,
   ) {
     const result = await this.nuggetsService.getPublishedNuggets(
       {
@@ -75,6 +78,7 @@ export class NuggetsController {
         sort,
         page,
         limit,
+        previewFirst,
       },
       req.user?.sub ? Number(req.user.sub) : undefined,
     );
