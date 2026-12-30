@@ -5,11 +5,17 @@
 #
 # It runs as a Cloud Run job because the database is only reachable from inside
 # Cloud Run (a Cloud SQL socket), not from the build machine. The job reaches
-# the database exactly as the API does: its secret, Cloud SQL instance, service
-# account and network settings are copied from the live API service, so they
-# are never written down twice.
+# the database the way the API does: its Cloud SQL instance and network
+# settings are copied from the live API service, so they are never written
+# down twice.
 #
-# Required: PROJECT_ID, IMAGE. Optional: REGION, SERVICE, JOB.
+# It does NOT use the API's database login. The API connects with a restricted
+# account that does not own the tables; migrations connect with the account
+# that does, whose address is in its own secret (MIGRATION_SECRET).
+#
+# Required: PROJECT_ID, IMAGE.
+# Optional: REGION, SERVICE, JOB, MIGRATION_SECRET, MIGRATION_SERVICE_ACCOUNT,
+#           RUNTIME_DB_ROLE (the API's database account, checked after migrating).
 
 set -euo pipefail
 
@@ -18,6 +24,8 @@ set -euo pipefail
 REGION="${REGION:-europe-west1}"
 SERVICE="${SERVICE:-business-nuggets-api}"
 JOB="${JOB:-business-nuggets-migrate}"
+MIGRATION_SECRET="${MIGRATION_SECRET:-bn-migration-database-url:latest}"
+RUNTIME_DB_ROLE="${RUNTIME_DB_ROLE:-}"
 
 settings="$(
   gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT_ID" --format=json \
@@ -25,16 +33,16 @@ settings="$(
 )"
 
 mapfile -t setting <<<"$settings"
-secret="${setting[0]}"
-cloudsql="${setting[1]:-}"
-account="${setting[2]:-}"
-connector="${setting[3]:-}"
+cloudsql="${setting[0]:-}"
+account="${MIGRATION_SERVICE_ACCOUNT:-${setting[1]:-}}"
+connector="${setting[2]:-}"
 
 flags=(
   --image="$IMAGE"
   --region="$REGION"
   --project="$PROJECT_ID"
-  --set-secrets="DATABASE_URL=$secret"
+  --set-secrets="DATABASE_URL=$MIGRATION_SECRET"
+  --set-env-vars="RUNTIME_DB_ROLE=$RUNTIME_DB_ROLE"
   --command=bash
   --args=ops/migrate.sh
   --max-retries=0
@@ -45,7 +53,7 @@ flags=(
 [ -n "$account" ] && flags+=(--service-account="$account")
 [ -n "$connector" ] && flags+=(--vpc-connector="$connector")
 
-echo "Preparing migration job $JOB (secret $secret)"
+echo "Preparing migration job $JOB (secret $MIGRATION_SECRET, running as ${account:-the default account})"
 gcloud run jobs deploy "$JOB" "${flags[@]}"
 
 show_output() {

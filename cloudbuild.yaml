@@ -47,6 +47,10 @@ steps:
     env:
       - PROJECT_ID=$PROJECT_ID
       - IMAGE=europe-west1-docker.pkg.dev/$PROJECT_ID/business-nuggets/api:$BUILD_ID
+      # Migrations connect as the account that owns the tables, not as the API.
+      - MIGRATION_SECRET=bn-migration-database-url:latest
+      # The API's own database account: the step confirms it can use every table.
+      - RUNTIME_DB_ROLE=bn_runtime
 
   # Deploy NestJS API
   - id: deploy-api
