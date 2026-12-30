@@ -330,6 +330,74 @@ export class NotificationsService
       );
     }
 
+    /*
+     * Claim the campaign before sending. Two copies of the API can both
+     * notice that a campaign is due in the same minute; only the one whose
+     * update lands sends it. A campaign left in "sending" for ten minutes
+     * (its server stopped part-way) can be claimed again, and members who
+     * already received it are skipped.
+     */
+    const claimed =
+      await db.runtime().query(
+        db.raw.sql`
+          UPDATE "NotificationCampaign"
+          SET "status" = 'sending', "updatedAt" = now()
+          WHERE "id" = ${id}
+            AND (
+              "status" NOT IN ('sent', 'cancelled', 'sending')
+              OR ("status" = 'sending' AND "updatedAt" < now() - interval '10 minutes')
+            )
+          RETURNING "id"
+        `
+          .returnsRow({ id: "pg/int4@1" })
+          .build(),
+      );
+
+    if (claimed.length === 0) {
+      return (
+        (await db.orm.public.NotificationCampaign
+          .where({
+            id,
+          })
+          .first()) ?? campaign
+      );
+    }
+
+    try {
+      return await this.sendClaimedCampaign(
+        campaign,
+      );
+    } catch (error) {
+      /*
+       * Put it back as it was, so the next run tries again exactly as
+       * it did before campaigns were claimed.
+       */
+      await db.orm.public.NotificationCampaign
+        .where({
+          id,
+        })
+        .update({
+          status:
+            campaign.status === "sending"
+              ? "scheduled"
+              : campaign.status,
+        });
+
+      throw error;
+    }
+  }
+
+  private async sendClaimedCampaign(
+    campaign: {
+      id: number;
+      audience: string;
+      title: string;
+      message: string;
+    },
+  ) {
+    const id =
+      campaign.id;
+
     const users =
       await this.getEligibleUsers(
         campaign.audience,
@@ -410,9 +478,23 @@ export class NotificationsService
       const dueCampaigns =
         campaigns.filter(
           (campaign) => {
+            /*
+             * Due: scheduled, or left in "sending" for over ten minutes
+             * because the server sending it stopped part-way.
+             */
+            const stalled =
+              campaign.status ===
+                "sending" &&
+              now -
+                new Date(
+                  campaign.updatedAt,
+                ).getTime() >
+                10 * 60 * 1000;
+
             if (
               campaign.status !==
-              "scheduled"
+                "scheduled" &&
+              !stalled
             ) {
               return false;
             }

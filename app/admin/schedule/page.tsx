@@ -111,6 +111,13 @@ export default function AdminSchedulePage() {
     setSelectedTime,
   ] = useState("06:00");
 
+  // The "Daily Publish Time" from Admin > Settings, offered as the starting
+  // time for a new schedule.
+  const [
+    defaultPublishTime,
+    setDefaultPublishTime,
+  ] = useState("06:00");
+
   function getToken() {
     return (
       localStorage.getItem(
@@ -128,6 +135,18 @@ export default function AdminSchedulePage() {
 
   useEffect(() => {
     loadData();
+
+    fetch(`${API_URL}/settings/public`)
+      .then(async (response) => (response.ok ? response.json() : null))
+      .then((settings) => {
+        const time = settings?.dailyPublishTime;
+        if (typeof time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+          setDefaultPublishTime(time);
+        }
+      })
+      .catch(() => {
+        /* 06:00 stays as the starting time. */
+      });
   }, []);
 
   async function loadData() {
@@ -409,7 +428,7 @@ export default function AdminSchedulePage() {
     }
 
     setSelectedTime(
-      "06:00",
+      defaultPublishTime,
     );
 
     setModalOpen(true);

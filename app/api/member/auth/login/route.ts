@@ -7,8 +7,7 @@ import { API_URL } from "@/lib/api";
 import { visitorHeaders } from "@/lib/client-ip";
 import {
   MEMBER_BROWSER_SESSION_MARKER,
-  MEMBER_SESSION_COOKIE,
-  MEMBER_SESSION_MAX_AGE_SECONDS,
+  setMemberSessionCookies,
 } from "@/lib/member-session";
 
 export const runtime = "nodejs";
@@ -140,23 +139,10 @@ export async function POST(
         MEMBER_BROWSER_SESSION_MARKER,
     });
 
-  response.cookies.set(
-    MEMBER_SESSION_COOKIE,
+  setMemberSessionCookies(
+    response.cookies,
     token,
-    {
-      httpOnly: true,
-      secure:
-        process.env.NODE_ENV ===
-        "production",
-      sameSite: "lax",
-      path: "/",
-      ...(rememberMe
-        ? {
-            maxAge:
-              MEMBER_SESSION_MAX_AGE_SECONDS,
-          }
-        : {}),
-    },
+    rememberMe,
   );
 
   response.headers.set(

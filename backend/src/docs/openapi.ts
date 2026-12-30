@@ -90,8 +90,9 @@ export const docsHtml = `<!doctype html>
 
 export function createOpenApiDocument() {
   const serverUrl =
+    process.env.API_PUBLIC_URL ||
     process.env.RENDER_EXTERNAL_URL ||
-    "https://business-nuggets-api.onrender.com";
+    "https://business-nuggets-api-r2625lsipq-ew.a.run.app";
 
   const nuggetInputSchema = {
     type: "object",

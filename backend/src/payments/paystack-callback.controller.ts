@@ -21,7 +21,7 @@ export class PaystackCallbackController {
     const frontendUrl =
       (
         process.env.FRONTEND_URL ||
-        "https://business-nuggets-theta.vercel.app"
+        "https://businessnuggets.com.ng"
       ).replace(/\/$/, "");
 
     const paymentReference =

@@ -58,9 +58,14 @@ import { EmailModule } from "../email/email.module";
         process.env
           .JWT_SECRET,
 
+      /*
+        The longest a single login can last. What actually ends a login is
+        its session row (sessions.service.ts): 30 days without a visit for
+        members, seven days flat for admins.
+      */
       signOptions: {
         expiresIn:
-          "7d",
+          "365d",
       },
     }),
   ],
