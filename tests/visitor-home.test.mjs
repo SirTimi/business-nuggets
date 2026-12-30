@@ -29,6 +29,11 @@ const Library = load('components/VisitorHomeLibrary.tsx', {
   '@/lib/topic-display': { displayTopicName: text => text },
   '@/app/visitor-home.module.css': styles,
 });
+// The real card-lock rules, so the homepage test follows the same decision the site does.
+const nuggetCard = {};
+new Function('exports', ts.transpileModule(fs.readFileSync(new URL('../lib/nugget-card.ts', import.meta.url), 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText)(nuggetCard);
 const nugget = number => ({ number, slug: `nugget-${number}`, title: `Teaching ${number}`, topic: 'Leadership', tag: 'leadership', scriptureRef: 'Proverbs 3:5', keyPrinciple: 'Act wisely.', marketplaceApplication: '' });
 const counterEffects = [];
 const Counter = load('components/VisitorNuggetCounter.tsx', {
@@ -36,6 +41,7 @@ const Counter = load('components/VisitorNuggetCounter.tsx', {
   '@/app/visitor-home.module.css': styles,
 });
 let count = 119;
+let feed = null;
 const Home = load('app/page.tsx', {
   'next/link': passthrough,
   '@/components/BrandMark': passthrough,
@@ -45,8 +51,9 @@ const Home = load('app/page.tsx', {
   '@/components/VisitorHomeLibrary': Library,
   '@/components/VisitorNuggetCounter': Counter,
   '@/components/PageEyebrow': passthrough,
-  '@/lib/nuggets-api': { getPublishedNuggets: async () => Array.from({length: count}, (_, i) => nugget(i + 1)) },
+  '@/lib/nuggets-api': { getPublishedNuggets: async () => feed ?? Array.from({length: count}, (_, i) => nugget(i + 1)) },
   '@/lib/server-member-token': { getServerVisitorHeaders: async () => ({}) },
+  '@/lib/nugget-card': nuggetCard,
   './visitor-home.module.css': styles,
 });
 test('homepage counter follows the complete backend total while its preview stays at nine', async () => {
@@ -61,6 +68,28 @@ test('homepage counter follows the complete backend total while its preview stay
     const links = rendered.filter(node => node.type === passthrough).map(node => node.props.href);
     assert.ok(links.includes('/library'));
     assert.ok(links.some(href => /^\/nugget\//.test(href)));
+  }
+});
+test('the Nuggets a guest can open lead the homepage, and locked cards say what they need', async () => {
+  // As the API sends them to a guest: everything locked except three previews further down the list.
+  feed = Array.from({ length: 20 }, (_, i) => ({
+    ...nugget(i + 1),
+    ...(i >= 10 && i <= 12
+      ? { publicPreview: true }
+      : i === 0
+        ? { isGold: true, locked: true, accessLocked: true, accessReason: 'PREMIUM_REQUIRED' }
+        : { locked: true, accessLocked: true, accessReason: 'ACCOUNT_REQUIRED' }),
+  }));
+  try {
+    const section = nodes(await Home()).find(node => node.type === Library);
+    assert.deepEqual(section.props.nuggets.slice(0, 3).map(item => item.slug), ['nugget-11', 'nugget-12', 'nugget-13']);
+    assert.deepEqual(section.props.nuggets.slice(0, 5).map(item => item.lock), ['open', 'open', 'open', 'premium', 'account']);
+    const actions = nodes(Library(section.props)).filter(node => node.type === passthrough && /^\/nugget\//.test(node.props.href)).map(node => node.props.children);
+    assert.equal(actions.filter(label => label === 'Read insight ↗').length, 3);
+    assert.ok(actions.includes('Premium ↗'));
+    assert.ok(actions.includes('Free account ↗'));
+  } finally {
+    feed = null;
   }
 });
 test('unavailable counter does not substitute the preview-card count', () => {

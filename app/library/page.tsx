@@ -36,6 +36,7 @@ import { getCollections, type PublicCollection } from "@/lib/collections-api";
 import { getPublishedNuggetsWithAccess } from "@/lib/nuggets-api";
 import { libraryPageNumbers } from "@/lib/library-pagination";
 import { displayTopicName } from "@/lib/topic-display";
+import { nuggetHasAudio } from "@/lib/nugget-card";
 
 import { getTopicCatalog, type TopicCatalog } from "@/lib/topics-api";
 
@@ -1517,7 +1518,7 @@ function NuggetCard({
                     ? "Access period ended · open to restart"
                     : countdown
                       ? `${nugget.accessInGrace ? "Reading grace ends in" : "Access ends in"} ${countdown}`
-                      : "Listen & Read"}
+                      : nuggetHasAudio(nugget) ? "Listen & Read" : "Read"}
           </span>
 
           {premiumLocked ? (

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
@@ -69,13 +69,13 @@ export default async function MusicalPage({
       all as MusicalNugget[];
   } catch (error) {
     if (error instanceof PremiumRequiredError) {
-      return <PremiumNuggetGate />;
+      return <PremiumNuggetGate guest={!token} nugget={error.teaser} />;
     }
     if (error instanceof NuggetAccessError && error.code === "ACCOUNT_REQUIRED") {
-      return <PremiumNuggetGate accountFor={`/nugget/${id}`} />;
+      return <PremiumNuggetGate accountFor={`/nugget/${id}`} nugget={error.teaser} />;
     }
     if (error instanceof NuggetAccessError) {
-      return <NuggetAccessLimitGate message={error.message} />;
+      return <NuggetAccessLimitGate message={error.message} nugget={error.teaser} />;
     }
 
     console.error(
@@ -94,6 +94,11 @@ export default async function MusicalPage({
     nugget.musicalAudioUrl ||
     nugget.audioUrl ||
     null;
+
+  // A full-screen player with nothing to play is a dead end: go to the Nugget.
+  if (!audioSrc) {
+    redirect(`/nugget/${encodeURIComponent(nugget.slug)}`);
+  }
 
   return (
     <NuggetAccessExpiryGate expiresAt={nugget.accessExpiresAt} durationHours={nugget.accessDurationHours} restored={nugget.accessRestored}>

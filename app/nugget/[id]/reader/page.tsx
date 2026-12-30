@@ -49,10 +49,10 @@ export default async function ReaderViewPage({
       );
   } catch (error) {
     if (error instanceof PremiumRequiredError) {
-      return <PremiumNuggetGate />;
+      return <PremiumNuggetGate guest={!token} nugget={error.teaser} />;
     }
     if (error instanceof NuggetAccessError) {
-      return <NuggetAccessLimitGate message={error.message} code={error.code} />;
+      return <NuggetAccessLimitGate message={error.message} code={error.code} nugget={error.teaser} />;
     }
 
     throw error;

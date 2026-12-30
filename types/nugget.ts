@@ -53,3 +53,15 @@ export type Collection = {
   description: string;
   nuggetSlugs: string[];
 };
+/** What the API tells a visitor about a Nugget they may not open. */
+export type NuggetGateTeaser = {
+  slug: string;
+  number: number;
+  title: string;
+  topic: string;
+  tag: string;
+  scriptureRef: string;
+  image: string | null;
+  isGold: boolean;
+  teaser: string;
+};

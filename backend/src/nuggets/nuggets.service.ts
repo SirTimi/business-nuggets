@@ -8,7 +8,7 @@ import { db } from "../prisma/db";
 import { hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGrace, paidReadingExpiry, graceGrantExpiry, restoredPaidHistoryExpiry } from "./paid-history-access";
 import { TopUpsService } from "../topups/topups.service";
 import { monthlyNuggetAllowanceExpiry } from "./monthly-nugget-allowance";
-import { DEFAULT_FREE_MONTHLY_NUGGETS, lockedTeaser, publicPreviewIds, withoutReaderFields } from "./nugget-access";
+import { DEFAULT_FREE_MONTHLY_NUGGETS, gateTeaser, lockedTeaser, publicPreviewIds, withoutReaderFields } from "./nugget-access";
 
 import {
   CreateNuggetDto,
@@ -821,6 +821,29 @@ export class NuggetsService {
       );
     }
 
+    try {
+      return await this.openPublishedNugget(nugget, userId);
+    } catch (error: unknown) {
+      // A refusal still says which Nugget it is, so the gate can show its
+      // title, scripture reference and a short teaser instead of a blank page.
+      if (error instanceof ForbiddenException) {
+        const body = error.getResponse();
+        throw new ForbiddenException({
+          ...(typeof body === "object" && body !== null ? body : { message: body }),
+          statusCode: 403,
+          nugget: gateTeaser(nugget),
+        });
+      }
+      throw error;
+    }
+  }
+
+  private async openPublishedNugget<
+    T extends { id: string; isGold: boolean },
+  >(
+    nugget: T,
+    userId?: number,
+  ) {
     const premium =
       await this.hasPremiumAccess(
         userId,

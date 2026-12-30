@@ -93,21 +93,51 @@ export default function MembershipPage() {
 
         <main className="mx-auto w-full max-w-[1280px] flex-1 px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
           <Link
-            href="/workspace"
+            href={user ? "/workspace" : "/library"}
             className="text-[12px] font-medium text-[#E28906] transition hover:text-[#E28906]"
           >
-            ← My Wisdom Workspace
+            {user ? "← My Wisdom Workspace" : "← Library"}
           </Link>
 
           <section className="mt-4">
             <h1 className="bn-hero-title font-serif text-[44px] leading-tight">
-              Your BNB Premium Membership
+              {user ? "Your BNB Premium Membership" : "Premium Membership"}
             </h1>
 
             <p className="mt-4 max-w-[760px] text-[16px] leading-7 text-white/55">
-              Manage your current access, choose a Premium plan and complete payment securely with Paystack.
+              {user
+                ? "Manage your current access, choose a Premium plan and complete payment securely with Paystack."
+                : "Compare the plans below. To subscribe, create a free account or log in, then pay securely with Paystack."}
             </p>
           </section>
+
+          {!loading && !error && !user && (
+            <section data-guest-membership className="mt-8 rounded-[12px] border border-[#E28906]/55 bg-[#111111] p-5 sm:p-6">
+              <h2 className="font-serif text-[24px] text-[#FAF9F6]">
+                New to Business Nuggets?
+              </h2>
+
+              <p className="mt-3 max-w-[760px] text-[15px] leading-7 text-white/55">
+                A free account lets you open Nuggets every month at no cost. You can move to Premium from your account at any time.
+              </p>
+
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link
+                  href="/register?next=%2Fmembership"
+                  className="bn-button inline-flex min-h-11 items-center justify-center rounded-md bg-[#E28906] px-5 text-[14px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
+                >
+                  Create free account
+                </Link>
+
+                <Link
+                  href="/login?next=%2Fmembership"
+                  className="bn-button inline-flex min-h-11 items-center justify-center rounded-md border border-white/15 px-5 text-[14px] font-medium text-white/75 transition hover:border-[#E28906]/40 hover:text-[#E28906]"
+                >
+                  Log in
+                </Link>
+              </div>
+            </section>
+          )}
 
           {error && (
             <div className="mt-7 rounded-md border border-red-500/20 bg-red-500/[0.05] px-4 py-3">
@@ -168,13 +198,13 @@ export default function MembershipPage() {
                     Billing &amp; Membership Help →
                   </Link>
 
-                  <a
-                    href="mailto:support@businessnuggets.example"
+                  <Link
+                    href="/contact"
                     className="bn-button inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#E28906] px-4 text-[14px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
                   >
                     <Mail size={15} />
                     Contact Support →
-                  </a>
+                  </Link>
                 </div>
               </section>
             )}
@@ -192,7 +222,7 @@ export default function MembershipPage() {
 
           <TopUpBundles />
 
-          {!isPremium && (
+          {user && !isPremium && (
             <section className="mt-12">
               <h2 className="font-serif text-[32px] leading-tight">
                 Premium Teachings

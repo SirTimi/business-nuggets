@@ -15,7 +15,15 @@ type HomeNugget = {
   scriptureRef: string;
   keyPrinciple: string;
   marketplaceApplication: string;
+  /** Set by the homepage from the API's access decision; absent means open. */
+  lock?: "open" | "account" | "premium" | "limit";
 };
+
+function cardAction(lock: HomeNugget["lock"]) {
+  if (lock === "account") return "Free account ↗";
+  if (lock === "premium" || lock === "limit") return "Premium ↗";
+  return "Read insight ↗";
+}
 
 const filters = [
   { label: "All Nuggets", value: "all" },
@@ -107,7 +115,7 @@ export default function VisitorHomeLibrary({ nuggets }: { nuggets: HomeNugget[] 
 
               <div className={styles.cardfoot}>
                 <span>{nugget.scriptureRef}</span>
-                <Link href={`/nugget/${nugget.slug}`}>Read insight ↗</Link>
+                <Link href={`/nugget/${nugget.slug}`}>{cardAction(nugget.lock)}</Link>
               </div>
             </article>
           ))}

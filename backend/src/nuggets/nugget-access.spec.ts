@@ -239,3 +239,30 @@ describe("Premium members are unchanged", () => {
     expect(state.grants.map(grant => grant.nuggetId)).toEqual(["nugget-6"]);
   });
 });
+
+describe("A refused Nugget still says what it is", () => {
+  const refusal = async (slug: string, userId?: number) =>
+    service().getNuggetBySlug(slug, userId).then(
+      () => { throw new Error("expected a refusal"); },
+      (error: { getStatus: () => number; getResponse: () => Row }) => ({ status: error.getStatus(), body: error.getResponse() }),
+    );
+
+  it("gives a guest the title, scripture reference and a short teaser, and nothing more", async () => {
+    const { status, body } = await refusal("teaching-1");
+    expect(status).toBe(403);
+    expect(body.code).toBe("ACCOUNT_REQUIRED");
+    expect(body.nugget).toMatchObject({ slug: "teaching-1", number: 1, isGold: false });
+    expect(typeof body.nugget.title).toBe("string");
+    expect(body.nugget.teaser.length).toBeLessThanOrEqual(221);
+    for (const field of ["details", "practicalActionPlan", "scriptureText", "marketplaceApplication", "audioUrl", "nuggetAudioUrl"]) {
+      expect(body.nugget).not.toHaveProperty(field);
+    }
+  });
+
+  it("does the same for a Gold Nugget a free member cannot open", async () => {
+    const { body } = await refusal("teaching-6", freeMember.id);
+    expect(body.code).toBe("PREMIUM_REQUIRED");
+    expect(body.nugget).toMatchObject({ slug: "teaching-6", isGold: true });
+    expect(body.nugget).not.toHaveProperty("details");
+  });
+});

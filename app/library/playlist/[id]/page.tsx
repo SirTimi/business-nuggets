@@ -1,6 +1,7 @@
 "use client";
 
 import { displayTopicName } from "@/lib/topic-display";
+import { nuggetCardLabel } from "@/lib/nugget-card";
 import { API_URL } from "@/lib/api";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -302,7 +303,7 @@ export default function PlaylistDetailPage() {
                               href={`/nugget/${nugget.slug}`}
                               className="text-xs text-amber-300 hover:text-amber-200"
                             >
-                              Listen & Read
+                              {nuggetCardLabel(nugget)}
                             </Link>
 
                             <button

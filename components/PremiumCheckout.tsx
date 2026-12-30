@@ -189,7 +189,7 @@ export default function PremiumCheckout({
           <h2 className="mt-1 font-serif text-[34px] leading-tight sm:text-[38px]">
             {isPremium
               ? "Choose how you want to continue your Premium access"
-              : "Unlock the complete Business Nuggets library"}
+              : "Choose your Premium plan"}
           </h2>
         </div>
       </div>
@@ -197,7 +197,7 @@ export default function PremiumCheckout({
       <p className="mt-4 max-w-[820px] text-[16px] leading-7 text-white/55">
         {isPremium
           ? "Your current plan stays active. You can view the available paid plans below and upgrade to Annual whenever you want."
-          : "Choose a plan below and pay securely with Paystack. Your Premium access is activated only after the backend verifies the successful payment."}
+          : "Choose a plan below and pay securely with Paystack. Your Premium access starts as soon as your payment is confirmed."}
       </p>
 
       {error && (
@@ -331,7 +331,7 @@ function formatMoney(
 ) {
   try {
     return new Intl.NumberFormat(
-      "en",
+      "en-NG",
       {
         style: "currency",
         currency: currency || "USD",

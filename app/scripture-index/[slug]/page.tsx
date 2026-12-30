@@ -1,4 +1,5 @@
 import { displayTopicName } from "@/lib/topic-display";
+import { nuggetCardLabel, nuggetHasAudio } from "@/lib/nugget-card";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -346,16 +347,14 @@ export default async function ScriptureIndexDetailPage({
                       </Link>
 
                       <span className="text-[13px] text-white/35">
-                        {
-                          nugget.duration
-                        }
+                        {nuggetHasAudio(nugget) ? nugget.duration : ""}
                       </span>
 
                       <Link
                         href={`/nugget/${nugget.slug}`}
                         className="bn-button w-fit rounded border border-[#E28906]/50 px-3 py-1.5 text-[12px] font-medium text-[#E28906] transition hover:bg-[#E28906] hover:text-[#080808]"
                       >
-                        Access
+                        {nuggetCardLabel(nugget)}
                       </Link>
                     </div>
                   ),
