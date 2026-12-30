@@ -35,6 +35,17 @@ jobs:
           --health-timeout 5s
           --health-retries 12
 
+      # A throwaway Redis, for the tests of the shared rate-limit counters.
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
     defaults:
       run:
         working-directory: backend
@@ -70,10 +81,12 @@ jobs:
 
       # NUGGET_LIST_DB_TESTS turns on the tests that run real queries against
       # the throwaway database migrated in the step above.
+      # REDIS_TEST_URL turns on the rate-limit tests that need a real Redis.
       - name: Run all API tests
         run: npm test -- --runInBand
         env:
           NUGGET_LIST_DB_TESTS: "1"
+          REDIS_TEST_URL: redis://localhost:6379
 
       - name: Build API
         run: npm run build
