@@ -16,12 +16,12 @@ type HomeNugget = {
   keyPrinciple: string;
   marketplaceApplication: string;
   /** Set by the homepage from the API's access decision; absent means open. */
-  lock?: "open" | "account" | "premium" | "limit";
+  lock?: "open" | "account" | "premium" | "limit" | "renew";
 };
 
 function cardAction(lock: HomeNugget["lock"]) {
   if (lock === "account") return "Free account ↗";
-  if (lock === "premium" || lock === "limit") return "Premium ↗";
+  if (lock === "premium" || lock === "limit" || lock === "renew") return "Premium ↗";
   return "Read insight ↗";
 }
 

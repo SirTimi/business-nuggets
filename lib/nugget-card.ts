@@ -18,7 +18,7 @@ type CardNugget = {
   musicalAudioUrl?: string | null;
 };
 
-export type NuggetCardLock = "open" | "account" | "premium" | "limit";
+export type NuggetCardLock = "open" | "account" | "premium" | "limit" | "renew";
 
 /** True only when the Nugget has a track the visitor could actually play. */
 export function nuggetHasAudio(nugget: CardNugget) {
@@ -26,10 +26,20 @@ export function nuggetHasAudio(nugget: CardNugget) {
 }
 
 export function nuggetCardLock(nugget: CardNugget): NuggetCardLock {
+  // The API's explicit decision comes first.
   if (nugget.accessReason === "ACCOUNT_REQUIRED") return "account";
   if (nugget.accessReason === "PREMIUM_REQUIRED") return "premium";
-  if ((nugget.locked || nugget.accessLocked) && nugget.isGold) return "premium";
-  if (nugget.accessLocked && nugget.accessAvailable === false) return "limit";
+  if (nugget.accessReason === "SUBSCRIPTION_GRACE") return "renew";
+
+  // A member's own Nugget, Gold included: either theirs to open now
+  // (unopened, or a new period) or out of this month's allowance.
+  if (nugget.accessLocked) {
+    return nugget.accessAvailable === false ? "limit" : "open";
+  }
+
+  // Older responses mark a Gold Nugget locked without saying why.
+  if (nugget.locked && nugget.isGold && !nugget.accessReason) return "premium";
+
   return "open";
 }
 
@@ -38,5 +48,6 @@ export function nuggetCardLabel(nugget: CardNugget) {
   if (lock === "account") return "Free account";
   if (lock === "premium") return "Premium";
   if (lock === "limit") return "Plan limit reached";
+  if (lock === "renew") return "Renew to open";
   return nuggetHasAudio(nugget) ? "Listen & Read" : "Read";
 }

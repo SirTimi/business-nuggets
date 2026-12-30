@@ -24,3 +24,11 @@ test('an open Nugget says Listen only when it has a track', () => {
   // A member's unopened Nugget is still theirs to open.
   assert.equal(card.nuggetCardLock({ accessLocked: true, accessAvailable: true, accessReason: 'OPEN_TO_START' }), 'open');
 });
+
+test("a paying member's Gold Nugget follows the API's decision, not the Gold flag", () => {
+  const gold = { isGold: true, locked: true, accessLocked: true };
+  assert.equal(card.nuggetCardLabel({ ...gold, accessAvailable: true, accessReason: 'OPEN_TO_START' }), 'Read');
+  assert.equal(card.nuggetCardLabel({ ...gold, accessAvailable: false, accessReason: 'NUGGET_QUOTA_REACHED' }), 'Plan limit reached');
+  assert.equal(card.nuggetCardLabel({ ...gold, accessAvailable: false, accessReason: 'SUBSCRIPTION_GRACE' }), 'Renew to open');
+  assert.equal(card.nuggetCardLabel({ ...gold, accessAvailable: false, accessReason: 'PREMIUM_REQUIRED' }), 'Premium');
+});
