@@ -1,6 +1,7 @@
 import { or } from "@prisma/orm-postgres/orm-client";
 import { db } from "../prisma/db";
-import { NUGGET_CARD_FIELDS, type NuggetCardRow, type NuggetListFilters, type NuggetListPage, type NuggetListSort } from "./nugget-list.types";
+import { canonicalBibleBook, withBibleGroup } from "./bible-books";
+import { NUGGET_CARD_FIELDS, cleanList, searchWords, wantedBooks, type NuggetCardRow, type NuggetListFilters, type NuggetListPage, type NuggetListSort } from "./nugget-list.types";
 
 export { NUGGET_CARD_FIELDS, type NuggetCardRow, type NuggetListFilters, type NuggetListPage, type NuggetListSort };
 
@@ -22,18 +23,51 @@ export function likeLiteral(value: string) {
 // it is handled loosely and the functions below return plain typed rows.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-function filtered(filters: NuggetListFilters): any {
+/** Ids of published Nuggets tagged with a challenge. The array test is done in SQL. */
+async function idsWithChallenge(challenge: string): Promise<string[]> {
+  const rows = await db.runtime().query(
+    db.raw.sql`
+      SELECT "id" FROM "Nugget"
+      WHERE "status" = 'published' AND ${challenge} = ANY("challenges")
+    `
+      .returnsRow({ id: "pg/text@1" })
+      .build(),
+  );
+  return rows.map((row) => row.id);
+}
+
+/**
+ * Ids of published Nuggets in any of these books. The book is worked out as
+ * the website does it (from the Scripture reference, then the stored name),
+ * which plain SQL on the stored column would not match.
+ */
+async function idsInBooks(books: string[]): Promise<string[]> {
+  const wanted = wantedBooks(books, canonicalBibleBook);
+  const rows = await db.runtime().query(
+    db.raw.sql`SELECT "id", "book", "scriptureRef" FROM "Nugget" WHERE "status" = 'published'`
+      .returnsRow({ id: "pg/text@1", book: "pg/text@1", scriptureRef: "pg/text@1" })
+      .build(),
+  );
+  return rows
+    .filter((row) => wanted.includes(withBibleGroup({ ...row, bibleSection: "" }).book.trim().toLowerCase()))
+    .map((row) => row.id);
+}
+
+async function filtered(filters: NuggetListFilters): Promise<any> {
   let query: any = db.orm.public.Nugget.where({ status: "published" });
 
-  const search = filters.search?.trim();
-  if (search) {
-    const pattern = `%${likeLiteral(search)}%`;
+  // Every word must be found in at least one of these fields.
+  for (const word of searchWords(filters.search)) {
+    const pattern = `%${likeLiteral(word)}%`;
     query = query.where((nugget: any) =>
       or(
         nugget.title.ilike(pattern),
         nugget.topic.ilike(pattern),
         nugget.tag.ilike(pattern),
         nugget.scriptureRef.ilike(pattern),
+        nugget.scriptureText.ilike(pattern),
+        nugget.keyPrinciple.ilike(pattern),
+        nugget.marketplaceApplication.ilike(pattern),
         nugget.book.ilike(pattern),
         nugget.bibleSection.ilike(pattern),
       ),
@@ -41,17 +75,38 @@ function filtered(filters: NuggetListFilters): any {
   }
 
   // Exact match, ignoring case, as the list has always done.
-  const topic = filters.topic?.trim();
-  if (topic) query = query.where((nugget: any) => nugget.topic.ilike(likeLiteral(topic)));
+  const topics = cleanList([filters.topic ?? "", ...(filters.topics ?? [])]);
+  if (topics.length === 1) query = query.where((nugget: any) => nugget.topic.ilike(likeLiteral(topics[0])));
+  if (topics.length > 1) query = query.where((nugget: any) => or(...topics.map((topic) => nugget.topic.ilike(likeLiteral(topic)))));
 
-  const book = filters.book?.trim();
-  if (book) query = query.where((nugget: any) => nugget.book.ilike(likeLiteral(book)));
+  const books = cleanList([filters.book ?? "", ...(filters.books ?? [])]);
+  if (books.length) {
+    const ids = await idsInBooks(books);
+    query = query.where((nugget: any) => nugget.id.in(ids));
+  }
 
   const bibleSection = filters.bibleSection?.trim();
   if (bibleSection) query = query.where((nugget: any) => nugget.bibleSection.ilike(likeLiteral(bibleSection)));
 
   if (typeof filters.gold === "boolean") query = query.where({ isGold: filters.gold });
   if (typeof filters.featured === "boolean") query = query.where({ featured: filters.featured });
+
+  if (filters.slugs) query = query.where((nugget: any) => nugget.slug.in(cleanList(filters.slugs, 200)));
+  if (filters.ids) query = query.where((nugget: any) => nugget.id.in(cleanList(filters.ids, 200)));
+
+  const challenge = filters.challenge?.trim();
+  if (challenge) {
+    const ids = await idsWithChallenge(challenge);
+    query = query.where((nugget: any) => nugget.id.in(ids));
+  }
+
+  if (filters.hasAudio === true) {
+    query = query.where((nugget: any) => nugget.nuggetAudioUrl.isNotNull()).where((nugget: any) => nugget.nuggetAudioUrl.neq(""));
+  }
+
+  if (filters.hasMusic === true) {
+    query = query.where((nugget: any) => nugget.audioUrl.isNotNull()).where((nugget: any) => nugget.audioUrl.neq(""));
+  }
 
   return query;
 }
@@ -91,21 +146,21 @@ export async function findPublishedNuggetPage(options: {
   const { filters, sort, offset, limit } = options;
   const firstIds = [...new Set(options.firstIds ?? [])];
 
-  const counted = await filtered(filters).aggregate((aggregate: any) => ({ total: aggregate.count() }));
+  const counted = await (await filtered(filters)).aggregate((aggregate: any) => ({ total: aggregate.count() }));
   const total = Number(counted?.total ?? 0);
 
   if (firstIds.length === 0) {
-    return { rows: await cards(ordered(filtered(filters), sort).offset(offset).limit(limit)), total };
+    return { rows: await cards(ordered(await filtered(filters), sort).offset(offset).limit(limit)), total };
   }
 
-  const leading = await cards(ordered(filtered(filters).where((nugget: any) => nugget.id.in(firstIds)), sort));
+  const leading = await cards(ordered((await filtered(filters)).where((nugget: any) => nugget.id.in(firstIds)), sort));
   const fromLeading = leading.slice(offset, offset + limit);
   const remaining = limit - fromLeading.length;
 
   if (remaining <= 0) return { rows: fromLeading, total };
 
   const rest = await cards(
-    ordered(filtered(filters).where((nugget: any) => nugget.id.notIn(firstIds)), sort)
+    ordered((await filtered(filters)).where((nugget: any) => nugget.id.notIn(firstIds)), sort)
       .offset(Math.max(0, offset - leading.length))
       .limit(remaining),
   );

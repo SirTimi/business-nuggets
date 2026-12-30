@@ -3,14 +3,14 @@
 import { displayTopicName } from "@/lib/topic-display";
 import Link from "next/link";
 import { Check, SlidersHorizontal } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import AuthRouteGuard from "@/components/AuthRouteGuard";
 import ContentImage from "@/components/ContentImage";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/navbar";
+import { getRecommendedNuggets } from "@/lib/nuggets-api";
 import {
-  rankPersonalizedNuggets,
   type UserPreferences,
 } from "@/lib/personalization";
 import type { Nugget } from "@/types/nugget";
@@ -19,53 +19,6 @@ type FollowedTopic = {
   topic?: string;
 };
 
-type NuggetsEnvelope = {
-  data?: Nugget[];
-  pagination?: {
-    hasNextPage?: boolean;
-    totalPages?: number;
-  };
-};
-
-async function loadPublishedNuggets() {
-  const nuggets: Nugget[] = [];
-  let page = 1;
-
-  while (true) {
-    const response = await fetch(
-      `/api/member/proxy/nuggets?limit=100&page=${page}`,
-      { cache: "no-store" },
-    );
-
-    if (!response.ok) {
-      throw new Error("Could not load published Nuggets.");
-    }
-
-    const result: unknown = await response.json();
-
-    if (Array.isArray(result)) {
-      return result as Nugget[];
-    }
-
-    if (!result || typeof result !== "object") break;
-
-    const envelope = result as NuggetsEnvelope;
-    if (!Array.isArray(envelope.data)) break;
-
-    nuggets.push(...envelope.data);
-
-    if (
-      !envelope.pagination?.hasNextPage ||
-      page >= (envelope.pagination.totalPages ?? page)
-    ) {
-      break;
-    }
-
-    page += 1;
-  }
-
-  return nuggets;
-}
 
 function getMatchReason(
   nugget: Nugget,
@@ -142,7 +95,8 @@ export default function RecommendationsPage() {
             fetch("/api/member/proxy/following/topics", {
               cache: "no-store",
             }),
-            loadPublishedNuggets(),
+            // The API ranks them for this member and sends the top three.
+            getRecommendedNuggets(3),
           ]);
 
         const preferencesData = preferencesResponse.ok
@@ -186,16 +140,7 @@ export default function RecommendationsPage() {
     void loadRecommendations();
   }, []);
 
-  const recommendations = useMemo(
-    () =>
-      rankPersonalizedNuggets(
-        nuggets,
-        preferences,
-        followedTopics,
-        3,
-      ),
-    [nuggets, preferences, followedTopics],
-  );
+  const recommendations = nuggets;
 
   const signalCount =
     preferences.interests.length +

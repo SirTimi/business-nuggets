@@ -11,6 +11,7 @@ import { TopUpsService } from "../topups/topups.service";
 import { monthlyNuggetAllowanceExpiry } from "./monthly-nugget-allowance";
 import { DEFAULT_FREE_MONTHLY_NUGGETS, gateTeaser, lockedTeaser, publicPreviewIds, withoutReaderFields } from "./nugget-access";
 import { findPublishedNuggetPage, type NuggetListSort } from "./nugget-list.query";
+import { memberSignals, rankForMember, type RankRow } from "./recommendations";
 
 /** Largest page the list endpoint serves. A page is card fields only, so this stays light. */
 export const MAX_LIST_PAGE_SIZE = 500;
@@ -353,11 +354,54 @@ export class NuggetsService {
      SEARCH + FILTER + SORT + PAGINATION
   ========================================================= */
 
+  /**
+   * The Nuggets to recommend to this member (or the newest, for a visitor),
+   * best first, as list cards with the usual access decisions.
+   */
+  async getRecommendedNuggets(
+    limit: number,
+    userId?: number,
+  ) {
+    const count = Math.min(Math.max(Math.trunc(limit) || 4, 1), 24);
+
+    const [member, followed, rows] = await Promise.all([
+      userId ? db.orm.public.User.where({ id: userId }).first() : null,
+      userId ? db.orm.public.FollowedTopic.where({ userId }).all() : [],
+      db.orm.public.Nugget.where({ status: "published" })
+        .select(
+          "id", "number", "publishedAt", "title", "topic", "tag", "keyPrinciple",
+          "marketplaceApplication", "scriptureRef", "scriptureText", "challenges", "practicalActionPlan",
+        )
+        .all(),
+    ]);
+
+    const ids = rankForMember(
+      rows as RankRow[],
+      memberSignals(member ?? {}, followed.map((item) => item.topic)),
+      count,
+    );
+
+    const listing = await this.getPublishedNuggets({ ids, limit: String(Math.max(ids.length, 1)) }, userId);
+    const order = new Map(ids.map((id, index) => [id, index]));
+
+    return {
+      ...listing,
+      data: [...listing.data].sort((a, b) => (order.get(String(a.id)) ?? 0) - (order.get(String(b.id)) ?? 0)),
+    };
+  }
+
   async getPublishedNuggets(
     query?: {
       search?: string;
       topic?: string;
       book?: string;
+      topics?: string[];
+      books?: string[];
+      challenge?: string;
+      slugs?: string[];
+      ids?: string[];
+      hasAudio?: boolean;
+      hasMusic?: boolean;
       bibleSection?: string;
       gold?: string;
       featured?: string;
@@ -408,6 +452,13 @@ export class NuggetsService {
         search: query?.search,
         topic: query?.topic,
         book: query?.book,
+        topics: query?.topics,
+        books: query?.books,
+        challenge: query?.challenge,
+        slugs: query?.slugs,
+        ids: query?.ids,
+        hasAudio: query?.hasAudio,
+        hasMusic: query?.hasMusic,
         bibleSection: query?.bibleSection,
         gold: query?.gold === "true" ? true : query?.gold === "false" ? false : undefined,
         featured: query?.featured === "true" ? true : query?.featured === "false" ? false : undefined,

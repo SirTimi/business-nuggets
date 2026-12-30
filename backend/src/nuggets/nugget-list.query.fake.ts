@@ -1,4 +1,5 @@
-import { NUGGET_CARD_FIELDS, type NuggetCardRow, type NuggetListFilters, type NuggetListPage, type NuggetListSort } from "./nugget-list.types";
+import { canonicalBibleBook, withBibleGroup } from "./bible-books";
+import { NUGGET_CARD_FIELDS, cleanList, searchWords, wantedBooks, type NuggetCardRow, type NuggetListFilters, type NuggetListPage, type NuggetListSort } from "./nugget-list.types";
 
 /*
  * An in-memory stand-in for nugget-list.query, for unit tests that have no
@@ -14,17 +15,27 @@ const same = (left: unknown, right: string) => String(left ?? "").toLowerCase() 
 function matches(row: AnyRow, filters: NuggetListFilters) {
   if (row.status !== "published") return false;
 
-  const search = filters.search?.trim().toLowerCase();
-  if (search) {
-    const fields = [row.title, row.topic, row.tag, row.scriptureRef, row.book, row.bibleSection];
-    if (!fields.some((field) => String(field ?? "").toLowerCase().includes(search))) return false;
+  const fields = [row.title, row.topic, row.tag, row.scriptureRef, row.scriptureText, row.keyPrinciple, row.marketplaceApplication, row.book, row.bibleSection]
+    .map((field) => String(field ?? "").toLowerCase());
+  for (const word of searchWords(filters.search)) {
+    if (!fields.some((field) => field.includes(word))) return false;
   }
 
-  if (filters.topic?.trim() && !same(row.topic, filters.topic)) return false;
-  if (filters.book?.trim() && !same(row.book, filters.book)) return false;
+  const topics = cleanList([filters.topic ?? "", ...(filters.topics ?? [])]);
+  if (topics.length && !topics.some((topic) => same(row.topic, topic))) return false;
+  const books = cleanList([filters.book ?? "", ...(filters.books ?? [])]);
+  if (books.length) {
+    const derived = withBibleGroup({ book: String(row.book ?? ""), scriptureRef: String(row.scriptureRef ?? ""), bibleSection: "" }).book;
+    if (!wantedBooks(books, canonicalBibleBook).includes(derived.trim().toLowerCase())) return false;
+  }
   if (filters.bibleSection?.trim() && !same(row.bibleSection, filters.bibleSection)) return false;
   if (typeof filters.gold === "boolean" && Boolean(row.isGold) !== filters.gold) return false;
   if (typeof filters.featured === "boolean" && Boolean(row.featured) !== filters.featured) return false;
+  if (filters.slugs && !cleanList(filters.slugs, 200).includes(row.slug)) return false;
+  if (filters.ids && !cleanList(filters.ids, 200).includes(row.id)) return false;
+  if (filters.challenge?.trim() && !(row.challenges ?? []).includes(filters.challenge.trim())) return false;
+  if (filters.hasAudio === true && !row.nuggetAudioUrl) return false;
+  if (filters.hasMusic === true && !row.audioUrl) return false;
 
   return true;
 }

@@ -56,9 +56,11 @@ export default async function MusicalPage({
           token,
           visitorHeaders,
         ),
+        // Related musicals only ever lists Nuggets that have a musical track.
         getPublishedNuggets(
           token,
           visitorHeaders,
+          { music: true },
         ).catch(() => []),
       ]);
 

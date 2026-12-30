@@ -2,69 +2,23 @@
 
 import { displayTopicName } from "@/lib/topic-display";
 import { Check } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { getCurrentCategories } from "@/lib/personalization";
+import { getCurrentTopicNames } from "@/lib/nuggets-api";
 import type { Nugget } from "@/types/nugget";
-
-type NuggetsEnvelope = {
-  data?: Nugget[];
-  pagination?: {
-    hasNextPage?: boolean;
-    totalPages?: number;
-  };
-};
 
 type BusinessCategoryPreferencesProps = {
   variant?: "chips" | "cards";
   showSaveButton?: boolean;
 };
 
-async function loadPublishedNuggets() {
-  const nuggets: Nugget[] = [];
-  let page = 1;
-
-  while (true) {
-    const response = await fetch(
-      `/api/member/proxy/nuggets?limit=100&page=${page}`,
-      { cache: "no-store" },
-    );
-
-    if (!response.ok) {
-      throw new Error("Could not load the current business categories.");
-    }
-
-    const result: unknown = await response.json();
-
-    if (Array.isArray(result)) {
-      return result as Nugget[];
-    }
-
-    if (!result || typeof result !== "object") break;
-
-    const envelope = result as NuggetsEnvelope;
-    if (!Array.isArray(envelope.data)) break;
-
-    nuggets.push(...envelope.data);
-
-    if (
-      !envelope.pagination?.hasNextPage ||
-      page >= (envelope.pagination.totalPages ?? page)
-    ) {
-      break;
-    }
-
-    page += 1;
-  }
-
-  return nuggets;
-}
 
 export default function BusinessCategoryPreferences({
   variant = "chips",
   showSaveButton = true,
 }: BusinessCategoryPreferencesProps) {
-  const [nuggets, setNuggets] = useState<Nugget[]>([]);
+  // The topics published Nuggets use, from the API. This used to download every Nugget to list them.
+  const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -75,7 +29,7 @@ export default function BusinessCategoryPreferences({
     async function loadCategoriesAndPreferences() {
       try {
         const [publishedNuggets, preferencesResponse] = await Promise.all([
-          loadPublishedNuggets(),
+          getCurrentTopicNames(),
           fetch("/api/member/proxy/users/me/preferences", {
             cache: "no-store",
           }),
@@ -85,7 +39,7 @@ export default function BusinessCategoryPreferences({
           ? await preferencesResponse.json().catch(() => ({}))
           : {};
 
-        setNuggets(publishedNuggets);
+        setCategories(publishedNuggets);
         setSelectedCategories(
           Array.isArray(preferences.interests) ? preferences.interests : [],
         );
@@ -109,7 +63,6 @@ export default function BusinessCategoryPreferences({
     void loadCategoriesAndPreferences();
   }, []);
 
-  const categories = useMemo(() => getCurrentCategories(nuggets), [nuggets]);
 
   function toggleCategory(category: string) {
     setSelectedCategories((current) =>

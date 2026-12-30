@@ -25,7 +25,7 @@ import Footer from "@/components/Footer";
 import AuthRouteGuard from "@/components/AuthRouteGuard";
 
 import { API_URL } from "@/lib/api";
-import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { getNuggetsForRecords } from "@/lib/nuggets-api";
 
 import type { Nugget } from "@/types/nugget";
 
@@ -134,7 +134,7 @@ export default function SavedFolderDetailPage() {
             },
           ),
 
-          getPublishedNuggets(),
+          Promise.resolve<Nugget[]>([]),
         ]);
 
       const folderData =
@@ -180,8 +180,15 @@ export default function SavedFolderDetailPage() {
 
       setFolder(found);
 
+      // Only the Nuggets in this folder, not the catalogue.
       setNuggets(
-        publishedNuggets,
+        publishedNuggets.length
+          ? publishedNuggets
+          : await getNuggetsForRecords(
+              (found.items ?? []).map(
+                (item: SavedFolderItem) => item.nuggetId,
+              ),
+            ),
       );
 
       setError("");

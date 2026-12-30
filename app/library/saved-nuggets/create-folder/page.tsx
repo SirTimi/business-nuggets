@@ -20,7 +20,7 @@ import Footer from "@/components/Footer";
 import AuthRouteGuard from "@/components/AuthRouteGuard";
 
 import { API_URL } from "@/lib/api";
-import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { getNuggetsForRecords } from "@/lib/nuggets-api";
 
 import type { Nugget } from "@/types/nugget";
 
@@ -113,7 +113,7 @@ export default function CreateSavedFolderPage() {
               },
             ),
 
-            getPublishedNuggets(),
+            Promise.resolve<Nugget[]>([]),
           ]);
 
         const savedData =
@@ -142,8 +142,15 @@ export default function CreateSavedFolderPage() {
             : [],
         );
 
+        // Only the Nuggets this member has saved, not the catalogue.
         setNuggets(
-          publishedNuggets,
+          publishedNuggets.length
+            ? publishedNuggets
+            : await getNuggetsForRecords(
+                (Array.isArray(savedData) ? savedData : []).map(
+                  (record: SavedNuggetRecord) => record.nuggetId,
+                ),
+              ),
         );
       } catch {
         setError(

@@ -158,7 +158,185 @@ function isNugget(value: unknown): value is Nugget {
 export type NuggetListFilter = {
   topic?: string;
   gold?: boolean;
+  featured?: boolean;
+  /** Any of these topics / books (exact names, case ignored). */
+  topics?: string[];
+  books?: string[];
+  /** Tagged with this challenge (exact name). */
+  challenge?: string;
+  /** Only these Nuggets, by slug or by id. An empty list means none. */
+  slugs?: string[];
+  ids?: string[];
+  /** Only Nuggets with a narration track / a musical track. */
+  audio?: boolean;
+  music?: boolean;
+  /** Every word must appear in the title, topic, Scripture, key principle or book. */
+  search?: string;
+  sort?: "oldest" | "newest" | "title-asc" | "title-desc";
 };
+
+/** The filter as query-string parameters (without a leading "&"). */
+export function nuggetListQuery(filter?: NuggetListFilter): string {
+  const query = new URLSearchParams();
+  if (!filter) return "";
+  if (filter.topic) query.append("topic", filter.topic);
+  for (const topic of filter.topics ?? []) query.append("topic", topic);
+  for (const book of filter.books ?? []) query.append("book", book);
+  if (filter.challenge) query.set("challenge", filter.challenge);
+  if (filter.slugs) query.set("slugs", filter.slugs.join(","));
+  if (filter.ids) query.set("ids", filter.ids.join(","));
+  if (filter.audio) query.set("audio", "true");
+  if (filter.music) query.set("music", "true");
+  if (typeof filter.gold === "boolean") query.set("gold", String(filter.gold));
+  if (typeof filter.featured === "boolean") query.set("featured", String(filter.featured));
+  if (filter.search?.trim()) query.set("search", filter.search.trim());
+  if (filter.sort) query.set("sort", filter.sort);
+  return query.toString();
+}
+
+export type NuggetPage = {
+  nuggets: Nugget[];
+  total: number;
+  totalPages: number;
+  page: number;
+  premium: boolean;
+};
+
+/**
+ * One page of the list, filtered, searched, sorted and counted by the API.
+ * This is what a page with paging uses instead of loading the catalogue.
+ */
+export async function getNuggetPage(
+  options: { page?: number; limit?: number; filter?: NuggetListFilter },
+  token?: string | null,
+  forward?: ForwardedHeaders,
+): Promise<NuggetPage> {
+  const page = Math.max(1, Math.trunc(options.page ?? 1));
+  const limit = Math.max(1, Math.trunc(options.limit ?? 12));
+  const extra = nuggetListQuery(options.filter);
+  const response = await fetchWithRetry(`${API_URL}/nuggets?limit=${limit}&page=${page}${extra ? `&${extra}` : ""}`, {
+    cache: "no-store",
+    headers: authHeaders(token, forward),
+  });
+  if (!response.ok) throw new Error(`Could not load nuggets: ${response.status}`);
+  const envelope = (await response.json()) as NuggetsApiResponse;
+  const premium = envelope?.access?.premium === true;
+  const data = Array.isArray(envelope?.data) ? envelope.data : [];
+  const total = Number(envelope?.pagination?.total) || 0;
+  return {
+    nuggets: normalizeFeed(data, premium),
+    total,
+    totalPages: Math.max(1, Number(envelope?.pagination?.totalPages) || 1),
+    page,
+    premium,
+  };
+}
+
+/**
+ * Specific Nuggets by slug or id (a playlist, a collection, saved items),
+ * however many there are: asked for in groups of 100.
+ */
+export async function getNuggetsByKeys(
+  keys: { slugs?: string[]; ids?: string[] },
+  token?: string | null,
+  forward?: ForwardedHeaders,
+): Promise<Nugget[]> {
+  const kind = keys.slugs ? "slugs" : "ids";
+  const wanted = [...new Set((keys.slugs ?? keys.ids ?? []).filter(Boolean))];
+  const found: Nugget[] = [];
+  for (let start = 0; start < wanted.length; start += 100) {
+    const group = wanted.slice(start, start + 100);
+    const { nuggets } = await getNuggetPage({ limit: 100, filter: { [kind]: group } }, token, forward);
+    found.push(...nuggets);
+  }
+  return found;
+}
+
+/**
+ * The Nuggets a member's own lists point at (saved items, history, a
+ * playlist, a folder). The lists store a Nugget's id; a few older rows stored
+ * its slug, so anything not found by id is tried as a slug.
+ */
+export async function getNuggetsForRecords(
+  nuggetIds: Array<string | null | undefined>,
+  token?: string | null,
+  forward?: ForwardedHeaders,
+): Promise<Nugget[]> {
+  const wanted = [...new Set(nuggetIds.map((id) => String(id ?? "").trim()).filter(Boolean))];
+  if (wanted.length === 0) return [];
+  const byId = await getNuggetsByKeys({ ids: wanted }, token, forward);
+  const found = new Set(byId.map((nugget) => String(nugget.id)));
+  const missing = wanted.filter((id) => !found.has(id));
+  if (missing.length === 0) return byId;
+  const bySlug = await getNuggetsByKeys({ slugs: missing }, token, forward).catch(() => []);
+  return [...byId, ...bySlug];
+}
+
+/**
+ * The Nuggets the API recommends to the signed-in member (the newest, for a
+ * visitor), best first. The ranking used to run here on a downloaded copy of
+ * every Nugget.
+ */
+export async function getRecommendedNuggets(
+  limit = 4,
+  token?: string | null,
+  forward?: ForwardedHeaders,
+): Promise<Nugget[]> {
+  const response = await fetchWithRetry(`${API_URL}/nuggets/recommended?limit=${Math.max(1, Math.trunc(limit))}`, {
+    cache: "no-store",
+    headers: authHeaders(token, forward),
+  });
+  if (!response.ok) throw new Error(`Could not load recommendations: ${response.status}`);
+  const envelope = (await response.json()) as NuggetsApiResponse;
+  return normalizeFeed(Array.isArray(envelope?.data) ? envelope.data : [], envelope?.access?.premium === true);
+}
+
+export type BookCount = { book: string; count: number };
+
+/** The topics published Nuggets use, A to Z. Onboarding and preferences offer these. */
+export async function getCurrentTopicNames(): Promise<string[]> {
+  const response = await fetchWithRetry(`${API_URL}/nuggets/summary`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`Could not load the current topics: ${response.status}`);
+  const data = await response.json();
+  const names: string[] = Array.isArray(data?.topics)
+    ? data.topics.map((row: { topic?: unknown }) => (typeof row?.topic === "string" ? row.topic.trim() : "")).filter(Boolean)
+    : [];
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b));
+}
+
+/** The published total and how many Nuggets each book has. */
+export async function getNuggetSummary(): Promise<{ total: number; books: BookCount[] }> {
+  const response = await fetchWithRetry(`${API_URL}/nuggets/summary`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`Could not load the library summary: ${response.status}`);
+  const data = await response.json();
+  return {
+    total: Number(data?.total) || 0,
+    books: Array.isArray(data?.books)
+      ? data.books.filter((row: BookCount) => typeof row?.book === "string").map((row: BookCount) => ({ book: row.book, count: Number(row.count) || 0 }))
+      : [],
+  };
+}
+
+export type ChallengeSummary = { name: string; slug: string; count: number; firstTitle?: string };
+
+/** One page of challenges with their Nugget counts, most used first. */
+export async function getChallengePage(options: { search?: string; offset?: number; limit?: number } = {}): Promise<{ total: number; items: ChallengeSummary[] }> {
+  const query = new URLSearchParams({ offset: String(options.offset ?? 0), limit: String(options.limit ?? 24) });
+  if (options.search?.trim()) query.set("search", options.search.trim());
+  const response = await fetchWithRetry(`${API_URL}/nuggets/challenges?${query.toString()}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`Could not load challenges: ${response.status}`);
+  const data = await response.json();
+  return { total: Number(data?.total) || 0, items: Array.isArray(data?.items) ? data.items : [] };
+}
+
+/** The challenge a page address stands for, or null when there is none. */
+export async function getChallengeBySlug(slug: string): Promise<ChallengeSummary | null> {
+  const response = await fetchWithRetry(`${API_URL}/nuggets/challenges/${encodeURIComponent(slug)}`, { cache: "no-store" });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Could not load the challenge: ${response.status}`);
+  const data = await response.json();
+  return typeof data?.name === "string" ? data : null;
+}
 
 export async function getPublishedNuggets(
   token?: string | null,
@@ -241,10 +419,8 @@ export async function getPublishedNuggetsWithAccess(
   filter?: NuggetListFilter,
 ): Promise<{ nuggets: Nugget[]; premium: boolean }> {
   const headers = authHeaders(token, forward);
-  const narrowed = new URLSearchParams();
-  if (filter?.topic) narrowed.set("topic", filter.topic);
-  if (typeof filter?.gold === "boolean") narrowed.set("gold", String(filter.gold));
-  const extra = narrowed.size ? `&${narrowed.toString()}` : "";
+  const narrowed = nuggetListQuery(filter);
+  const extra = narrowed ? `&${narrowed}` : "";
   const nuggets: Nugget[] = [];
   let page = 1;
   let premium = false;
@@ -272,7 +448,8 @@ export async function getPublishedNuggetsWithAccess(
 // Only queue audio that the current visitor is already allowed to play.
 // The API decides that: a Nugget the visitor may not open arrives locked and without audio.
 export async function getPlayableAudioNuggets(kind: "nugget" | "music"): Promise<Nugget[]> {
-  const { nuggets } = await getPublishedNuggetsWithAccess();
+  // Only Nuggets that have this kind of track are asked for, not the catalogue.
+  const { nuggets } = await getPublishedNuggetsWithAccess(undefined, undefined, kind === "nugget" ? { audio: true } : { music: true });
   return nuggets.filter(item =>
     !item.locked && !item.accessLocked &&
     (!item.accessExpiresAt || Date.parse(item.accessExpiresAt) > Date.now()) &&
