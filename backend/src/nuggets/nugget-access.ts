@@ -91,3 +91,32 @@ export function lockedTeaser<
     nuggetAudioUrl: null,
   };
 }
+
+/**
+ * What a visitor may know about a Nugget they cannot open: enough to show
+ * what it is on the gate. The same fields a locked Library card already has.
+ */
+export function gateTeaser(nugget: {
+  slug: string;
+  number: number;
+  title: string;
+  topic?: string | null;
+  tag?: string | null;
+  scriptureRef?: string | null;
+  image?: string | null;
+  isGold?: boolean | null;
+  keyPrinciple?: string | null;
+  marketplaceApplication?: string | null;
+}) {
+  return {
+    slug: nugget.slug,
+    number: nugget.number,
+    title: nugget.title,
+    topic: nugget.topic ?? "",
+    tag: nugget.tag ?? "",
+    scriptureRef: nugget.scriptureRef ?? "",
+    image: nugget.image ?? null,
+    isGold: Boolean(nugget.isGold),
+    teaser: nuggetTeaserExcerpt(nugget.keyPrinciple || nugget.marketplaceApplication),
+  };
+}

@@ -16,6 +16,7 @@ import { getPublishedNuggets } from "@/lib/nuggets-api";
 import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 import { getTopicCatalog } from "@/lib/topics-api";
 import { displayTopicName } from "@/lib/topic-display";
+import { nuggetCardLabel, nuggetHasAudio } from "@/lib/nugget-card";
 
 import type { Nugget } from "@/types/nugget";
 
@@ -186,6 +187,7 @@ export default async function TopicDetailPage({
                       )}
 
                       <div className="mt-5 flex flex-wrap items-center gap-3">
+                        {nuggetHasAudio(featured) && (
                         <Link
                           href={`/nugget/${featured.slug}/audio`}
                           className="bn-button inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#E28906] px-5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
@@ -193,6 +195,7 @@ export default async function TopicDetailPage({
                           <Headphones size={15} />
                           Listen Audio
                         </Link>
+                        )}
 
                         <Link
                           href={`/nugget/${featured.slug}`}
@@ -300,10 +303,12 @@ export default async function TopicDetailPage({
                           {displayTopicName(nugget.tag)}
                         </span>
 
+                        {nuggetHasAudio(nugget) && (
                         <span className="flex shrink-0 items-center gap-1.5 text-[13px] text-white/35">
                           <Clock3 size={13} />
                           {nugget.duration}
                         </span>
+                        )}
                       </div>
 
                       <h3 className="bn-topic-card-title mt-3 line-clamp-2 break-words font-serif">
@@ -315,7 +320,7 @@ export default async function TopicDetailPage({
                       </p>
 
                       <span className="mt-auto inline-flex items-center gap-2 pt-5 text-[13px] font-medium text-[#E28906]">
-                        Listen & Read
+                        {nuggetCardLabel(nugget)}
                         <ArrowRight size={13} />
                       </span>
                     </div>

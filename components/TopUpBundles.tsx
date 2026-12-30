@@ -13,7 +13,7 @@ type Wallet = {
 type Allowance = { maxNuggets: number | null; used: number; remaining: number | null; expiresAt?: string | null };
 
 function formatMoney(cents: number, currency: string) {
-  try { return new Intl.NumberFormat("en", { style:"currency", currency }).format(cents / 100); }
+  try { return new Intl.NumberFormat("en-NG", { style:"currency", currency }).format(cents / 100); }
   catch { return currency + " " + (cents / 100).toFixed(2); }
 }
 

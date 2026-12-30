@@ -8,6 +8,7 @@ import VisitorNuggetCounter from "@/components/VisitorNuggetCounter";
 import VisitorHomeLibrary from "@/components/VisitorHomeLibrary";
 import PageEyebrow from "@/components/PageEyebrow";
 import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { nuggetCardLock } from "@/lib/nugget-card";
 import { getServerVisitorHeaders } from "@/lib/server-member-token";
 import type { Nugget } from "@/types/nugget";
 import styles from "./visitor-home.module.css";
@@ -137,9 +138,16 @@ export default async function HomePage() {
     console.error("Failed to load visitor homepage Nuggets:", error);
   }
 
+  // The Nuggets a visitor can actually open lead the grid, so the first
+  // "Read insight" links never dead-end on a gate. Locked cards say so.
+  const openFirst = [
+    ...nuggets.filter((nugget) => nuggetCardLock(nugget) === "open"),
+    ...nuggets.filter((nugget) => nuggetCardLock(nugget) !== "open"),
+  ];
+
   const homeNuggets =
     nuggets.length > 0
-      ? nuggets.slice(0, 9).map((nugget) => ({
+      ? openFirst.slice(0, 9).map((nugget) => ({
           slug: nugget.slug,
           number: nugget.number,
           title: nugget.title,
@@ -148,6 +156,7 @@ export default async function HomePage() {
           scriptureRef: nugget.scriptureRef,
           keyPrinciple: nugget.keyPrinciple,
           marketplaceApplication: nugget.marketplaceApplication,
+          lock: nuggetCardLock(nugget),
         }))
       : sampleNuggets;
 

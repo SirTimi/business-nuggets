@@ -1,6 +1,7 @@
 "use client";
 
 import { displayTopicName } from "@/lib/topic-display";
+import { nuggetCardLabel } from "@/lib/nugget-card";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
@@ -412,7 +413,7 @@ export default function SavedNuggetsPage() {
                           href={`/nugget/${nugget.slug}`}
                           className="text-[10px] font-medium text-[#E28906] transition hover:text-[#E28906]"
                         >
-                          Listen &amp; Read
+                          {nuggetCardLabel(nugget)}
                         </Link>
 
                         <div className="flex items-center gap-2">

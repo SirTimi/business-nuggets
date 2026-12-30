@@ -8,6 +8,7 @@ import NuggetLibraryActions from "@/components/NuggetLibraryActions";
 import AudioBar from "@/components/AudioBar";
 
 import Navbar from "@/components/navbar";
+import Footer from "@/components/Footer";
 import PremiumNuggetGate from "@/components/PremiumNuggetGate";
 import NuggetAccessExpiryGate from "@/components/NuggetAccessExpiryGate";
 import NuggetAccessLimitGate from "@/components/NuggetAccessLimitGate";
@@ -48,16 +49,16 @@ export default async function NuggetDetailPage({
       PremiumRequiredError
     ) {
       return (
-        <PremiumNuggetGate />
+        <PremiumNuggetGate guest={!token} nugget={error.teaser} />
       );
     }
 
     if (error instanceof NuggetAccessError && error.code === "ACCOUNT_REQUIRED") {
-      return <PremiumNuggetGate accountFor={`/nugget/${id}`} />;
+      return <PremiumNuggetGate accountFor={`/nugget/${id}`} nugget={error.teaser} />;
     }
 
     if (error instanceof NuggetAccessError) {
-      return <NuggetAccessLimitGate message={error.message} code={error.code} />;
+      return <NuggetAccessLimitGate message={error.message} code={error.code} nugget={error.teaser} />;
     }
 
     throw error;
@@ -66,6 +67,10 @@ export default async function NuggetDetailPage({
   if (!nugget) {
     notFound();
   }
+
+  // A player is shown only for a track that exists.
+  const nuggetAudioSrc = nugget.nuggetAudioUrl || null;
+  const musicAudioSrc = nugget.musicalAudioUrl || nugget.audioUrl || null;
 
   return (
     <NuggetAccessExpiryGate expiresAt={nugget.accessExpiresAt} durationHours={nugget.accessDurationHours} restored={nugget.accessRestored} grace={nugget.accessInGrace}>
@@ -108,18 +113,13 @@ export default async function NuggetDetailPage({
                 </blockquote>
               )}
 
-              {/* TABS */}
-              <div className="mt-8 flex gap-7 overflow-x-auto border-b border-black/15">
-                <Link
-                  href={`/nugget/${nugget.slug}`}
-                  className="relative shrink-0 pb-4 text-[13px] font-medium text-[#79500A]"
-                >
+              {/* SECTION LABEL (was a one-item tab bar that linked to this same page) */}
+              <div className="mt-8 border-b border-black/15">
+                <span className="relative inline-block pb-4 text-[13px] font-medium text-[#79500A]">
                   Read Wisdom
 
                   <span className="absolute bottom-0 left-0 h-[2px] w-full bg-[#E28906]" />
-                </Link>
-
-
+                </span>
               </div>
 
               {/* KEY PRINCIPLE */}
@@ -164,32 +164,38 @@ export default async function NuggetDetailPage({
                 <ShareNuggetButton slug={nugget.slug} title={nugget.title} />
               </div>
               </div>
+                {(nuggetAudioSrc || musicAudioSrc) && (
                 <div key={nugget.slug} data-nugget-audio-stack className="grid w-full min-w-0 grid-cols-1 gap-3">
+                  {nuggetAudioSrc && (
                   <AudioBar
                     compact
                     trackKind="nugget"
                     title={nugget.title}
                     subtitle={`${nugget.scriptureRef} · ${displayTopicName(nugget.topic)}`}
-                    audioSrc={nugget.nuggetAudioUrl || null}
+                    audioSrc={nuggetAudioSrc}
                     slug={nugget.slug}
                     coverImage={nugget.image}
                   />
+                  )}
+                  {musicAudioSrc && (
                   <AudioBar
                     compact
                     trackKind="music"
                     title={nugget.title}
                     subtitle={`${nugget.scriptureRef} · ${displayTopicName(nugget.topic)}`}
-                    audioSrc={nugget.musicalAudioUrl || nugget.audioUrl || null}
+                    audioSrc={musicAudioSrc}
                     coverImage={nugget.image}
                     slug={nugget.slug}
                   />
+                  )}
                 </div>
+                )}
             </aside>
           </div>
         </section>
       </main>
 
-
+      <Footer />
     </div>
     </NuggetAccessExpiryGate>
   );

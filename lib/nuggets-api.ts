@@ -1,6 +1,6 @@
 import { withBibleGroup } from "@/lib/bible-books";
 import { API_URL, fetchWithRetry } from "@/lib/api";
-import type { Nugget } from "@/types/nugget";
+import type { Nugget, NuggetGateTeaser } from "@/types/nugget";
 
 type NuggetsApiResponse = {
   data?: Nugget[];
@@ -20,27 +20,51 @@ type NuggetsApiResponse = {
 
 export class PremiumRequiredError extends Error {
   code = "PREMIUM_REQUIRED";
+  /** Title, scripture reference and teaser of the refused Nugget, for the gate. */
+  teaser?: NuggetGateTeaser;
 
   constructor(
     message =
       "This Business Nugget is available to Premium members.",
+    teaser?: NuggetGateTeaser,
   ) {
     super(message);
     this.name =
       "PremiumRequiredError";
+    this.teaser = teaser;
   }
 }
 
 export class NuggetAccessError extends Error {
   code: string;
   nextAvailableAt?: string | null;
+  /** Title, scripture reference and teaser of the refused Nugget, for the gate. */
+  teaser?: NuggetGateTeaser;
 
-  constructor(message: string, code: string, nextAvailableAt?: string | null) {
+  constructor(message: string, code: string, nextAvailableAt?: string | null, teaser?: NuggetGateTeaser) {
     super(message);
     this.name = "NuggetAccessError";
     this.code = code;
     this.nextAvailableAt = nextAvailableAt;
+    this.teaser = teaser;
   }
+}
+
+function gateTeaserFrom(value: unknown): NuggetGateTeaser | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const teaser = value as Partial<NuggetGateTeaser>;
+  if (typeof teaser.slug !== "string" || typeof teaser.title !== "string") return undefined;
+  return {
+    slug: teaser.slug,
+    number: Number(teaser.number) || 0,
+    title: teaser.title,
+    topic: typeof teaser.topic === "string" ? teaser.topic : "",
+    tag: typeof teaser.tag === "string" ? teaser.tag : "",
+    scriptureRef: typeof teaser.scriptureRef === "string" ? teaser.scriptureRef : "",
+    image: typeof teaser.image === "string" ? teaser.image : null,
+    isGold: teaser.isGold === true,
+    teaser: typeof teaser.teaser === "string" ? teaser.teaser : "",
+  };
 }
 
 function resolveToken(
@@ -226,6 +250,7 @@ export async function getNuggetBySlugFromApi(
     ) {
       throw new PremiumRequiredError(
         data.message,
+        gateTeaserFrom(data.nugget),
       );
     }
 
@@ -235,6 +260,7 @@ export async function getNuggetBySlugFromApi(
         data.message || "This nugget is not currently available.",
         data.code,
         data.nextAvailableAt,
+        gateTeaserFrom(data.nugget),
       );
     }
   }

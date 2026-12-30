@@ -1,4 +1,5 @@
 import { displayTopicName } from "@/lib/topic-display";
+import { nuggetCardLabel, nuggetHasAudio } from "@/lib/nugget-card";
 import cardStyles from "@/app/topic-cards.module.css";
 import Image from "next/image";
 import Link from "next/link";
@@ -215,10 +216,12 @@ export default async function ChallengeDetailPage({
                         {displayTopicName(nugget.tag || nugget.topic)}
                       </span>
 
+                      {nuggetHasAudio(nugget) && (
                       <span className="flex shrink-0 items-center gap-1.5 text-[13px] text-white/35">
                         <Clock3 size={13} />
                         {nugget.duration}
                       </span>
+                      )}
                     </div>
 
                     <h3 className="bn-topic-card-title mt-3 line-clamp-2 break-words font-serif">
@@ -230,7 +233,7 @@ export default async function ChallengeDetailPage({
                     </p>
 
                     <span className="mt-auto inline-flex items-center gap-2 pt-5 text-[13px] font-medium text-[#E28906]">
-                      Listen & Read
+                      {nuggetCardLabel(nugget)}
                       <ArrowRight size={13} />
                     </span>
                   </div>
