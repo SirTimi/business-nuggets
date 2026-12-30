@@ -134,6 +134,48 @@ describe("AdminDeniedFilter", () => {
     errors.mockRestore();
   });
 
+  it("writes one row, not two, when the refusal comes from inside a controller", async () => {
+    const { AdminAuditInterceptor } = await import("./admin-audit.interceptor");
+    const { lastValueFrom, throwError } = await import("rxjs");
+    const logs = new AuditLogsService();
+    const request: Row = {
+      method: "PATCH",
+      originalUrl: "/admin/roles/admins/1",
+      headers: { authorization: "Bearer token" },
+      user: { sub: 1, email: "owner@example.com" },
+      body: {},
+      ip: "203.0.113.9",
+    };
+    const refusal = new ForbiddenException("You cannot change your own role");
+
+    // The interceptor sees the error first, then the filter.
+    const context = { switchToHttp: () => ({ getRequest: () => request }) } as any;
+    await expect(
+      lastValueFrom(new AdminAuditInterceptor(logs).intercept(context, { handle: () => throwError(() => refusal) })),
+    ).rejects.toBe(refusal);
+    new AdminDeniedFilter(logs).catch(refusal, host(request));
+    await settle();
+
+    expect(state.created).toHaveLength(1);
+    expect(state.created[0]).toMatchObject({ adminId: 1, result: "denied", ipAddress: "203.0.113.9" });
+    expect(passedOn).toEqual([refusal]);
+  });
+
+  it("keeps 'failed' for an allowed action that did not complete", async () => {
+    const { AdminAuditInterceptor } = await import("./admin-audit.interceptor");
+    const { BadRequestException } = await import("@nestjs/common");
+    const { lastValueFrom, throwError } = await import("rxjs");
+    const request: Row = { method: "POST", originalUrl: "/admin/nuggets", headers: {}, user: { sub: 1, email: "owner@example.com" }, body: {} };
+    const context = { switchToHttp: () => ({ getRequest: () => request }) } as any;
+    await expect(
+      lastValueFrom(new AdminAuditInterceptor(new AuditLogsService()).intercept(context, { handle: () => throwError(() => new BadRequestException("Title is required")) })),
+    ).rejects.toThrow("Title is required");
+    await settle();
+
+    expect(state.created).toHaveLength(1);
+    expect(state.created[0].result).toBe("failed");
+  });
+
   it("stores no address when none is known", async () => {
     filter().catch(new ForbiddenException(), host({ method: "GET", originalUrl: "/admin/users", headers: {} }));
     await settle();

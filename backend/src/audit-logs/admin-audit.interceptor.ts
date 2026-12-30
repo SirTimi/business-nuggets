@@ -1,8 +1,10 @@
 import {
   CallHandler,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   NestInterceptor,
+  UnauthorizedException,
 } from "@nestjs/common";
 
 import {
@@ -16,6 +18,7 @@ import {
   AuditLogsService,
 } from "./audit-logs.service";
 import { clientIp } from "../auth/client-ip";
+import { AUDIT_RECORDED } from "./denied-attempts";
 
 @Injectable()
 export class AdminAuditInterceptor
@@ -113,6 +116,13 @@ export class AdminAuditInterceptor
 
       catchError(
         (error) => {
+          /*
+            Tell AdminDeniedFilter this request already has its row, so a
+            refusal raised inside a controller or service (rather than by a
+            guard) is not written twice.
+          */
+          request[AUDIT_RECORDED] = true;
+
           void this.auditLogsService.createLog({
             adminId:
               user?.sub ??
@@ -130,8 +140,12 @@ export class AdminAuditInterceptor
 
             path,
 
+            // Refused (401/403) rather than attempted and failed.
             result:
-              "failed",
+              error instanceof ForbiddenException ||
+              error instanceof UnauthorizedException
+                ? "denied"
+                : "failed",
 
             ipAddress,
           });

@@ -16,6 +16,13 @@
   produces a handful of at a time.
 */
 
+/*
+  Set on a request by the audit interceptor once it has written that
+  request's row. The filter then leaves it alone, so one request never gets
+  two rows.
+*/
+export const AUDIT_RECORDED = "bnAuditRecorded";
+
 const ADMIN_PREFIXES = ["/admin", "/admin-imports"];
 const WRITES = ["POST", "PUT", "PATCH", "DELETE"];
 

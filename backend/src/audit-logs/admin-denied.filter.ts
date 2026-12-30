@@ -8,7 +8,7 @@ import { BaseExceptionFilter } from "@nestjs/core";
 
 import { clientIp } from "../auth/client-ip";
 import { AuditLogsService } from "./audit-logs.service";
-import { deniedAction, shouldRecordDenied } from "./denied-attempts";
+import { AUDIT_RECORDED, deniedAction, shouldRecordDenied } from "./denied-attempts";
 
 /*
   Writes an audit row for admin requests that a guard refused, then hands the
@@ -30,7 +30,10 @@ export class AdminDeniedFilter extends BaseExceptionFilter {
         const status = exception.getStatus();
         const tokenSent = /^Bearer \S+/.test(String(request.headers?.authorization ?? ""));
 
-        if (shouldRecordDenied({ method, path, status, tokenSent })) {
+        // Already written by the audit interceptor (a refusal raised after the guards).
+        const recorded = request[AUDIT_RECORDED] === true;
+
+        if (!recorded && shouldRecordDenied({ method, path, status, tokenSent })) {
           void this.auditLogsService.createLog({
             adminId: Number.isInteger(Number(request.user?.sub)) ? Number(request.user.sub) : null,
             adminEmail: typeof request.user?.email === "string" ? request.user.email : null,
