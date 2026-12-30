@@ -17,6 +17,7 @@ import {
 
 import {
   AuthService,
+  TWO_FACTOR_CODE_REQUIRED,
 } from "./auth.service";
 
 import {
@@ -115,22 +116,55 @@ export class AuthController {
       ttl: 60_000,
     },
   })
-  login(
+  async login(
     @Body()
     dto: LoginDto,
 
     @Request()
     req: any,
   ) {
-    return this.authService.login(
-      dto.email,
-      dto.password,
+    const requestInfo =
       this.getRequestInfo(
         req,
-      ),
-      dto.twoFactorToken,
-      dto.recoveryCode,
-    );
+      );
+
+    try {
+      const result =
+        await this.authService.login(
+          dto.email,
+          dto.password,
+          requestInfo,
+          dto.twoFactorToken,
+          dto.recoveryCode,
+        );
+
+      // An admin's sign-in goes in the audit log once a token is issued
+      // (not at the "enter your 2FA code" step). Members are skipped.
+      if ((result as { token?: unknown })?.token) {
+        void this.authService.recordAdminSignIn(
+          dto.email,
+          "success",
+          requestInfo.ipAddress,
+        );
+      }
+
+      return result;
+    } catch (error) {
+      // "Now enter your 2FA code" is step one of a normal sign-in.
+      const awaitingCode =
+        error instanceof Error &&
+        error.message === TWO_FACTOR_CODE_REQUIRED;
+
+      if (!awaitingCode) {
+        void this.authService.recordAdminSignIn(
+          dto.email,
+          "failed",
+          requestInfo.ipAddress,
+        );
+      }
+
+      throw error;
+    }
   }
 
   @Post("logout")

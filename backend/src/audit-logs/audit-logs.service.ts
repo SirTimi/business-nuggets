@@ -4,6 +4,12 @@ import {
 
 import { db } from "../prisma/db";
 
+/** "unknown" and empty values are stored as no address. */
+function cleanIp(value?: string | null) {
+  const ip = (value ?? "").trim();
+  return ip && ip !== "unknown" ? ip.slice(0, 64) : null;
+}
+
 @Injectable()
 export class AuditLogsService {
   /* =========================================================
@@ -20,9 +26,19 @@ export class AuditLogsService {
     method: string;
     path: string;
 
+    /*
+      success: the action went through.
+      failed:  it was allowed but did not complete (bad input, a wrong
+               password, an error).
+      denied:  it was refused before it started (not signed in, session
+               ended, no permission, address not on the allow-list).
+    */
     result:
       | "success"
-      | "failed";
+      | "failed"
+      | "denied";
+    /** The visitor's address, when known. */
+    ipAddress?: string | null;
   }) {
     /*
      * Audit logging should never break
@@ -53,6 +69,11 @@ export class AuditLogsService {
 
         result:
           data.result,
+
+        ipAddress:
+          cleanIp(
+            data.ipAddress,
+          ),
       });
     } catch (error) {
       console.error(

@@ -477,6 +477,9 @@ model AuditLog {
 
   result     String @default("success")
 
+  // The visitor's address as reported by the website (signed), when known.
+  ipAddress  String?
+
   createdAt  TimestamptzString @default(now())
 
   @@index([adminId])

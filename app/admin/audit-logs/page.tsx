@@ -32,6 +32,8 @@ type AuditLog = {
 
   result: string;
 
+  ipAddress?: string | null;
+
   createdAt: string;
 };
 
@@ -142,6 +144,7 @@ export default function AdminAuditLogsPage() {
         "Result",
         "Method",
         "Path",
+        "IP address",
       ],
 
       ...logs.map(
@@ -165,6 +168,8 @@ export default function AdminAuditLogsPage() {
           log.method,
 
           log.path,
+
+          log.ipAddress ?? "",
         ],
       ),
     ];
@@ -344,6 +349,11 @@ export default function AdminAuditLogsPage() {
                               {
                                 log.adminEmail
                               }
+                            </p>
+                          )}
+                          {log.ipAddress && (
+                            <p className="mt-1 text-[6px] text-white/20">
+                              from {log.ipAddress}
                             </p>
                           )}
                         </td>
