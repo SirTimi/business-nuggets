@@ -183,6 +183,25 @@ function LibraryContent() {
   const [bookQuery, setBookQuery] =
     useState("");
 
+  // Library search: title, topic, Scripture reference, book or challenge.
+  // /library?q=... opens with the search filled in.
+  const urlQuery = params.get("q") ?? "";
+
+  const [nuggetQuery, setNuggetQuery] =
+    useState(urlQuery);
+
+  /*
+   * The box is typed into freely, but it follows the address bar when the
+   * q parameter changes (Back, or a link to /library?q=...).
+   */
+  const [syncedUrlQuery, setSyncedUrlQuery] =
+    useState(urlQuery);
+
+  if (syncedUrlQuery !== urlQuery) {
+    setSyncedUrlQuery(urlQuery);
+    setNuggetQuery(urlQuery);
+  }
+
   useEffect(() => {
     let mounted = true;
 
@@ -406,6 +425,7 @@ function LibraryContent() {
   const filteredNuggets = useMemo(() => {
     return filterNuggets(
       {
+        query: nuggetQuery,
         topics: selectedTopics,
         sections: selectedSections,
         challenge: selectedChallenge,
@@ -422,6 +442,7 @@ function LibraryContent() {
   }, [
     apiNuggets,
     catalog,
+    nuggetQuery,
     selectedCategories,
     selectedTopics,
     selectedSections,
@@ -714,6 +735,7 @@ function LibraryContent() {
                   selectedBook) && (
                   <Link
                     href="/library"
+                    onClick={() => setNuggetQuery("")}
                     className="mt-7 inline-block text-[13px] font-medium text-[#E28906] hover:text-[#E28906]"
                   >
                     Clear filters
@@ -723,6 +745,25 @@ function LibraryContent() {
 
               {/* RESULTS */}
               <div className="min-w-0">
+                <div className="mb-5">
+                  <label htmlFor="nugget-search" className="sr-only">
+                    Search Nuggets by title, topic or Scripture reference
+                  </label>
+
+                  <input
+                    id="nugget-search"
+                    type="search"
+                    value={nuggetQuery}
+                    onChange={(event) =>
+                      setNuggetQuery(
+                        event.target.value,
+                      )
+                    }
+                    placeholder="Search by title, topic or Scripture reference..."
+                    className="h-12 w-full rounded-lg border border-[#211E19]/20 bg-white px-4 text-[15px] text-[#211E19] outline-none placeholder:text-[#211E19]/45 focus:border-[#E28906]"
+                  />
+                </div>
+
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                   <p className="text-[13px] text-[#211E19]">
                     Showing{" "}
@@ -796,6 +837,7 @@ function LibraryContent() {
 
                     <Link
                       href="/library"
+                      onClick={() => setNuggetQuery("")}
                       className="bn-button mt-6 inline-flex rounded-lg bg-[#E28906] px-5 py-3 text-[13px] font-semibold text-[#080808]"
                     >
                       Clear filters

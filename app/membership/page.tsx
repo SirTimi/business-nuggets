@@ -199,7 +199,7 @@ export default function MembershipPage() {
               </h2>
 
               <p className="mt-3 text-[16px] leading-7 text-white/50">
-                Free members will see Gold identification on locked Nuggets.
+                Gold Nuggets are reserved for Premium members.
               </p>
 
               {loading && (
@@ -277,7 +277,7 @@ export default function MembershipPage() {
             </p>
 
             <p className="mt-2 text-[16px] leading-7 text-white/50">
-              Plan prices are controlled from the Admin Subscriptions page. Payments are verified by the backend before Premium access is activated.
+              Payments are processed securely by Paystack. Premium access starts as soon as your payment is confirmed.
             </p>
           </section>
         </main>

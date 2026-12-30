@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Logger,
   Param,
   Query,
   Request,
@@ -20,6 +21,11 @@ import {
   OptionalJwtAuthGuard,
 )
 export class NuggetsController {
+  private readonly logger =
+    new Logger(
+      NuggetsController.name,
+    );
+
   constructor(
     private readonly nuggetsService:
       NuggetsService,
@@ -78,10 +84,10 @@ export class NuggetsController {
       data: await Promise.all(
         result.data.map(async (nugget) => ({
           ...nugget,
-          audioUrl: await this.r2Audio.resolvePlaybackUrl(
+          audioUrl: await this.playbackUrl(
             nugget.audioUrl,
           ),
-          nuggetAudioUrl: await this.r2Audio.resolvePlaybackUrl(
+          nuggetAudioUrl: await this.playbackUrl(
             nugget.nuggetAudioUrl,
           ),
         })),
@@ -104,12 +110,33 @@ export class NuggetsController {
     );
     return {
       ...nugget,
-      audioUrl: await this.r2Audio.resolvePlaybackUrl(
+      audioUrl: await this.playbackUrl(
         nugget.audioUrl,
       ),
-      nuggetAudioUrl: await this.r2Audio.resolvePlaybackUrl(
+      nuggetAudioUrl: await this.playbackUrl(
         nugget.nuggetAudioUrl,
       ),
     };
+  }
+
+  /*
+    One Nugget with a malformed or unreachable audio reference must not
+    fail the whole Library response. That Nugget is returned without audio
+    and the problem is logged for the admin to fix.
+  */
+  private async playbackUrl(
+    reference?: string | null,
+  ) {
+    try {
+      return await this.r2Audio.resolvePlaybackUrl(
+        reference,
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Audio reference could not be resolved: ${error instanceof Error ? error.message : "unknown error"}`,
+      );
+
+      return null;
+    }
   }
 }

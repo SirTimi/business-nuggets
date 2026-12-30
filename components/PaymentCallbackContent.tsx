@@ -105,7 +105,7 @@ export default function PaymentCallbackContent() {
         setIsTopUp(topUpPayment);
         setStatus("success");
         setMessage(topUpPayment
-          ? "Payment verified. Your Top-up Nugget credits are now in your account and roll over until used."
+          ? "Payment verified. Your Top-up Nugget credits are now in your account. Each credit expires 3 months after purchase, and unused credits are forfeited when you renew or upgrade."
           : "Payment verified. Your Premium subscription is active.");
       } catch (error) {
         if (!mounted) {

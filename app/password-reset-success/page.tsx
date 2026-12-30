@@ -36,7 +36,7 @@ export default function PasswordResetSuccessPage() {
           <p className="mt-6 text-[14px] leading-6 text-white/40">
             Need help accessing your account?{" "}
             <Link
-              href="/support"
+              href="/contact"
               className="font-medium text-white/65 transition hover:text-[#E28906]"
             >
               Support →

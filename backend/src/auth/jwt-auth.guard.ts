@@ -75,6 +75,18 @@ export class JwtAuthGuard
         );
       }
 
+      const user =
+        await this.sessionsService.getAuthenticatedUser(
+          Number(
+            payload.sub,
+          ),
+        );
+
+      /*
+        The role comes from the database, not the token: a member who is
+        promoted to admin keeps their old token, and must still get the
+        admin inactivity timeout.
+      */
       await this.sessionsService.validateSession(
         Number(
           payload.sessionId,
@@ -82,14 +94,8 @@ export class JwtAuthGuard
         Number(
           payload.sub,
         ),
+        user.role,
       );
-
-      const user =
-        await this.sessionsService.getAuthenticatedUser(
-          Number(
-            payload.sub,
-          ),
-        );
 
       request.user = {
         ...payload,

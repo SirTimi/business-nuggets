@@ -318,6 +318,7 @@ export class SessionsService {
   async validateSession(
     sessionId: number,
     userId: number,
+    role?: string | null,
   ) {
     const session =
       await db.orm.public.UserSession
@@ -365,7 +366,29 @@ export class SessionsService {
 
     /* =========================================================
        INACTIVITY TIMEOUT
+       An admin security control. Members stay signed in until the
+       session itself expires, so an idle spell does not log a
+       reader out.
     ========================================================= */
+
+    const isAdminSession =
+      role === "admin" ||
+      role === "owner";
+
+    if (!isAdminSession) {
+      await db.orm.public.UserSession
+        .where({
+          id:
+            sessionId,
+        })
+        .update({
+          lastSeenAt:
+            new Date()
+              .toISOString(),
+        });
+
+      return session;
+    }
 
     const settings =
       await db.orm.public.AppSettings.all();
