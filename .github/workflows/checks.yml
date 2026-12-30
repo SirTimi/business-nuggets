@@ -1,0 +1,102 @@
+name: Checks
+
+# The full test run for both apps. It runs on every pull request to main, and
+# the deploy workflow calls it first: a deploy starts only when all of it passes.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: API tests, build and migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    # A throwaway database, used only to prove the migration set still builds
+    # the schema the code expects. It is never the production database.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: checks
+          POSTGRES_PASSWORD: checks
+          POSTGRES_DB: checks
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U checks"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      DATABASE_URL: postgresql://checks:checks@localhost:5432/checks
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+
+      - name: Generated schema files are up to date
+        run: |
+          npx prisma contract emit
+          git diff --exit-code -- src/prisma
+
+      - name: Migration files are intact
+        run: npx prisma migration check
+
+      # Fails when the schema file was edited without a migration, or when a
+      # migration no longer applies cleanly to an empty database.
+      - name: Migrations build the expected schema from an empty database
+        run: |
+          npx prisma db migrate --yes
+          npx prisma db verify
+
+      - name: Run all API tests
+        run: npm test -- --runInBand
+
+      - name: Build API
+        run: npm run build
+
+  web:
+    name: Website tests, types and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+
+      - name: Run all website tests
+        run: node --test tests/*.test.mjs
+
+      - name: Type-check
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+
+      - name: Build website
+        run: npm run build
