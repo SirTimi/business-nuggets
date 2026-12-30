@@ -3,7 +3,9 @@
  *
  * While it is on, proxy.ts answers every page with the screen below and a
  * 503. The admin panel and the site's own /api routes are left alone, so an
- * admin can still sign in at /admin/login and switch it off. The API enforces
+ * admin can still sign in at /admin/login and switch it off. So is the page
+ * Paystack sends a customer back to, so someone who was already paying when
+ * maintenance started still sees their payment confirmed. The API enforces
  * the same rule for data (backend/src/app-settings/maintenance.guard.ts), so
  * this screen is the explanation, not the lock.
  */
@@ -14,7 +16,12 @@ export const MAINTENANCE_RETRY_AFTER_SECONDS = 600;
 /** True for a path that keeps working during maintenance. */
 export function exemptFromMaintenance(pathname: string): boolean {
   const path = pathname.toLowerCase();
-  return path === "/admin" || path.startsWith("/admin/") || path === "/api" || path.startsWith("/api/");
+  return (
+    path === "/admin" || path.startsWith("/admin/") ||
+    path === "/api" || path.startsWith("/api/") ||
+    // Where Paystack returns a customer after paying.
+    path === "/payment/callback" || path.startsWith("/payment/callback/")
+  );
 }
 
 /** Reads the maintenance switch out of the API's public settings answer. */

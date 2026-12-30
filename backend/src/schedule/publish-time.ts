@@ -99,7 +99,15 @@ export function upcomingPublishTimes(
     // Wall-clock time on that day, then shifted back to UTC. The shift is
     // worked out for that day, so a region with daylight saving stays right.
     const wallClock = Date.UTC(year, month - 1, date + offset, hours, minutes);
-    const at = new Date(wallClock - utcOffsetMinutes(timezone, new Date(wallClock)) * 60_000);
+    let at = new Date(wallClock - utcOffsetMinutes(timezone, new Date(wallClock)) * 60_000);
+
+    // On the day the clocks change, the first answer can sit on the wrong
+    // side of the change. Asking again at that moment settles it. (A time
+    // the clocks skip over, such as 02:30 on a spring-forward night, lands
+    // an hour later.)
+    const settled = new Date(wallClock - utcOffsetMinutes(timezone, at) * 60_000);
+    if (settled.getTime() !== at.getTime()) at = settled;
+
     result.push({ day: new Date(wallClock).toISOString().slice(0, 10), at });
   }
 

@@ -13,8 +13,13 @@ test('the admin panel and the site\'s own API routes keep working during mainten
     assert.equal(maintenance.exemptFromMaintenance(path), true, path);
 });
 
+test('a customer returning from Paystack still sees their payment confirmed', () => {
+  for (const path of ['/payment/callback', '/Payment/Callback', '/payment/callback/'])
+    assert.equal(maintenance.exemptFromMaintenance(path), true, path);
+});
+
 test('every visitor and member page shows the maintenance screen', () => {
-  for (const path of ['/', '/home', '/library', '/login', '/register', '/membership', '/nugget/some-slug', '/pages/about', '/administrator', '/apiary'])
+  for (const path of ['/', '/home', '/library', '/login', '/register', '/membership', '/payment', '/payment/callbacks', '/nugget/some-slug', '/pages/about', '/administrator', '/apiary'])
     assert.equal(maintenance.exemptFromMaintenance(path), false, path);
 });
 

@@ -67,6 +67,35 @@ describe("the next seven publish times", () => {
   });
 });
 
+describe("the day the clocks change", () => {
+  it("keeps 06:00 local when the change happens later that morning in UTC terms", () => {
+    // New York springs forward at 07:00 UTC on 14 March 2027.
+    const slots = upcomingPublishTimes(new Date("2027-03-12T12:00:00Z"), 3, "06:00", "America/New_York");
+    expect(slots.map((slot) => slot.at.toISOString())).toEqual([
+      "2027-03-13T11:00:00.000Z", // 06:00 EST
+      "2027-03-14T10:00:00.000Z", // 06:00 EDT, the day of the change
+      "2027-03-15T10:00:00.000Z",
+    ]);
+  });
+
+  it("keeps 06:00 local when the clocks go back", () => {
+    // New York falls back at 06:00 UTC on 7 November 2027.
+    const slots = upcomingPublishTimes(new Date("2027-11-05T12:00:00Z"), 3, "06:00", "America/New_York");
+    expect(slots.map((slot) => slot.at.toISOString())).toEqual([
+      "2027-11-06T10:00:00.000Z", // 06:00 EDT
+      "2027-11-07T11:00:00.000Z", // 06:00 EST, the day of the change
+      "2027-11-08T11:00:00.000Z",
+    ]);
+  });
+
+  it("gives the same local time for every form of a timezone without daylight saving", () => {
+    for (const zone of ["Africa/Lagos", "WAT (UTC+1)", "UTC+1"]) {
+      const slots = upcomingPublishTimes(new Date("2027-03-12T12:00:00Z"), 4, "06:00", zone);
+      expect(slots.every((slot) => slot.at.toISOString().endsWith("T05:00:00.000Z"))).toBe(true);
+    }
+  });
+});
+
 describe("which day a scheduled time falls on", () => {
   it("is counted in the site's timezone", () => {
     expect(localDayKey(new Date("2026-12-30T23:30:00Z"), "WAT (UTC+1)")).toBe("2026-12-31");

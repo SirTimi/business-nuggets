@@ -8,8 +8,9 @@
     - signing in and out, so an admin can get in;
     - the public settings, which is how the website learns that maintenance
       is on, plus branding and site pages for the maintenance screen;
-    - Paystack's webhook and return address, so a payment that was already in
-      flight is still recorded;
+    - Paystack's webhook and return address, and the check the "payment
+      received" page makes, so a payment that was already in flight when
+      maintenance started is still recorded and confirmed to the customer;
     - the admin routes, which have their own sign-in and permission checks;
     - cover images, health checks and the API reference.
 */
@@ -45,6 +46,8 @@ export function openDuringMaintenance(method: string, rawPath: string): boolean 
   if (verb === "OPTIONS") return true;
   if (path === "/") return true;
   if (verb === "POST" && path === "/payments/webhook") return true;
+  // The payment return page confirms a payment that has already been made.
+  if (verb === "GET" && path.startsWith("/payments/verify/")) return true;
 
   return OPEN_PREFIXES.some((prefix) => underPrefix(path, prefix));
 }
