@@ -95,8 +95,8 @@ export class ImportTicketGuard implements CanActivate {
       throw new UnauthorizedException(
         'Import authorization does not match this operation.',
       );
-    await this.sessions.validateSession(data.sessionId, data.sub);
     const user = await this.sessions.getAuthenticatedUser(data.sub);
+    await this.sessions.validateSession(data.sessionId, data.sub, user.role);
     request.user = { ...user, sub: user.id, sessionId: data.sessionId };
     request.importTicket = data;
     return true;

@@ -63,3 +63,22 @@ describe("inactivity timeout", () => {
     await expect(service().validateSession(5, 9, "user")).rejects.toThrow("Session has been revoked");
   });
 });
+
+describe("JwtAuthGuard", () => {
+  it("applies the timeout by the account's current role, not the role in the token", async () => {
+    const { JwtAuthGuard } = await import("./jwt-auth.guard");
+    const seen: Array<string | null | undefined> = [];
+    const guard = new JwtAuthGuard(
+      // A token issued while the account was still a member.
+      { verifyAsync: async () => ({ sub: 9, sessionId: 5, role: "user" }) } as any,
+      {
+        getAuthenticatedUser: async () => ({ id: 9, email: "a@b.c", role: "admin", adminRole: "Editor", accountStatus: "active" }),
+        validateSession: async (_session: number, _user: number, role?: string | null) => { seen.push(role); },
+      } as any,
+    );
+    const request: Row = { headers: { authorization: "Bearer token" }, cookies: {} };
+    await guard.canActivate({ switchToHttp: () => ({ getRequest: () => request }) } as any);
+    expect(seen).toEqual(["admin"]);
+    expect(request.user.role).toBe("admin");
+  });
+});

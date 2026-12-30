@@ -185,8 +185,22 @@ function LibraryContent() {
 
   // Library search: title, topic, Scripture reference, book or challenge.
   // /library?q=... opens with the search filled in.
+  const urlQuery = params.get("q") ?? "";
+
   const [nuggetQuery, setNuggetQuery] =
-    useState(() => params.get("q") ?? "");
+    useState(urlQuery);
+
+  /*
+   * The box is typed into freely, but it follows the address bar when the
+   * q parameter changes (Back, or a link to /library?q=...).
+   */
+  const [syncedUrlQuery, setSyncedUrlQuery] =
+    useState(urlQuery);
+
+  if (syncedUrlQuery !== urlQuery) {
+    setSyncedUrlQuery(urlQuery);
+    setNuggetQuery(urlQuery);
+  }
 
   useEffect(() => {
     let mounted = true;
@@ -721,6 +735,7 @@ function LibraryContent() {
                   selectedBook) && (
                   <Link
                     href="/library"
+                    onClick={() => setNuggetQuery("")}
                     className="mt-7 inline-block text-[13px] font-medium text-[#E28906] hover:text-[#E28906]"
                   >
                     Clear filters
@@ -822,6 +837,7 @@ function LibraryContent() {
 
                     <Link
                       href="/library"
+                      onClick={() => setNuggetQuery("")}
                       className="bn-button mt-6 inline-flex rounded-lg bg-[#E28906] px-5 py-3 text-[13px] font-semibold text-[#080808]"
                     >
                       Clear filters
