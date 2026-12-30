@@ -37,9 +37,12 @@ export default async function TopicDetailPage({
   let topicRecord;
 
   try {
-    const [data, catalog] = await Promise.all([getPublishedNuggets(token, await getServerVisitorHeaders()), getTopicCatalog()]);
-    nuggets = data;
+    const catalog = await getTopicCatalog();
     topicRecord = catalog.topics.find(topic => topic.slug === slug);
+    // Only this topic's Nuggets are loaded, not the whole catalogue.
+    if (topicRecord) {
+      nuggets = await getPublishedNuggets(token, await getServerVisitorHeaders(), { topic: topicRecord.name.trim() });
+    }
   } catch (error) {
     console.error(
       "Failed to load topic Nuggets:",

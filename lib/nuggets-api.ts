@@ -154,11 +154,18 @@ function isNugget(value: unknown): value is Nugget {
    GET ALL PUBLISHED NUGGETS
 ========================================================= */
 
+/** Narrows a list request in the API, so a page loads only the Nuggets it shows. */
+export type NuggetListFilter = {
+  topic?: string;
+  gold?: boolean;
+};
+
 export async function getPublishedNuggets(
   token?: string | null,
   forward?: ForwardedHeaders,
+  filter?: NuggetListFilter,
 ): Promise<Nugget[]> {
-  return (await getPublishedNuggetsWithAccess(token, forward)).nuggets;
+  return (await getPublishedNuggetsWithAccess(token, forward, filter)).nuggets;
 }
 
 // Read the same authoritative access flag as the Library without downloading every page.
@@ -187,9 +194,11 @@ const CATALOGUE_PAGE_SIZE = 500;
 export async function getVisitorHomeNuggets(
   forward?: ForwardedHeaders,
   count = 9,
+  /** Reuse the answer for this many seconds instead of asking on every visit. */
+  reuseForSeconds?: number,
 ): Promise<{ nuggets: Nugget[]; total: number | null }> {
   const response = await fetchWithRetry(`${API_URL}/nuggets?limit=${count}&page=1&previewFirst=true`, {
-    cache: "no-store",
+    ...(reuseForSeconds ? { next: { revalidate: reuseForSeconds } } : { cache: "no-store" as const }),
     headers: authHeaders(undefined, forward),
   });
   if (!response.ok) throw new Error(`Could not load nuggets: ${response.status}`);
@@ -208,14 +217,19 @@ export async function getVisitorHomeNuggets(
 export async function getPublishedNuggetsWithAccess(
   token?: string | null,
   forward?: ForwardedHeaders,
+  filter?: NuggetListFilter,
 ): Promise<{ nuggets: Nugget[]; premium: boolean }> {
   const headers = authHeaders(token, forward);
+  const narrowed = new URLSearchParams();
+  if (filter?.topic) narrowed.set("topic", filter.topic);
+  if (typeof filter?.gold === "boolean") narrowed.set("gold", String(filter.gold));
+  const extra = narrowed.size ? `&${narrowed.toString()}` : "";
   const nuggets: Nugget[] = [];
   let page = 1;
   let premium = false;
   while (true) {
     // Pages are card fields only, so large pages are cheap: two requests cover the catalogue.
-    const response = await fetchWithRetry(`${API_URL}/nuggets?limit=${CATALOGUE_PAGE_SIZE}&page=${page}`, {
+    const response = await fetchWithRetry(`${API_URL}/nuggets?limit=${CATALOGUE_PAGE_SIZE}&page=${page}${extra}`, {
       cache: "no-store",
       headers,
     });

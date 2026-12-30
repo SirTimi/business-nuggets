@@ -27,12 +27,12 @@ export async function GET(
     )?.value;
 
   if (!token) {
-    return NextResponse.json(
-      {
-        authenticated: false,
-      },
-      { status: 401 },
-    );
+    // A visitor who has never signed in is not an error. Answering 200 keeps
+    // a red "401" out of the browser console on every public page. A cookie
+    // that is present but no longer valid still answers 401 below.
+    return NextResponse.json({
+      authenticated: false,
+    });
   }
 
   let upstream: Response;

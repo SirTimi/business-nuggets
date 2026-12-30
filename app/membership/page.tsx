@@ -56,7 +56,7 @@ export default function MembershipPage() {
         const data = await response.json().catch(() => null);
         if (!response.ok || !data?.user) throw new Error("Could not load your membership details. You can still view the available plans below.");
         setUser(data.user);
-        const nuggets = await getPublishedNuggets(localStorage.getItem("token")).catch(() => []);
+        const nuggets = await getPublishedNuggets(localStorage.getItem("token"), undefined, { gold: true }).catch(() => []);
         setGoldNuggets(
           nuggets
             .filter(

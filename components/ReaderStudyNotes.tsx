@@ -27,8 +27,9 @@ export default function ReaderStudyNotes({ nuggetId, title, slug }: { nuggetId: 
       setReady(false); setError("");
       try {
         const session = await fetch("/api/member/auth/session", { cache: "no-store", signal: controller.signal });
-        if (session.status === 401) { if (!controller.signal.aborted) { setAuthenticated(false); setReady(true); } return; }
         const auth = await session.json().catch(() => null);
+        // Signed out: a refused session, or no session at all (200 with authenticated: false).
+        if (session.status === 401 || (session.ok && auth?.authenticated === false)) { if (!controller.signal.aborted) { setAuthenticated(false); setReady(true); } return; }
         if (!session.ok || !auth?.authenticated) throw new Error("Could not verify your account. Please retry.");
         if (!controller.signal.aborted) setAuthenticated(true);
         const response = await fetch("/api/member/proxy/notes", { cache: "no-store", signal: controller.signal });
