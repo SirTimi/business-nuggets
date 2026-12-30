@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const apiUrl =
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://business-nuggets-api.onrender.com";
+  "https://business-nuggets-api-r2625lsipq-ew.a.run.app";
 
 const isDevelopment =
   process.env.NODE_ENV !== "production";

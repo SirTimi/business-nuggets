@@ -29,6 +29,7 @@ import {
 } from "../topics/topics.module";
 
 import { ScheduleModule } from "../schedule/schedule.module";
+import { DueJobsInterceptor } from "../schedule/due-jobs.interceptor";
 import { UsersModule } from "../users/users.module";
 import {
   SubscriptionsModule,
@@ -95,6 +96,12 @@ import { EmailModule } from "../email/email.module";
     {
       provide: APP_INTERCEPTOR,
       useClass: AdminRequestValidationInterceptor,
+    },
+    // Applies to every route, not only admin ones: it is registered here
+    // because this module already has the two services it needs.
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: DueJobsInterceptor,
     },
   ],
 })

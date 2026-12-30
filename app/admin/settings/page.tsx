@@ -98,7 +98,7 @@ export default function AdminSettingsPage() {
     finally { setSaving(false); }
   }
   async function maintenance() {
-    if (!settings || !window.confirm(`${settings.maintenanceMode ? "Disable" : "Enable"} maintenance mode?`)) return;
+    if (!settings || !window.confirm(settings.maintenanceMode ? "Disable maintenance mode and reopen the site?" : "Enable maintenance mode? Visitors and members will see a maintenance page until you disable it.")) return;
     setSaving(true); setError(""); setSuccess("");
     try {
       const data = await readAdminJson<Settings>(await adminApiFetch("/settings/maintenance", {
@@ -141,11 +141,11 @@ export default function AdminSettingsPage() {
         <Card title="General Settings"><div className={styles.fields}>
           <Field label="Site Name" value={settings.siteName} required maxLength={160} onChange={value => update("siteName", value)} />
           <Field label="Tagline" value={settings.tagline} maxLength={240} onChange={value => update("tagline", value)} />
-          <div className={styles.pair}><Field label="Support Email" type="email" required value={settings.supportEmail} onChange={value => update("supportEmail", value)} /><Field label="Timezone" value={settings.timezone} onChange={value => update("timezone", value)} /></div>
-          <div className={styles.pair}><Field label="Default Language" value={settings.defaultLanguage} onChange={value => update("defaultLanguage", value)} /><Field label="Daily Publish Time" type="time" required value={settings.dailyPublishTime} onChange={value => update("dailyPublishTime", value)} /></div>
+          <div className={styles.pair}><Field label="Support Email" type="email" required value={settings.supportEmail} onChange={value => update("supportEmail", value)} /><Field label="Timezone (for example Africa/Lagos or UTC+1)" value={settings.timezone} onChange={value => update("timezone", value)} /></div>
+          <div className={styles.pair}><Field label="Default Language" value={settings.defaultLanguage} onChange={value => update("defaultLanguage", value)} /><Field label="Daily Publish Time (used by Auto-fill Week)" type="time" required value={settings.dailyPublishTime} onChange={value => update("dailyPublishTime", value)} /></div>
         </div>{saveButton}</Card>
         <div className={styles.stack}><Card title="Site Pages"><p>Edit About, Contact, FAQs, Privacy Policy and Terms of Use from one place.</p><Link className={`${styles.secondary} bn-button`} href="/admin/pages">Manage Site Pages</Link></Card>
-        <Card title="Maintenance Mode"><p>Current setting: {settings.maintenanceMode ? "Enabled" : "Disabled"}.</p><button type="button" className={styles.secondary} onClick={() => void maintenance()}>{settings.maintenanceMode ? "Disable" : "Enable"} Maintenance</button></Card></div>
+        <Card title="Maintenance Mode"><p>Current setting: {settings.maintenanceMode ? "Enabled" : "Disabled"}.</p><p>While enabled, visitors and members see a maintenance page and cannot read, sign up or pay. Admins can still sign in at /admin/login and use this panel. It takes up to 20 seconds to show on the site.</p><button type="button" className={styles.secondary} onClick={() => void maintenance()}>{settings.maintenanceMode ? "Disable" : "Enable"} Maintenance</button></Card></div>
       </div>}
       {tab === "Branding" && (brandReady ? <div className={styles.columns}>
         <Card title="Brand Identity"><div className={styles.pair}>{(["logoUrl", "faviconUrl"] as const).map(key => <AssetField key={key} label={key === "logoUrl" ? "Logo" : "Favicon"} value={branding[key]} onChange={value => updateBrand(key, value)} onUpload={file => void upload(key, file)} />)}</div>

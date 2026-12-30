@@ -12,6 +12,10 @@ import {
 } from "@nestjs/schedule";
 
 import { db } from "../prisma/db";
+import {
+  localDayKey,
+  upcomingPublishTimes,
+} from "./publish-time";
 
 type CreateScheduleInput = {
   nuggetId: string;
@@ -344,14 +348,46 @@ export class ScheduleService
 
     let nuggetIndex = 0;
 
-    const now =
-      new Date();
+    /*
+      One Nugget a day for the next seven days, at the time and in the
+      timezone set in Admin > Settings > General. This used to be fixed at
+      06:00 in the server's own timezone (UTC on Cloud Run), which is 07:00
+      in Lagos.
+    */
+    const settings =
+      (await db.orm.public.AppSettings.all())[0];
 
-    for (
-      let dayOffset = 1;
-      dayOffset <= 7;
-      dayOffset += 1
-    ) {
+    const timezone =
+      settings?.timezone;
+
+    const usedDays =
+      new Set(
+        schedules
+          .map((schedule) =>
+            new Date(
+              schedule.scheduledFor,
+            ),
+          )
+          .filter(
+            (scheduled) =>
+              !Number.isNaN(
+                scheduled.getTime(),
+              ),
+          )
+          .map((scheduled) =>
+            localDayKey(
+              scheduled,
+              timezone,
+            ),
+          ),
+      );
+
+    for (const slot of upcomingPublishTimes(
+      new Date(),
+      7,
+      settings?.dailyPublishTime,
+      timezone,
+    )) {
       if (
         nuggetIndex >=
         available.length
@@ -359,41 +395,7 @@ export class ScheduleService
         break;
       }
 
-      const date =
-        new Date(now);
-
-      date.setDate(
-        now.getDate() +
-          dayOffset,
-      );
-
-      date.setHours(
-        6,
-        0,
-        0,
-        0,
-      );
-
-      const dayAlreadyUsed =
-        schedules.some(
-          (schedule) => {
-            const scheduled =
-              new Date(
-                schedule.scheduledFor,
-              );
-
-            return (
-              scheduled.getFullYear() ===
-                date.getFullYear() &&
-              scheduled.getMonth() ===
-                date.getMonth() &&
-              scheduled.getDate() ===
-                date.getDate()
-            );
-          },
-        );
-
-      if (dayAlreadyUsed) {
+      if (usedDays.has(slot.day)) {
         continue;
       }
 
@@ -407,7 +409,7 @@ export class ScheduleService
           nugget.id,
 
         scheduledFor:
-          date.toISOString(),
+          slot.at.toISOString(),
       });
 
       nuggetIndex += 1;

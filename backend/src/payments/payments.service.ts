@@ -95,7 +95,7 @@ export class PaymentsService {
       providerReference: reference, paidAt: null,
     });
     const callbackUrl = process.env.PAYSTACK_CALLBACK_URL ||
-      `${process.env.FRONTEND_URL || "https://business-nuggets-theta.vercel.app"}/payment/callback`;
+      `${process.env.FRONTEND_URL || "https://businessnuggets.com.ng"}/payment/callback`;
     try {
       const payload = await this.initializeWithPaystack({
         email: user.email, amount: amountCents, currency, reference, callbackUrl,

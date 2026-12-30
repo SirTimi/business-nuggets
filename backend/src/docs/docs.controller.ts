@@ -62,8 +62,9 @@ export class DocsController {
   @Get("openapi.json")
   getOpenApiDocument() {
     const serverUrl =
-      process.env.RENDER_EXTERNAL_URL ||
-      "https://business-nuggets-api.onrender.com";
+      process.env.API_PUBLIC_URL ||
+    process.env.RENDER_EXTERNAL_URL ||
+      "https://business-nuggets-api-r2625lsipq-ew.a.run.app";
 
     return {
       openapi: "3.0.3",

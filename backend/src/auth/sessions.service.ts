@@ -7,6 +7,31 @@ import {
 import { db } from "../prisma/db";
 import { EmailService } from "../email/email.service";
 
+/*
+  How long a login lasts.
+
+  Members stay signed in for as long as they keep coming back: every visit
+  pushes the end of the session 30 days ahead. Someone who stays away for 30
+  days signs in again. The token itself is good for a year (auth.module.ts),
+  which is the longest a single login can last.
+
+  Admins and owners are stricter: seven days from signing in, never extended,
+  plus the inactivity timeout set in Admin > Settings.
+*/
+export const MEMBER_SESSION_IDLE_MS = 30 * 24 * 60 * 60 * 1000;
+export const ADMIN_SESSION_MAX_MS = 7 * 24 * 60 * 60 * 1000;
+
+/*
+  A member's session is touched at most this often. Every signed-in request
+  used to write to the session row; a five-minute step keeps "last seen"
+  accurate enough for the devices list at a fraction of the writes.
+*/
+export const MEMBER_SESSION_TOUCH_MS = 5 * 60 * 1000;
+
+export function isAdminRole(role?: string | null) {
+  return role === "admin" || role === "owner";
+}
+
 @Injectable()
 export class SessionsService {
   constructor(
@@ -173,6 +198,7 @@ export class SessionsService {
       userAgent?: string;
       ipAddress?: string;
     },
+    role?: string | null,
   ) {
     const deviceName =
       this.getDeviceName(
@@ -229,11 +255,9 @@ export class SessionsService {
     const expiresAt =
       new Date(
         Date.now() +
-          7 *
-            24 *
-            60 *
-            60 *
-            1000,
+          (isAdminRole(role)
+            ? ADMIN_SESSION_MAX_MS
+            : MEMBER_SESSION_IDLE_MS),
       ).toISOString();
 
     const session =
@@ -372,22 +396,55 @@ export class SessionsService {
     ========================================================= */
 
     const isAdminSession =
-      role === "admin" ||
-      role === "owner";
+      isAdminRole(role);
 
     if (!isAdminSession) {
-      await db.orm.public.UserSession
-        .where({
-          id:
-            sessionId,
-        })
-        .update({
-          lastSeenAt:
-            new Date()
-              .toISOString(),
-        });
+      /*
+        Using the site keeps a member signed in: each visit moves the end
+        of the session 30 days ahead. Written at most every five minutes.
+      */
+      if (
+        now -
+          new Date(
+            session.lastSeenAt,
+          ).getTime() >=
+        MEMBER_SESSION_TOUCH_MS
+      ) {
+        await db.orm.public.UserSession
+          .where({
+            id:
+              sessionId,
+          })
+          .update({
+            lastSeenAt:
+              new Date(now)
+                .toISOString(),
+            expiresAt:
+              new Date(
+                now +
+                  MEMBER_SESSION_IDLE_MS,
+              ).toISOString(),
+          });
+      }
 
       return session;
+    }
+
+    /*
+      An admin session ends seven days after signing in and is never
+      extended. This also covers a member who was promoted to admin while
+      holding a member session that had been extended.
+    */
+    if (
+      now -
+        new Date(
+          session.createdAt,
+        ).getTime() >
+      ADMIN_SESSION_MAX_MS
+    ) {
+      throw new UnauthorizedException(
+        "Session has expired",
+      );
     }
 
     const settings =

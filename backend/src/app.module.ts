@@ -105,6 +105,7 @@ import {
 } from "./admin/admin-request-validation.interceptor";
 
 import { R2AudioModule } from './r2-audio/r2-audio.module';
+import { MaintenanceGuard } from "./app-settings/maintenance.guard";
 
 import {
   throttlerOptions,
@@ -157,6 +158,16 @@ import {
 
       useClass:
         ThrottlerGuard,
+    },
+
+    // Runs after the rate limiter: 503 for visitors and members while
+    // maintenance mode is on. Admins and a short list of routes pass.
+    {
+      provide:
+        APP_GUARD,
+
+      useClass:
+        MaintenanceGuard,
     },
 
     {

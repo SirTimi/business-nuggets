@@ -96,6 +96,7 @@ export class AuthService {
       await this.sessionsService.createSession(
         user.id,
         requestInfo,
+        user.role,
       );
 
     const token =
@@ -368,6 +369,7 @@ export class AuthService {
         await this.sessionsService.createSession(
           user.id,
           requestInfo,
+          user.role,
         );
     } catch (error) {
       console.error(

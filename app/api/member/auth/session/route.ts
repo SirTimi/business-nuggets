@@ -9,7 +9,10 @@ import {
 import { API_URL } from "@/lib/api";
 import { visitorHeaders } from "@/lib/client-ip";
 import {
+  MEMBER_REMEMBER_COOKIE,
   MEMBER_SESSION_COOKIE,
+  clearMemberSessionCookies,
+  setMemberSessionCookies,
 } from "@/lib/member-session";
 
 export const runtime = "nodejs";
@@ -73,18 +76,8 @@ export async function GET(
       );
 
     if (upstream.status === 401) {
-      response.cookies.set(
-        MEMBER_SESSION_COOKIE,
-        "",
-        {
-          httpOnly: true,
-          secure:
-            process.env.NODE_ENV ===
-            "production",
-          sameSite: "lax",
-          path: "/",
-          maxAge: 0,
-        },
+      clearMemberSessionCookies(
+        response.cookies,
       );
     }
 
@@ -102,16 +95,32 @@ export async function GET(
       user,
     });
 
-  /*
-   * Only reissue when the browser has a cookie but no local session marker.
-   * This upgrades old JavaScript-readable cookies to HttpOnly without
-   * changing the persistence of normal new login sessions.
-   */
-  if (
+  const remembered =
+    cookieStore.get(
+      MEMBER_REMEMBER_COOKIE,
+    )?.value === "1";
+
+  if (remembered) {
+    /*
+     * A remembered login is renewed on every visit, so a member who keeps
+     * coming back stays signed in. The API moves the session's own end date
+     * forward in the same way.
+     */
+    setMemberSessionCookies(
+      response.cookies,
+      token,
+      true,
+    );
+  } else if (
     request.nextUrl.searchParams.get(
       "upgradeLegacy",
     ) === "1"
   ) {
+    /*
+     * Only reissue when the browser has a cookie but no local session marker.
+     * This upgrades old JavaScript-readable cookies to HttpOnly without
+     * changing the persistence of normal new login sessions.
+     */
     response.cookies.set(
       MEMBER_SESSION_COOKIE,
       token,

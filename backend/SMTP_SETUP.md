@@ -8,7 +8,7 @@ The deployed backend must have valid SMTP credentials before admin email OTP can
 For Gmail SMTP, configure the backend Render service with:
 
 ```env
-FRONTEND_URL=https://business-nuggets-theta.vercel.app
+FRONTEND_URL=https://businessnuggets.com.ng
 
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
@@ -88,7 +88,7 @@ The key must be exactly `SMTP_PORT` (not `MTP_PORT`).
 After deployment, open:
 
 ```text
-https://business-nuggets-api.onrender.com/health/email
+https://business-nuggets-api-r2625lsipq-ew.a.run.app/health/email
 ```
 
 A working configuration returns information similar to:

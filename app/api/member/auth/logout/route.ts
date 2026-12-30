@@ -10,6 +10,7 @@ import { API_URL } from "@/lib/api";
 import { visitorHeaders } from "@/lib/client-ip";
 import {
   MEMBER_SESSION_COOKIE,
+  clearMemberSessionCookies,
 } from "@/lib/member-session";
 
 export const runtime = "nodejs";
@@ -78,18 +79,8 @@ export async function POST(
         "Logged out successfully",
     });
 
-  response.cookies.set(
-    MEMBER_SESSION_COOKIE,
-    "",
-    {
-      httpOnly: true,
-      secure:
-        process.env.NODE_ENV ===
-        "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 0,
-    },
+  clearMemberSessionCookies(
+    response.cookies,
   );
 
   response.headers.set(

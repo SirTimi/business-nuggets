@@ -330,6 +330,29 @@ export class AppSettingsService {
   return updated;
 }
 
+  /*
+    Read on every request by MaintenanceGuard, so the answer is kept for a
+    few seconds instead of asking the database each time. Switching the
+    setting updates it at once on the server that handled the change; any
+    other running copy of the API follows within 15 seconds.
+  */
+  private maintenanceCache?: { enabled: boolean; at: number };
+
+  async isMaintenanceMode(): Promise<boolean> {
+    const cached = this.maintenanceCache;
+    if (cached && Date.now() - cached.at < 15_000) return cached.enabled;
+
+    try {
+      const settings = await db.orm.public.AppSettings.all();
+      const enabled = settings[0]?.maintenanceMode === true;
+      this.maintenanceCache = { enabled, at: Date.now() };
+      return enabled;
+    } catch {
+      // A database hiccup must not lock the whole site out.
+      return cached?.enabled ?? false;
+    }
+  }
+
   async setMaintenanceMode(
     enabled: boolean,
   ) {
@@ -351,6 +374,11 @@ export class AppSettingsService {
         "Settings not found",
       );
     }
+
+    this.maintenanceCache = {
+      enabled: updated.maintenanceMode === true,
+      at: Date.now(),
+    };
 
     return updated;
   }
