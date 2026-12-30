@@ -30,7 +30,8 @@ const key = (value: string) => value.trim().toLowerCase();
 /** null means the selection cannot match anything, so there is nothing to ask for. */
 export function libraryListFilter(selection: LibrarySelection, catalog: Catalog): NuggetListFilter | null {
   const filter: NuggetListFilter = {
-    sort: selection.sort === "oldest" ? "oldest" : selection.sort === "az" ? "title-asc" : "newest",
+    // Newest and Oldest go by publish date, as the Library always has.
+    sort: selection.sort === "oldest" ? "published-oldest" : selection.sort === "az" ? "title-asc" : "published-newest",
   };
 
   if (selection.query.trim()) filter.search = selection.query.trim();

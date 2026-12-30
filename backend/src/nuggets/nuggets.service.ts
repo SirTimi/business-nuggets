@@ -10,15 +10,13 @@ import { hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGr
 import { TopUpsService } from "../topups/topups.service";
 import { monthlyNuggetAllowanceExpiry } from "./monthly-nugget-allowance";
 import { DEFAULT_FREE_MONTHLY_NUGGETS, gateTeaser, lockedTeaser, publicPreviewIds, withoutReaderFields } from "./nugget-access";
-import { findPublishedNuggetPage, type NuggetListSort } from "./nugget-list.query";
+import { findPublishedNuggetPage } from "./nugget-list.query";
+import { nuggetListSort } from "./nugget-list.types";
 import { memberSignals, rankForMember, type RankRow } from "./recommendations";
 
 /** Largest page the list endpoint serves. A page is card fields only, so this stays light. */
 export const MAX_LIST_PAGE_SIZE = 500;
 
-function listSort(value?: string): NuggetListSort {
-  return value === "newest" || value === "title-asc" || value === "title-desc" ? value : "oldest";
-}
 
 import {
   CreateNuggetDto,
@@ -463,7 +461,7 @@ export class NuggetsService {
         gold: query?.gold === "true" ? true : query?.gold === "false" ? false : undefined,
         featured: query?.featured === "true" ? true : query?.featured === "false" ? false : undefined,
       },
-      sort: listSort(query?.sort),
+      sort: nuggetListSort(query?.sort),
       offset: (page - 1) * limit,
       limit,
       // Lets a page lead with the Nuggets a guest can open (the visitor homepage).

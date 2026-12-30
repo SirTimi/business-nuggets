@@ -25,7 +25,7 @@ const catalog = {
 const none = { query: '', categories: [], topics: [], sections: [], challenge: '', book: '', sort: 'newest' };
 
 test('no filters asks for everything, newest first', () => {
-  assert.deepEqual(libraryListFilter(none, catalog), { sort: 'newest' });
+  assert.deepEqual(libraryListFilter(none, catalog), { sort: 'published-newest' });
 });
 
 test('search, challenge and sort pass straight through', () => {
@@ -33,8 +33,8 @@ test('search, challenge and sort pass straight through', () => {
     libraryListFilter({ ...none, query: '  honest scales ', challenge: 'Cash flow', sort: 'az' }, catalog),
     { sort: 'title-asc', search: 'honest scales', challenge: 'Cash flow' },
   );
-  assert.equal(libraryListFilter({ ...none, sort: 'oldest' }, catalog).sort, 'oldest');
-  assert.equal(libraryListFilter({ ...none, sort: 'nonsense' }, catalog).sort, 'newest');
+  assert.equal(libraryListFilter({ ...none, sort: 'oldest' }, catalog).sort, 'published-oldest');
+  assert.equal(libraryListFilter({ ...none, sort: 'nonsense' }, catalog).sort, 'published-newest');
 });
 
 test('a category becomes the topics inside it', () => {

@@ -37,6 +37,38 @@ async function idsWithChallenge(challenge: string): Promise<string[]> {
 }
 
 /**
+ * Ids of published Nuggets whose text contains every search word.
+ *
+ * The searchable text is the same set of fields the website has always
+ * searched, including the two lists (action plan and challenges), which the
+ * query builder cannot search. The words are matched as plain text.
+ *
+ * The statement has eight fixed slots; unused ones are "%%", which matches
+ * everything.
+ */
+async function idsMatchingSearch(words: string[]): Promise<string[]> {
+  const [a, b, c, d, e, f, g, h] = Array.from({ length: 8 }, (_, index) => `%${likeLiteral(words[index] ?? "")}%`);
+
+  const rows = await db.runtime().query(
+    db.raw.sql`
+      SELECT "id" FROM (
+        SELECT "id", concat_ws(' ',
+          "title", "topic", "tag", "scriptureRef", "scriptureText", "keyPrinciple",
+          "marketplaceApplication", "book", "bibleSection",
+          array_to_string("practicalActionPlan", ' '), array_to_string("challenges", ' ')
+        ) AS "text"
+        FROM "Nugget" WHERE "status" = 'published'
+      ) AS "searchable"
+      WHERE "text" ILIKE ${a} AND "text" ILIKE ${b} AND "text" ILIKE ${c} AND "text" ILIKE ${d}
+        AND "text" ILIKE ${e} AND "text" ILIKE ${f} AND "text" ILIKE ${g} AND "text" ILIKE ${h}
+    `
+      .returnsRow({ id: "pg/text@1" })
+      .build(),
+  );
+  return rows.map((row) => row.id);
+}
+
+/**
  * Ids of published Nuggets in any of these books. The book is worked out as
  * the website does it (from the Scripture reference, then the stored name),
  * which plain SQL on the stored column would not match.
@@ -56,22 +88,11 @@ async function idsInBooks(books: string[]): Promise<string[]> {
 async function filtered(filters: NuggetListFilters): Promise<any> {
   let query: any = db.orm.public.Nugget.where({ status: "published" });
 
-  // Every word must be found in at least one of these fields.
-  for (const word of searchWords(filters.search)) {
-    const pattern = `%${likeLiteral(word)}%`;
-    query = query.where((nugget: any) =>
-      or(
-        nugget.title.ilike(pattern),
-        nugget.topic.ilike(pattern),
-        nugget.tag.ilike(pattern),
-        nugget.scriptureRef.ilike(pattern),
-        nugget.scriptureText.ilike(pattern),
-        nugget.keyPrinciple.ilike(pattern),
-        nugget.marketplaceApplication.ilike(pattern),
-        nugget.book.ilike(pattern),
-        nugget.bibleSection.ilike(pattern),
-      ),
-    );
+  // Every word must be found somewhere in the Nugget's searchable text.
+  const words = searchWords(filters.search);
+  if (words.length) {
+    const ids = await idsMatchingSearch(words);
+    query = query.where((nugget: any) => nugget.id.in(ids));
   }
 
   // Exact match, ignoring case, as the list has always done.
@@ -115,6 +136,11 @@ function ordered(query: any, sort: NuggetListSort): any {
   switch (sort) {
     case "newest":
       return query.orderBy((nugget: any) => nugget.number.desc());
+    // By publish date; Nuggets without one go last, and the number settles ties.
+    case "published-newest":
+      return query.orderBy([(nugget: any) => nugget.publishedAt.desc({ nulls: "last" }), (nugget: any) => nugget.number.asc()]);
+    case "published-oldest":
+      return query.orderBy([(nugget: any) => nugget.publishedAt.asc({ nulls: "last" }), (nugget: any) => nugget.number.asc()]);
     case "title-asc":
       return query.orderBy([(nugget: any) => nugget.title.asc(), (nugget: any) => nugget.number.asc()]);
     case "title-desc":

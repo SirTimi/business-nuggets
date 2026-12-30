@@ -38,7 +38,7 @@ function seed(number: number): Row {
     image: "/media-placeholder.svg",
     keyPrinciple: `Honest measures build trust ${number}`,
     marketplaceApplication: number === 21 ? "Negotiate supplier terms early." : "Price fairly.",
-    practicalActionPlan: ["Step one", "Step two"],
+    practicalActionPlan: number === 22 ? ["Audit the ledger weekly", "Step two"] : ["Step one", "Step two"],
     duration: "00:00",
     isGold: number % 6 === 0,
     // The stored book is deliberately not the real one: a Nugget's book is
@@ -51,7 +51,14 @@ function seed(number: number): Row {
     featured: number % 10 === 0,
     audioUrl: number % 9 === 0 ? `r2://listq/music-${number}.mp3` : number === 4 ? "" : null,
     nuggetAudioUrl: number % 8 === 0 ? `r2://listq/${number}.mp3` : number === 3 ? "" : null,
-    publishedAt: new Date(Date.UTC(2026, 10, 1, 6, number)).toISOString(),
+    // Publish order is deliberately not number order: row 5 went out last, row
+    // 30 first, rows 12 and 17 at the same moment, and row 2 has no date.
+    publishedAt:
+      number === 2 ? null
+      : number === 5 ? new Date(Date.UTC(2026, 11, 20, 6, 0)).toISOString()
+      : number === 30 ? new Date(Date.UTC(2026, 8, 1, 6, 0)).toISOString()
+      : number === 12 || number === 17 ? new Date(Date.UTC(2026, 10, 1, 6, 12)).toISOString()
+      : new Date(Date.UTC(2026, 10, 1, 6, number)).toISOString(),
     updatedAt: new Date().toISOString(),
     details: "Full teaching text. ".repeat(50),
   };
@@ -104,7 +111,12 @@ suite("published Nugget list, against Postgres", () => {
     ["a search by Scripture reference", { search: "nehemiah 2" }],
     ["a search by topic", { search: "stewardship" }],
     ["a search with a quote in it", { search: "o'brien" }],
-    ["a search containing % and _ taken literally", { search: "100% effort_" }],
+    ["a search with % and _ in it (punctuation only separates words)", { search: "100% effort_" }],
+    ["a search with punctuation between and after the words", { search: "Scales, abomination!" }],
+    ["a search with an apostrophe and a hyphen", { search: "o'brien-effort" }],
+    ["a word found only in the action plan", { search: "ledger weekly" }],
+    ["a word found only in a challenge name", { search: "cash flow" }],
+    ["only punctuation (no words, so everything)", { search: " ,;! ", book: "Nehemiah" }],
     ["a search in another case, with spaces around it", { search: "  HONEST scales  " }],
     ["a topic filter in another case", { topic: "INTEGRITY" }],
     ["a book filter", { book: "nehemiah" }],
@@ -135,12 +147,53 @@ suite("published Nugget list, against Postgres", () => {
 
   for (const [name, filters] of cases) {
     it(`agrees with the stand-in for ${name}`, async () => {
-      for (const sort of ["oldest", "newest", "title-asc", "title-desc"] as const) {
+      for (const sort of ["oldest", "newest", "published-oldest", "published-newest", "title-asc", "title-desc"] as const) {
         const { real, stand } = await both({ ...filters }, sort, 0, 500);
         expect(mine(real.rows).map((row) => row.id)).toEqual(stand.rows.map((row) => row.id));
       }
     });
   }
+
+  it("finds words whatever the punctuation, and in the action plan and challenge names", async () => {
+    const found = async (search: string) =>
+      mine((await findPublishedNuggetPage({ filters: { search }, sort: "oldest", offset: 0, limit: 500 })).rows).map((row) => row.number - 900000);
+    expect(await found("scales, abomination")).toEqual([7]);
+    expect(await found("Scales; (abomination)!")).toEqual([7]);
+    expect(await found("ledger")).toEqual([22]);
+    expect(await found("lq cash")).toEqual([5, 10, 15, 20, 25, 30, 35, 40]);
+    // % and _ are not wildcards: "1_0" is the words "1" and "0", not "1, any character, 0".
+    expect(await found("100%")).toEqual(await found("100"));
+  });
+
+  it("Newest and Oldest by publish date follow the date, not the number", async () => {
+    const order = async (sort: NuggetListSort) =>
+      mine((await findPublishedNuggetPage({ filters: {}, sort, offset: 0, limit: 500 })).rows).map((row) => row.number - 900000);
+
+    const newest = await order("published-newest");
+    expect(newest.slice(0, 3)).toEqual([5, 40, 39]);
+    // The undated Nugget is last, and the earliest-published one just before it.
+    expect(newest.slice(-2)).toEqual([30, 2]);
+
+    const oldest = await order("published-oldest");
+    expect(oldest.slice(0, 2)).toEqual([30, 1]);
+    expect(oldest.slice(-2)).toEqual([5, 2]);
+    // Published at the same moment: the lower number first, in both directions.
+    expect(newest.indexOf(12)).toBeLessThan(newest.indexOf(17));
+    expect(oldest.indexOf(12)).toBeLessThan(oldest.indexOf(17));
+
+    // By number, nothing changed.
+    expect((await order("newest")).slice(0, 2)).toEqual([40, 39]);
+  });
+
+  it("pages by publish date without gaps or repeats", async () => {
+    const whole = await findPublishedNuggetPage({ filters: { bibleSection: "LQ Wisdom Literature" }, sort: "published-newest", offset: 0, limit: 500 });
+    const seen: string[] = [];
+    for (let offset = 0; offset < 42; offset += 6) {
+      const page = await findPublishedNuggetPage({ filters: { bibleSection: "LQ Wisdom Literature" }, sort: "published-newest", offset, limit: 6 });
+      seen.push(...page.rows.map((row) => row.id));
+    }
+    expect(seen).toEqual(whole.rows.map((row) => row.id));
+  });
 
   it("pages without gaps or repeats, and reports the full count", async () => {
     const filters = { bibleSection: "LQ Wisdom Literature" };

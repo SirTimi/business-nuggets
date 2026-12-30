@@ -19,7 +19,7 @@ export default async function SearchPage({
   // With nothing typed, the page shows the newest Nuggets.
   const SEARCH_PAGE_SIZE = 48;
   const page = await getNuggetPage(
-    { page: 1, limit: SEARCH_PAGE_SIZE, filter: { search: query || undefined, sort: "newest" } },
+    { page: 1, limit: SEARCH_PAGE_SIZE, filter: { search: query || undefined, sort: "published-newest" } },
     token,
     await getServerVisitorHeaders(),
   ).catch((error) => {

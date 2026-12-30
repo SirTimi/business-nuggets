@@ -86,9 +86,14 @@ export type NuggetListFilters = {
   hasMusic?: boolean;
 };
 
-/** Search words: lower-cased, at most eight, so one request cannot build a huge query. */
+/**
+ * Search words: lower-cased and split on anything that is not a letter or a
+ * digit, so capitals and punctuation never matter ("Scales, abomination" is
+ * the two words "scales" and "abomination"). At most eight, so one request
+ * cannot build a huge query.
+ */
 export function searchWords(search: string | undefined): string[] {
-  return (search ?? "").toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  return (search ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0, 8);
 }
 
 /** A tidy list for an "any of" filter: trimmed, without blanks or repeats, capped. */
@@ -106,7 +111,19 @@ export function cleanList(values: readonly string[] | undefined, limit = 100): s
   return out;
 }
 
-export type NuggetListSort = "oldest" | "newest" | "title-asc" | "title-desc";
+/*
+ * "oldest" / "newest" follow the Nugget number. "published-oldest" /
+ * "published-newest" follow the publish date, which is what the Library's
+ * Newest and Oldest mean: a draft numbered long ago and published today is new.
+ */
+export type NuggetListSort = "oldest" | "newest" | "published-oldest" | "published-newest" | "title-asc" | "title-desc";
+
+const SORTS: readonly NuggetListSort[] = ["oldest", "newest", "published-oldest", "published-newest", "title-asc", "title-desc"];
+
+/** The sort asked for, or "oldest" when it is missing or not one of ours. */
+export function nuggetListSort(value?: string): NuggetListSort {
+  return SORTS.includes(value as NuggetListSort) ? (value as NuggetListSort) : "oldest";
+}
 
 export type NuggetListPage = {
   rows: NuggetCardRow[];

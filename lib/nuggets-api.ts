@@ -172,7 +172,8 @@ export type NuggetListFilter = {
   music?: boolean;
   /** Every word must appear in the title, topic, Scripture, key principle or book. */
   search?: string;
-  sort?: "oldest" | "newest" | "title-asc" | "title-desc";
+  /** "published-…" goes by publish date; "oldest"/"newest" by Nugget number. */
+  sort?: "oldest" | "newest" | "published-oldest" | "published-newest" | "title-asc" | "title-desc";
 };
 
 /** The filter as query-string parameters (without a leading "&"). */

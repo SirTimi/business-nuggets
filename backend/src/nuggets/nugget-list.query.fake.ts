@@ -15,10 +15,15 @@ const same = (left: unknown, right: string) => String(left ?? "").toLowerCase() 
 function matches(row: AnyRow, filters: NuggetListFilters) {
   if (row.status !== "published") return false;
 
-  const fields = [row.title, row.topic, row.tag, row.scriptureRef, row.scriptureText, row.keyPrinciple, row.marketplaceApplication, row.book, row.bibleSection]
-    .map((field) => String(field ?? "").toLowerCase());
+  const text = [
+    row.title, row.topic, row.tag, row.scriptureRef, row.scriptureText, row.keyPrinciple, row.marketplaceApplication, row.book, row.bibleSection,
+    ...(row.practicalActionPlan ?? []), ...(row.challenges ?? []),
+  ]
+    .filter((field) => field !== null && field !== undefined)
+    .join(" ")
+    .toLowerCase();
   for (const word of searchWords(filters.search)) {
-    if (!fields.some((field) => field.includes(word))) return false;
+    if (!text.includes(word)) return false;
   }
 
   const topics = cleanList([filters.topic ?? "", ...(filters.topics ?? [])]);
@@ -47,6 +52,13 @@ function order(rows: AnyRow[], sort: NuggetListSort) {
 
   return [...rows].sort((first, second) => {
     if (sort === "newest") return byNumber(second, first);
+    if (sort === "published-newest" || sort === "published-oldest") {
+      const firstAt = first.publishedAt ? new Date(first.publishedAt).getTime() : null;
+      const secondAt = second.publishedAt ? new Date(second.publishedAt).getTime() : null;
+      // Undated Nuggets go last either way.
+      if (firstAt === null || secondAt === null) return (firstAt === null ? 1 : 0) - (secondAt === null ? 1 : 0) || byNumber(first, second);
+      return (sort === "published-newest" ? secondAt - firstAt : firstAt - secondAt) || byNumber(first, second);
+    }
     if (sort === "title-asc") return byTitle(first, second) || byNumber(first, second);
     if (sort === "title-desc") return byTitle(second, first) || byNumber(first, second);
     return byNumber(first, second);
