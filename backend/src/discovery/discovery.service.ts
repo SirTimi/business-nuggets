@@ -10,40 +10,25 @@ export class DiscoveryService {
     const since = new Date();
     since.setDate(since.getDate() - days);
 
-    const [events, nuggets] = await Promise.all([
-      db.orm.public.AnalyticsEvent.all(),
-      db.orm.public.Nugget.where({ status: "published" }).all(),
-    ]);
-
-    const publishedIds = new Set(nuggets.map((nugget) => nugget.id));
-    const views = new Map<string, number>();
-
-    for (const event of events) {
-      if (
-        event.eventType !== "view" ||
-        !event.nuggetId ||
-        !publishedIds.has(event.nuggetId) ||
-        new Date(event.createdAt) < since
-      ) {
-        continue;
-      }
-
-      views.set(event.nuggetId, (views.get(event.nuggetId) ?? 0) + 1);
-    }
-
-    const ranked = [...views.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, limit)
-      .map(([nuggetId, viewCount]) => {
-        const nugget = nuggets.find((item) => item.id === nuggetId);
-        return {
-          nuggetId,
-          slug: nugget?.slug ?? "",
-          title: nugget?.title ?? "",
-          topic: nugget?.topic ?? "",
-          viewCount,
-        };
-      });
+    // Counted, joined, ranked and limited by the database. This used to load
+    // the whole events table and every published Nugget on each call.
+    const ranked = await db.runtime().query(db.raw.sql`
+      SELECT e."nuggetId" AS "nuggetId", n."slug" AS "slug", n."title" AS "title", n."topic" AS "topic", COUNT(*)::int AS "viewCount"
+      FROM "AnalyticsEvent" e
+      JOIN "Nugget" n ON n."id" = e."nuggetId"
+      WHERE e."eventType" = 'view'
+        AND n."status" = 'published'
+        AND e."createdAt" >= ${since.toISOString()}::timestamptz
+      GROUP BY e."nuggetId", n."slug", n."title", n."topic", n."number"
+      ORDER BY COUNT(*) DESC, n."number" ASC
+      LIMIT ${limit}
+    `.returnsRow({
+      nuggetId: "pg/text@1",
+      slug: "pg/text@1",
+      title: "pg/text@1",
+      topic: "pg/text@1",
+      viewCount: "pg/int4@1",
+    }).build());
 
     return {
       days,

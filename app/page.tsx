@@ -7,7 +7,7 @@ import VisitorHomeHeader from "@/components/VisitorHomeHeader";
 import VisitorNuggetCounter from "@/components/VisitorNuggetCounter";
 import VisitorHomeLibrary from "@/components/VisitorHomeLibrary";
 import PageEyebrow from "@/components/PageEyebrow";
-import { getPublishedNuggets } from "@/lib/nuggets-api";
+import { getVisitorHomeNuggets } from "@/lib/nuggets-api";
 import { nuggetCardLock } from "@/lib/nugget-card";
 import { getServerVisitorHeaders } from "@/lib/server-member-token";
 import type { Nugget } from "@/types/nugget";
@@ -132,8 +132,10 @@ export default async function HomePage() {
   let totalCount: number | null = null;
 
   try {
-    nuggets = (await getPublishedNuggets(undefined, await getServerVisitorHeaders())) as Nugget[];
-    totalCount = nuggets.length;
+    // Nine cards and the published total, in one small request.
+    const home = await getVisitorHomeNuggets(await getServerVisitorHeaders());
+    nuggets = home.nuggets as Nugget[];
+    totalCount = home.total;
   } catch (error) {
     console.error("Failed to load visitor homepage Nuggets:", error);
   }

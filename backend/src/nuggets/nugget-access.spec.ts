@@ -52,6 +52,12 @@ const state = {
   grants: [] as Row[],
 };
 
+// The list is read through nugget-list.query; here it runs over the rows above.
+// nugget-list.query.db.spec.ts checks this stand-in against the real queries.
+jest.mock("./nugget-list.query", () =>
+  jest.requireActual("./nugget-list.query.fake").fakeNuggetListQuery(() => state.nuggets),
+);
+
 jest.mock("../prisma/db", () => {
   type Plan = { statement: string; args: unknown[] };
   function sql(strings: TemplateStringsArray, ...args: unknown[]) {
@@ -264,5 +270,51 @@ describe("A refused Nugget still says what it is", () => {
     expect(body.code).toBe("PREMIUM_REQUIRED");
     expect(body.nugget).toMatchObject({ slug: "teaching-6", isGold: true });
     expect(body.nugget).not.toHaveProperty("details");
+  });
+});
+
+describe("the list is paged and searched by the database, and carries cards only", () => {
+  it("gives a Premium member cards without the teaching text; the single Nugget still has it", async () => {
+    const { data, access } = await service().getPublishedNuggets({ limit: "100" }, premiumMember.id);
+    expect(access.premium).toBe(true);
+    expect(data).toHaveLength(6);
+    for (const item of data as Row[]) {
+      expect(item.details).toBe("");
+      expect(item.practicalActionPlan).toEqual([]);
+      expect(item.title).not.toBe("");
+    }
+    const opened = await service().getNuggetBySlug("teaching-2", premiumMember.id) as Row;
+    expect(opened.details).toBe("Full biblical context and teaching.");
+  });
+
+  it("returns only the requested page, with the full count", async () => {
+    const first = await service().getPublishedNuggets({ limit: "4", page: "1" });
+    const second = await service().getPublishedNuggets({ limit: "4", page: "2" });
+    expect(first.data.map((item: Row) => item.number)).toEqual([1, 2, 3, 4]);
+    expect(second.data.map((item: Row) => item.number)).toEqual([5, 6]);
+    expect(first.pagination).toMatchObject({ page: 1, limit: 4, total: 6, totalPages: 2, hasNextPage: true, hasPreviousPage: false });
+    expect(second.pagination).toMatchObject({ page: 2, hasNextPage: false, hasPreviousPage: true });
+  });
+
+  it("can lead a guest's page with the Nuggets they may open", async () => {
+    const { data } = await service().getPublishedNuggets({ limit: "4", previewFirst: "true" });
+    expect(data.map((item: Row) => [item.number, item.locked])).toEqual([[3, false], [4, false], [5, false], [1, true]]);
+    // Without the flag the order is unchanged.
+    const plain = await service().getPublishedNuggets({ limit: "4" });
+    expect(plain.data.map((item: Row) => item.number)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("searches titles and filters by Gold in the query, not on the redacted page", async () => {
+    state.nuggets[1].title = "Honest Scales in Pricing";
+    const found = await service().getPublishedNuggets({ search: "honest scales", limit: "100" });
+    expect(found.data.map((item: Row) => item.slug)).toEqual(["teaching-2"]);
+    expect(found.pagination.total).toBe(1);
+    const gold = await service().getPublishedNuggets({ gold: "true", limit: "100" });
+    expect(gold.data.map((item: Row) => item.slug)).toEqual(["teaching-6"]);
+  });
+
+  it("caps a page at 500 cards", async () => {
+    const { pagination } = await service().getPublishedNuggets({ limit: "5000" });
+    expect(pagination.limit).toBe(500);
   });
 });

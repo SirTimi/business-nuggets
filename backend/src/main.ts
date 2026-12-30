@@ -9,6 +9,7 @@ import {
 } from "@nestjs/core";
 
 import helmet from "helmet";
+import compression from "compression";
 
 import {
   AppModule,
@@ -76,6 +77,16 @@ async function bootstrap() {
 
   app.use(
     helmet(),
+  );
+
+  /* =========================================================
+     RESPONSE COMPRESSION
+     JSON lists shrink to a fraction of their size on the wire.
+     Cloud Run does not compress responses on its own.
+  ========================================================= */
+
+  app.use(
+    compression(),
   );
 
   /* =========================================================

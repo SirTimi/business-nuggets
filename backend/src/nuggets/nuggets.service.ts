@@ -9,6 +9,14 @@ import { hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGr
 import { TopUpsService } from "../topups/topups.service";
 import { monthlyNuggetAllowanceExpiry } from "./monthly-nugget-allowance";
 import { DEFAULT_FREE_MONTHLY_NUGGETS, gateTeaser, lockedTeaser, publicPreviewIds, withoutReaderFields } from "./nugget-access";
+import { findPublishedNuggetPage, type NuggetListSort } from "./nugget-list.query";
+
+/** Largest page the list endpoint serves. A page is card fields only, so this stays light. */
+export const MAX_LIST_PAGE_SIZE = 500;
+
+function listSort(value?: string): NuggetListSort {
+  return value === "newest" || value === "title-asc" || value === "title-desc" ? value : "oldest";
+}
 
 import {
   CreateNuggetDto,
@@ -355,16 +363,10 @@ export class NuggetsService {
       sort?: string;
       page?: string;
       limit?: string;
+      previewFirst?: string;
     },
     userId?: number,
   ) {
-    const published =
-      await db.orm.public.Nugget
-        .where({
-          status: "published",
-        })
-        .all();
-
     const premium =
       await this.hasPremiumAccess(
         userId,
@@ -373,7 +375,56 @@ export class NuggetsService {
     // Everyone may read the public previews; they never use a monthly allowance.
     const previewIds = premium
       ? new Set<string>()
-      : publicPreviewIds(published);
+      : await this.getPublicPreviewIds();
+
+    const page =
+      Math.max(
+        Number.parseInt(
+          query?.page ??
+            "1",
+          10,
+        ) || 1,
+        1,
+      );
+
+    const limit =
+      Math.min(
+        Math.max(
+          Number.parseInt(
+            query?.limit ??
+              "12",
+            10,
+          ) || 12,
+          1,
+        ),
+        MAX_LIST_PAGE_SIZE,
+      );
+
+    // The database filters, searches, sorts, counts and pages. Only this
+    // page's rows are loaded, and without the full teaching text.
+    const listing = await findPublishedNuggetPage({
+      filters: {
+        search: query?.search,
+        topic: query?.topic,
+        book: query?.book,
+        bibleSection: query?.bibleSection,
+        gold: query?.gold === "true" ? true : query?.gold === "false" ? false : undefined,
+        featured: query?.featured === "true" ? true : query?.featured === "false" ? false : undefined,
+      },
+      sort: listSort(query?.sort),
+      offset: (page - 1) * limit,
+      limit,
+      // Lets a page lead with the Nuggets a guest can open (the visitor homepage).
+      firstIds: query?.previewFirst === "true" ? [...previewIds] : [],
+    });
+
+    // A list item is a card. The teaching itself is served by the single-Nugget
+    // endpoint, to those entitled to it.
+    const published = listing.rows.map((row) => ({
+      ...row,
+      details: "",
+      practicalActionPlan: [] as string[],
+    }));
 
     let nuggets: any[] =
       published.map(
@@ -530,228 +581,7 @@ export class NuggetsService {
       nuggets = nuggets.map((nugget) => nugget.locked ? nugget : withoutReaderFields(nugget));
     }
 
-    /* =========================================================
-       SEARCH
-    ========================================================= */
-
-    const search =
-      query?.search
-        ?.trim()
-        .toLowerCase();
-
-    if (search) {
-      nuggets =
-        nuggets.filter(
-          (nugget) =>
-            nugget.title
-              .toLowerCase()
-              .includes(search) ||
-            nugget.topic
-              .toLowerCase()
-              .includes(search) ||
-            nugget.tag
-              .toLowerCase()
-              .includes(search) ||
-            nugget.scriptureRef
-              .toLowerCase()
-              .includes(search) ||
-            nugget.scriptureText
-              .toLowerCase()
-              .includes(search) ||
-            nugget.keyPrinciple
-              .toLowerCase()
-              .includes(search) ||
-            nugget.marketplaceApplication
-              .toLowerCase()
-              .includes(search),
-        );
-    }
-
-    /* =========================================================
-       TOPIC FILTER
-    ========================================================= */
-
-    if (query?.topic) {
-      const topic =
-        query.topic
-          .trim()
-          .toLowerCase();
-
-      nuggets =
-        nuggets.filter(
-          (nugget) =>
-            nugget.topic
-              .toLowerCase() ===
-            topic,
-        );
-    }
-
-    /* =========================================================
-       BOOK FILTER
-    ========================================================= */
-
-    if (query?.book) {
-      const book =
-        query.book
-          .trim()
-          .toLowerCase();
-
-      nuggets =
-        nuggets.filter(
-          (nugget) =>
-            nugget.book
-              .toLowerCase() ===
-            book,
-        );
-    }
-
-    /* =========================================================
-       BIBLE SECTION FILTER
-    ========================================================= */
-
-    if (query?.bibleSection) {
-      const bibleSection =
-        query.bibleSection
-          .trim()
-          .toLowerCase();
-
-      nuggets =
-        nuggets.filter(
-          (nugget) =>
-            nugget.bibleSection
-              .toLowerCase() ===
-            bibleSection,
-        );
-    }
-
-    /* =========================================================
-       GOLD FILTER
-    ========================================================= */
-
-    if (
-      query?.gold ===
-      "true"
-    ) {
-      nuggets =
-        nuggets.filter(
-          (nugget) =>
-            nugget.isGold,
-        );
-    }
-
-    if (
-      query?.gold ===
-      "false"
-    ) {
-      nuggets =
-        nuggets.filter(
-          (nugget) =>
-            !nugget.isGold,
-        );
-    }
-
-    /* =========================================================
-       FEATURED FILTER
-    ========================================================= */
-
-    if (
-      query?.featured ===
-      "true"
-    ) {
-      nuggets =
-        nuggets.filter(
-          (nugget) =>
-            nugget.featured,
-        );
-    }
-
-    if (
-      query?.featured ===
-      "false"
-    ) {
-      nuggets =
-        nuggets.filter(
-          (nugget) =>
-            !nugget.featured,
-        );
-    }
-
-    /* =========================================================
-       SORTING
-    ========================================================= */
-
-    switch (query?.sort) {
-      case "oldest":
-        nuggets.sort(
-          (a, b) =>
-            a.number -
-            b.number,
-        );
-        break;
-
-      case "newest":
-        nuggets.sort(
-          (a, b) =>
-            b.number -
-            a.number,
-        );
-        break;
-
-      case "title-asc":
-        nuggets.sort(
-          (a, b) =>
-            a.title.localeCompare(
-              b.title,
-            ),
-        );
-        break;
-
-      case "title-desc":
-        nuggets.sort(
-          (a, b) =>
-            b.title.localeCompare(
-              a.title,
-            ),
-        );
-        break;
-
-      default:
-        nuggets.sort(
-          (a, b) =>
-            a.number -
-            b.number,
-        );
-    }
-
-    /* =========================================================
-       PAGINATION
-    ========================================================= */
-
-    const page =
-      Math.max(
-        Number.parseInt(
-          query?.page ??
-            "1",
-          10,
-        ) || 1,
-        1,
-      );
-
-    const limit =
-      Math.min(
-        Math.max(
-          Number.parseInt(
-            query?.limit ??
-              "12",
-            10,
-          ) || 12,
-          1,
-        ),
-        100,
-      );
-
-    const total =
-      nuggets.length;
+    const total = listing.total;
 
     const totalPages =
       Math.max(
@@ -762,16 +592,7 @@ export class NuggetsService {
         1,
       );
 
-    const start =
-      (page - 1) *
-      limit;
-
-    const data =
-      nuggets.slice(
-        start,
-        start +
-          limit,
-      );
+    const data = nuggets;
 
     return {
       data,

@@ -37,6 +37,12 @@ type Row = Record<string, unknown>;
 let state: Record<'Topic' | 'Category' | 'Nugget' | 'FollowedTopic', Row[]>;
 let covers: Map<number, string>;
 let failOnTopic: string | null = null;
+// The published list is read through nugget-list.query; here it runs over state.Nugget.
+jest.mock('../nuggets/nugget-list.query', () =>
+  jest
+    .requireActual('../nuggets/nugget-list.query.fake')
+    .fakeNuggetListQuery(() => state.Nugget),
+);
 jest.mock('../prisma/db', () => {
   const table = (key: keyof typeof state) => {
     const matches = (row: Row, filter: Row) =>

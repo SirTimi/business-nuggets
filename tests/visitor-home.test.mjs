@@ -51,7 +51,13 @@ const Home = load('app/page.tsx', {
   '@/components/VisitorHomeLibrary': Library,
   '@/components/VisitorNuggetCounter': Counter,
   '@/components/PageEyebrow': passthrough,
-  '@/lib/nuggets-api': { getPublishedNuggets: async () => feed ?? Array.from({length: count}, (_, i) => nugget(i + 1)) },
+  // Stands in for the API: it returns one page of nine with the open Nuggets first, plus the published total.
+  '@/lib/nuggets-api': { getVisitorHomeNuggets: async () => {
+    const all = feed ?? Array.from({length: count}, (_, i) => nugget(i + 1));
+    const open = all.filter(item => nuggetCard.nuggetCardLock(item) === 'open' && item.publicPreview);
+    const rest = all.filter(item => !open.includes(item));
+    return { nuggets: [...open, ...rest].slice(0, 9), total: all.length };
+  } },
   '@/lib/server-member-token': { getServerVisitorHeaders: async () => ({}) },
   '@/lib/nugget-card': nuggetCard,
   './visitor-home.module.css': styles,

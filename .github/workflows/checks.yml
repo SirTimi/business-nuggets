@@ -68,8 +68,12 @@ jobs:
           npx prisma db migrate --yes
           npx prisma db verify
 
+      # NUGGET_LIST_DB_TESTS turns on the tests that run real queries against
+      # the throwaway database migrated in the step above.
       - name: Run all API tests
         run: npm test -- --runInBand
+        env:
+          NUGGET_LIST_DB_TESTS: "1"
 
       - name: Build API
         run: npm run build
