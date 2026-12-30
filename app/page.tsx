@@ -134,16 +134,25 @@ export default async function HomePage() {
   let nuggets: Nugget[] = [];
   let totalCount: number | null = null;
 
+  // The build must never hang on the API: two attempts of fifteen seconds at
+  // most, then the sample cards. (Next.js abandons a page that takes over a
+  // minute to build.) The running site keeps its last good copy instead.
+  const building = process.env.NEXT_PHASE === "phase-production-build";
+
   try {
     // Nine cards and the published total, in one small request.
-    const home = await getVisitorHomeNuggets(undefined, 9, 300);
+    const home = await getVisitorHomeNuggets(undefined, 9, {
+      reuseForSeconds: 300,
+      timeoutMs: building ? 15000 : 10000,
+      attempts: building ? 2 : 3,
+    });
     nuggets = home.nuggets as Nugget[];
     totalCount = home.total;
   } catch (error) {
     // While the site is running, failing here keeps the last good copy of the
     // page on screen until the API answers again. Only the build, which may
     // run without the API, falls back to the sample cards below.
-    if (process.env.NEXT_PHASE !== "phase-production-build") throw error;
+    if (!building) throw error;
     console.error("Failed to load visitor homepage Nuggets:", error);
   }
 

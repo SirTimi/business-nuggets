@@ -194,13 +194,34 @@ const CATALOGUE_PAGE_SIZE = 500;
 export async function getVisitorHomeNuggets(
   forward?: ForwardedHeaders,
   count = 9,
-  /** Reuse the answer for this many seconds instead of asking on every visit. */
-  reuseForSeconds?: number,
+  options: {
+    /** Reuse the answer for this many seconds instead of asking on every visit. */
+    reuseForSeconds?: number;
+    /** Give up on one attempt after this long, so a silent API cannot hang the caller. */
+    timeoutMs?: number;
+    /** How many times to try before giving up (default 3). */
+    attempts?: number;
+  } = {},
 ): Promise<{ nuggets: Nugget[]; total: number | null }> {
-  const response = await fetchWithRetry(`${API_URL}/nuggets?limit=${count}&page=1&previewFirst=true`, {
+  const { reuseForSeconds, timeoutMs, attempts } = options;
+  const url = `${API_URL}/nuggets?limit=${count}&page=1&previewFirst=true`;
+  // A fresh timeout for every attempt.
+  const init = () => ({
     ...(reuseForSeconds ? { next: { revalidate: reuseForSeconds } } : { cache: "no-store" as const }),
+    ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
     headers: authHeaders(undefined, forward),
   });
+  let response: Response | undefined;
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= (attempts ?? 3) && !response; attempt += 1) {
+    try {
+      response = await fetchWithRetry(url, init(), 1);
+      if (!response.ok && response.status >= 500 && attempt < (attempts ?? 3)) response = undefined;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  if (!response) throw lastError ?? new Error("Could not load nuggets");
   if (!response.ok) throw new Error(`Could not load nuggets: ${response.status}`);
   const result: unknown = await response.json();
   if (!result || typeof result !== "object" || !("data" in result)) return { nuggets: [], total: null };
