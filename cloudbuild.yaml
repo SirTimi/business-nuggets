@@ -36,6 +36,24 @@ steps:
       - push
       - europe-west1-docker.pkg.dev/$PROJECT_ID/business-nuggets/web:$BUILD_ID
 
+  # Apply database migrations before the new API version is deployed.
+  # Runs inside Cloud Run with the image built above; if it fails, the build
+  # stops here and the version already serving is left in place.
+  - id: migrate-database
+    name: gcr.io/google.com/cloudsdktool/google-cloud-cli:stable
+    entrypoint: bash
+    args:
+      - backend/ops/run-migration-job.sh
+    env:
+      - PROJECT_ID=$PROJECT_ID
+      - IMAGE=europe-west1-docker.pkg.dev/$PROJECT_ID/business-nuggets/api:$BUILD_ID
+      # Migrations connect as the account that owns the tables, not as the API.
+      - MIGRATION_SECRET=bn-migration-database-url:latest
+      # Only this Google account may read that secret; the API's own account cannot.
+      - MIGRATION_SERVICE_ACCOUNT=bn-migrate@$PROJECT_ID.iam.gserviceaccount.com
+      # The API's own database account: the step confirms it can use every table.
+      - RUNTIME_DB_ROLE=bn_runtime
+
   # Deploy NestJS API
   - id: deploy-api
     name: gcr.io/google.com/cloudsdktool/google-cloud-cli:stable
