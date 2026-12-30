@@ -345,7 +345,7 @@ export default async function KingdomPrinciplesPage() {
                   </Link>
 
                   <Link
-                    href="/get-access"
+                    href="/membership"
                     className="bn-button inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#E28906] px-6 text-sm font-semibold text-[#080808] transition hover:bg-[#E28906]"
                   >
                     Get Access

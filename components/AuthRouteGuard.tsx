@@ -39,14 +39,23 @@ export default function AuthRouteGuard({
       Boolean(token);
 
     /*
-     * Logged-out user trying to access
-     * the member homepage.
+     * Logged-out user trying to access a member page.
+     * The member homepage falls back to the visitor homepage. Every other
+     * page sends them to log in and brings them back afterwards, instead
+     * of dropping them on the homepage with no explanation.
      */
     if (
       type === "protected" &&
       !loggedIn
     ) {
-      router.replace("/");
+      const path =
+        window.location.pathname;
+
+      router.replace(
+        path === "/home"
+          ? "/"
+          : `/login?next=${encodeURIComponent(path + window.location.search)}`,
+      );
       return;
     }
 

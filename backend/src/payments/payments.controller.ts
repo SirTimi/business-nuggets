@@ -35,9 +35,13 @@ export class PaymentsController {
       planSlug: string;
     },
   ) {
+    // This body has no DTO, so guard the type here: a non-string would
+    // otherwise crash on .trim() and return a 500.
     return this.paymentsService.initializePayment(
       req.user.sub,
-      body.planSlug,
+      typeof body?.planSlug === "string"
+        ? body.planSlug
+        : "",
     );
   }
 

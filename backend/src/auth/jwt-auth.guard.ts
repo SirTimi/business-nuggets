@@ -82,6 +82,7 @@ export class JwtAuthGuard
         Number(
           payload.sub,
         ),
+        payload.role,
       );
 
       const user =

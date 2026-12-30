@@ -3,7 +3,7 @@ import Image from "next/image";
 import { displayTopicName } from "@/lib/topic-display";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Share2 } from "lucide-react";
+import ShareNuggetButton from "@/components/ShareNuggetButton";
 import NuggetLibraryActions from "@/components/NuggetLibraryActions";
 import AudioBar from "@/components/AudioBar";
 
@@ -161,17 +161,7 @@ export default async function NuggetDetailPage({
               <div className="mt-5 space-y-2">
                 <NuggetLibraryActions key={nugget.slug} id={nugget.id} slug={nugget.slug} />
 
-                <Link
-  href={`/share-nugget/${nugget.slug}`}
-  className="bn-button flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[14px] text-white/65 transition hover:bg-white/[0.04] hover:text-[#E28906]"
->
-  <Share2
-    size={16}
-    className="text-[#E28906]"
-  />
-
-  Share Commentary
-</Link>
+                <ShareNuggetButton slug={nugget.slug} title={nugget.title} />
               </div>
               </div>
                 <div key={nugget.slug} data-nugget-audio-stack className="grid w-full min-w-0 grid-cols-1 gap-3">

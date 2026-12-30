@@ -4,6 +4,16 @@ import { db } from "../prisma/db";
 @Injectable()
 export class SavedNuggetsService {
   async saveNugget(userId: number, nuggetId: string) {
+    // Saving twice (a double tap, or two tabs) returns the existing row
+    // instead of failing on the unique index with a 500.
+    const existing = await db.orm.public.SavedNugget
+      .where({ userId, nuggetId })
+      .first();
+
+    if (existing) {
+      return existing;
+    }
+
     return db.orm.public.SavedNugget.create({
       userId,
       nuggetId,

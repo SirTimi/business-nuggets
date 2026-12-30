@@ -259,7 +259,7 @@ export default function PlaylistDetailPage() {
                         className="overflow-hidden rounded-xl border border-white/10 bg-[#101010]"
                       >
                         <Link
-                          href={`/nuggets/${nugget.slug}`}
+                          href={`/nugget/${nugget.slug}`}
                         >
                           <div className="relative h-40 w-full overflow-hidden">
                             <Image
@@ -282,7 +282,7 @@ export default function PlaylistDetailPage() {
                           </p>
 
                           <Link
-                            href={`/nuggets/${nugget.slug}`}
+                            href={`/nugget/${nugget.slug}`}
                           >
                             <h2 className="mt-3 font-serif text-base leading-snug hover:text-amber-300">
                               {
@@ -299,7 +299,7 @@ export default function PlaylistDetailPage() {
 
                           <div className="mt-5 flex items-center justify-between">
                             <Link
-                              href={`/nuggets/${nugget.slug}`}
+                              href={`/nugget/${nugget.slug}`}
                               className="text-xs text-amber-300 hover:text-amber-200"
                             >
                               Listen & Read
