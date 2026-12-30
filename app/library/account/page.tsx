@@ -1,5 +1,18 @@
 "use client";
 
+import {
+  ACCOUNT_SETTINGS_PATH,
+  LOCAL_SETTINGS_KEYS,
+  isAccountSettings,
+  localSettingsPatch,
+  type AccountSettings,
+} from "@/lib/account-settings";
+import {
+  CHALLENGE_FOLLOWS_PATH,
+  CHALLENGE_UNFOLLOW_PATH,
+  followedChallengeNames,
+} from "@/lib/challenge-follows";
+
 import Link from "next/link";
 import {
   useEffect,
@@ -100,6 +113,14 @@ export default function AccountSettingsPage() {
   const [followingLoading, setFollowingLoading] = useState(true);
   const [followingMessage, setFollowingMessage] = useState("");
   const [unfollowingTopic, setUnfollowingTopic] = useState<string | null>(null);
+
+  const [followedChallengeList, setFollowedChallengeList] = useState<string[]>([]);
+  const [unfollowingChallenge, setUnfollowingChallenge] = useState<string | null>(null);
+
+  // Playback, download and notification choices live on the account.
+  const [settingsLoading, setSettingsLoading] = useState(true);
+  const [settingsLoadFailed, setSettingsLoadFailed] = useState(false);
+  const [settingsSaving, setSettingsSaving] = useState<"" | "playback" | "downloads" | "notifications">("");
 
   const [audioSpeed, setAudioSpeed] = useState("1.0x (Normal)");
   const [autoplay, setAutoplay] = useState(true);
@@ -204,33 +225,56 @@ export default function AccountSettingsPage() {
       }
     }
 
+    async function loadFollowedChallenges() {
+      try {
+        const response = await fetch(CHALLENGE_FOLLOWS_PATH, { cache: "no-store" });
+        if (response.ok) setFollowedChallengeList(followedChallengeNames(await response.json().catch(() => null)));
+      } catch {
+        // The topics list reports a connection problem; this one just stays empty.
+      }
+    }
+
+    // Playback, download and notification choices are kept on the account.
+    // Choices this browser saved before that are sent across once, when the
+    // account has none yet, and the browser's copies are then removed.
+    async function loadAccountSettings() {
+      try {
+        let response = await fetch(ACCOUNT_SETTINGS_PATH, { cache: "no-store" });
+        let data = await response.json().catch(() => null);
+        if (!response.ok || !isAccountSettings(data?.settings)) throw new Error("settings unavailable");
+
+        const local = localSettingsPatch(localStorage);
+        if (data.saved === false && local) {
+          response = await fetch(ACCOUNT_SETTINGS_PATH, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(local),
+          });
+          const moved = await response.json().catch(() => null);
+          if (response.ok && isAccountSettings(moved?.settings)) data = moved;
+        }
+        // Whatever the account now holds is the truth; the browser's copies go.
+        if (data.saved !== false) LOCAL_SETTINGS_KEYS.forEach((key) => localStorage.removeItem(key));
+
+        const settings: AccountSettings = data.settings;
+        setAudioSpeed(settings.playback.audioSpeed);
+        setAutoplay(settings.playback.autoplay);
+        setDownloadAudio(settings.downloads.downloadAudio);
+        setDownloadWifiOnly(settings.downloads.wifiOnly);
+        setNotificationPreferences(settings.notifications);
+        setNotificationSnapshot(settings.notifications);
+      } catch {
+        setSettingsLoadFailed(true);
+      } finally {
+        setSettingsLoading(false);
+      }
+    }
+
     void loadProfile();
     void loadFollowing();
 
-    try {
-      const playback = localStorage.getItem("playbackPreferences");
-      if (playback) {
-        const parsed = JSON.parse(playback);
-        setAudioSpeed(parsed.audioSpeed ?? "1.0x (Normal)");
-        setAutoplay(parsed.autoplay ?? true);
-      }
-
-      const downloads = localStorage.getItem("downloadPreferences");
-      if (downloads) {
-        const parsed = JSON.parse(downloads);
-        setDownloadAudio(parsed.downloadAudio ?? true);
-        setDownloadWifiOnly(parsed.wifiOnly ?? true);
-      }
-
-      const notifications = localStorage.getItem("notificationPreferences");
-      if (notifications) {
-        const parsed = JSON.parse(notifications);
-        setNotificationPreferences(parsed);
-        setNotificationSnapshot(parsed);
-      }
-    } catch {
-      // Ignore invalid local device preferences.
-    }
+    void loadFollowedChallenges();
+    void loadAccountSettings();
 
     const userAgent = navigator.userAgent;
     const isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
@@ -282,7 +326,13 @@ export default function AccountSettingsPage() {
       setOriginalProfile({ name, email: profileEmail });
       localStorage.setItem("user", JSON.stringify(data));
       window.dispatchEvent(new Event("auth-change"));
-      setProfileMessage("Profile updated successfully.");
+      // The Profile tab also shows the playback choices; Save Changes keeps them too.
+      const playbackSaved = await saveAccountSettings("playback", { audioSpeed, autoplay }, () => undefined, "");
+      setProfileMessage(
+        playbackSaved
+          ? "Profile updated successfully."
+          : "Profile updated, but your playback preferences could not be saved. Please try again.",
+      );
     } catch {
       setProfileMessage("Could not update profile.");
     } finally {
@@ -326,20 +376,72 @@ export default function AccountSettingsPage() {
     }
   }
 
+  /** Saves one group of settings to the account. True when the account took it. */
+  async function saveAccountSettings(
+    group: "playback" | "downloads" | "notifications",
+    values: Record<string, unknown>,
+    report: (message: string) => void,
+    saved: string,
+  ) {
+    setSettingsSaving(group);
+    report("");
+    try {
+      const response = await fetch(ACCOUNT_SETTINGS_PATH, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [group]: values }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !isAccountSettings(data?.settings)) {
+        report(
+          response.status === 401
+            ? "Please log in again to save your settings."
+            : "Could not save. Your choices are still shown here; please try again.",
+        );
+        return false;
+      }
+      setSettingsLoadFailed(false);
+      report(saved);
+      return true;
+    } catch {
+      report("Could not connect to the server. Nothing was saved.");
+      return false;
+    } finally {
+      setSettingsSaving("");
+    }
+  }
+
   function savePlayback() {
-    localStorage.setItem(
-      "playbackPreferences",
-      JSON.stringify({ audioSpeed, autoplay }),
-    );
-    setPlaybackMessage("Playback preferences saved.");
+    void saveAccountSettings("playback", { audioSpeed, autoplay }, setPlaybackMessage, "Playback preferences saved to your account.");
   }
 
   function saveDownloads() {
-    localStorage.setItem(
-      "downloadPreferences",
-      JSON.stringify({ downloadAudio, wifiOnly: downloadWifiOnly }),
-    );
-    setDownloadMessage("Download settings saved.");
+    void saveAccountSettings("downloads", { downloadAudio, wifiOnly: downloadWifiOnly }, setDownloadMessage, "Download settings saved to your account.");
+  }
+
+  async function handleUnfollowChallenge(challenge: string) {
+    setUnfollowingChallenge(challenge);
+    setFollowingMessage("");
+
+    try {
+      const response = await fetch(CHALLENGE_UNFOLLOW_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ challenge }),
+      });
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        setFollowingMessage("Could not unfollow challenge.");
+        return;
+      }
+
+      setFollowedChallengeList(followedChallengeNames(data));
+    } catch {
+      setFollowingMessage("Could not connect to the server.");
+    } finally {
+      setUnfollowingChallenge(null);
+    }
   }
 
   function updateNotificationPreference(
@@ -355,13 +457,10 @@ export default function AccountSettingsPage() {
     }));
   }
 
-  function saveNotificationPreferences() {
-    localStorage.setItem(
-      "notificationPreferences",
-      JSON.stringify(notificationPreferences),
-    );
-    setNotificationSnapshot(notificationPreferences);
-    setNotificationMessage("Notification preferences saved.");
+  async function saveNotificationPreferences() {
+    const choices = notificationPreferences;
+    const taken = await saveAccountSettings("notifications", choices, setNotificationMessage, "Notification preferences saved to your account.");
+    if (taken) setNotificationSnapshot(choices);
   }
 
   function cancelNotificationChanges() {
@@ -771,7 +870,7 @@ export default function AccountSettingsPage() {
                 <div className="space-y-6">
                   <SettingsCard
                     title="Following Channels"
-                    description="Manage the business categories you currently follow."
+                    description="Manage the business categories and challenges you currently follow."
                   >
                     {followingLoading ? (
                       <p className="text-[12px] text-white/40">
@@ -811,6 +910,39 @@ export default function AccountSettingsPage() {
                       </div>
                     )}
                   </SettingsCard>
+
+                  {followedChallengeList.length > 0 && (
+                    <SettingsCard
+                      title="Followed Challenges"
+                      description="Business challenges you follow. They shape your recommendations."
+                    >
+                      <div className="space-y-3">
+                        {followedChallengeList.map((challenge) => (
+                          <div
+                            key={challenge}
+                            className="flex flex-col gap-4 rounded-lg border border-white/10 bg-[#141414] p-4 sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <div>
+                              <p className="text-[13px] text-white/75">{challenge}</p>
+                              <p className="mt-1 text-[11px] text-white/30">
+                                Followed challenge
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={unfollowingChallenge === challenge}
+                              onClick={() => void handleUnfollowChallenge(challenge)}
+                              className="rounded-md border border-white/10 px-4 py-2 text-[11px] text-white/55 hover:border-red-400/40 hover:text-red-400 disabled:opacity-50"
+                            >
+                              {unfollowingChallenge === challenge
+                                ? "Unfollowing..."
+                                : "Unfollow"}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </SettingsCard>
+                  )}
                   {followingMessage && (
                     <StatusMessage text={followingMessage} error />
                   )}
@@ -843,9 +975,15 @@ export default function AccountSettingsPage() {
                       control={<Switch label="Autoplay Next Segment" checked={autoplay} onChange={setAutoplay} />}
                     />
                   </SettingsCard>
+                  {settingsLoadFailed && (
+                    <StatusMessage
+                      text="Could not load your saved settings, so the defaults are shown. Reload the page before changing them."
+                      error
+                    />
+                  )}
                   {playbackMessage && <StatusMessage text={playbackMessage} />}
                   <div className="flex justify-end">
-                    <PrimaryButton onClick={savePlayback}>Save Changes</PrimaryButton>
+                    <PrimaryButton onClick={savePlayback} disabled={settingsLoading || settingsSaving !== ""}>{settingsSaving === "playback" ? "Saving..." : "Save Changes"}</PrimaryButton>
                   </div>
                 </div>
               )}
@@ -854,7 +992,7 @@ export default function AccountSettingsPage() {
                 <div className="space-y-6">
                   <SettingsCard
                     title="Download Settings"
-                    description="Choose how offline listening should work on this device."
+                    description="Choose how offline listening should work. Saved to your account."
                   >
                     <PreferenceRow
                       title="Download Audio"
@@ -875,9 +1013,15 @@ export default function AccountSettingsPage() {
                       }
                     />
                   </SettingsCard>
+                  {settingsLoadFailed && (
+                    <StatusMessage
+                      text="Could not load your saved settings, so the defaults are shown. Reload the page before changing them."
+                      error
+                    />
+                  )}
                   {downloadMessage && <StatusMessage text={downloadMessage} />}
                   <div className="flex justify-end">
-                    <PrimaryButton onClick={saveDownloads}>Save Changes</PrimaryButton>
+                    <PrimaryButton onClick={saveDownloads} disabled={settingsLoading || settingsSaving !== ""}>{settingsSaving === "downloads" ? "Saving..." : "Save Changes"}</PrimaryButton>
                   </div>
                 </div>
               )}
@@ -951,6 +1095,12 @@ export default function AccountSettingsPage() {
                     </p>
                   </SettingsCard>
 
+                  {settingsLoadFailed && (
+                    <StatusMessage
+                      text="Could not load your saved settings, so the defaults are shown. Reload the page before changing them."
+                      error
+                    />
+                  )}
                   {notificationMessage && (
                     <StatusMessage text={notificationMessage} />
                   )}
@@ -958,8 +1108,8 @@ export default function AccountSettingsPage() {
                     <SecondaryButton onClick={cancelNotificationChanges}>
                       Cancel Changes
                     </SecondaryButton>
-                    <PrimaryButton onClick={saveNotificationPreferences}>
-                      Save Changes
+                    <PrimaryButton onClick={() => void saveNotificationPreferences()} disabled={settingsLoading || settingsSaving !== ""}>
+                      {settingsSaving === "notifications" ? "Saving..." : "Save Changes"}
                     </PrimaryButton>
                   </div>
                 </div>

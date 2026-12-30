@@ -437,6 +437,29 @@ export function createOpenApiDocument() {
           responses: protectedResponses("Password changed; sessions revoked"),
         },
       },
+      "/users/me/settings": {
+        get: {
+          tags: ["Users"],
+          summary: "Playback, download and notification settings",
+          description: "Returns { settings, saved }. `saved` is false until the member has saved settings once; `settings` then holds the defaults.",
+          security: bearerSecurity,
+          responses: protectedResponses("Account settings"),
+        },
+        patch: {
+          tags: ["Users"],
+          summary: "Update settings; any group or field may be left out",
+          security: bearerSecurity,
+          requestBody: jsonBody({
+            type: "object",
+            properties: {
+              playback: { type: "object", properties: { audioSpeed: { type: "string", enum: ["0.75x", "1.0x (Normal)", "1.25x", "1.5x", "2.0x"] }, autoplay: { type: "boolean" } } },
+              downloads: { type: "object", properties: { downloadAudio: { type: "boolean" }, wifiOnly: { type: "boolean" } } },
+              notifications: { type: "object", description: "dailyNugget, followedTopics, wisdomMusicals, accountAlerts: each { email, inApp }" },
+            },
+          }),
+          responses: protectedResponses("Updated settings"),
+        },
+      },
       "/users/me/preferences": {
         get: {
           tags: ["Users"],
@@ -740,6 +763,39 @@ export function createOpenApiDocument() {
             properties: { topic: { type: "string" } },
           }),
           responses: protectedResponses("Topic followed"),
+        },
+      },
+      "/following/challenges": {
+        get: {
+          tags: ["Following"],
+          summary: "List followed challenges",
+          description: "Returns { challenges: string[] }.",
+          security: bearerSecurity,
+          responses: protectedResponses("Followed challenges"),
+        },
+        post: {
+          tags: ["Following"],
+          summary: "Follow a challenge that a published Nugget carries (up to 100)",
+          security: bearerSecurity,
+          requestBody: jsonBody({
+            type: "object",
+            required: ["challenge"],
+            properties: { challenge: { type: "string", description: "The exact challenge name, as tagged on Nuggets" } },
+          }),
+          responses: protectedResponses("Challenge followed"),
+        },
+      },
+      "/following/challenges/unfollow": {
+        post: {
+          tags: ["Following"],
+          summary: "Unfollow a challenge",
+          security: bearerSecurity,
+          requestBody: jsonBody({
+            type: "object",
+            required: ["challenge"],
+            properties: { challenge: { type: "string", description: "The exact challenge name, as tagged on Nuggets" } },
+          }),
+          responses: protectedResponses("Challenge unfollowed"),
         },
       },
       "/following/topics/{topic}": {

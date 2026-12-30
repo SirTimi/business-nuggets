@@ -1,0 +1,128 @@
+[
+  {
+    "id": "column.public.User.accountSettings",
+    "label": "Add column \"accountSettings\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "accountSettings",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accountSettings\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "accountSettings"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"accountSettings\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"accountSettings\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accountSettings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "accountSettings"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.followedChallenges",
+    "label": "Add column \"followedChallenges\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "followedChallenges",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"followedChallenges\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "followedChallenges"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"followedChallenges\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"followedChallenges\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"followedChallenges\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "followedChallenges"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.User.User_followedChallenges_elem_not_null_85bc1bed",
+    "label": "Add check constraint \"User_followedChallenges_elem_not_null_85bc1bed\" on \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "User_followedChallenges_elem_not_null_85bc1bed",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_followedChallenges_elem_not_null_85bc1bed\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_followedChallenges_elem_not_null_85bc1bed",
+          "public",
+          "\"public\".\"User\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"User_followedChallenges_elem_not_null_85bc1bed\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD CONSTRAINT \"User_followedChallenges_elem_not_null_85bc1bed\" CHECK (array_position(\"followedChallenges\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"User_followedChallenges_elem_not_null_85bc1bed\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_followedChallenges_elem_not_null_85bc1bed",
+          "public",
+          "\"public\".\"User\""
+        ]
+      }
+    ]
+  }
+]

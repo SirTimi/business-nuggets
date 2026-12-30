@@ -10,6 +10,7 @@ import * as bcrypt from "bcrypt";
 
 import { db } from "../prisma/db";
 import { removeMemberData } from "../prisma/cleanup";
+import { mergeAccountSettings, readAccountSettings, type AccountSettingsPatch } from "./account-settings";
 
 @Injectable()
 export class UsersService {
@@ -374,6 +375,56 @@ export class UsersService {
     return {
       interests: user.interests ?? [],
       wisdomNeeds: user.wisdomNeeds ?? [],
+    };
+  }
+
+  /* =========================================================
+     ACCOUNT SETTINGS (playback, downloads, notifications)
+  ========================================================= */
+
+  /** `saved` is false until the member has saved settings at least once. */
+  async getAccountSettings(
+    userId: number,
+  ) {
+    const user =
+      await db.orm.public.User
+        .where({
+          id: userId,
+        })
+        .select("id", "accountSettings")
+        .first();
+
+    if (!user) {
+      throw new NotFoundException(
+        "User not found",
+      );
+    }
+
+    return {
+      settings: readAccountSettings(user.accountSettings),
+      saved: Boolean(user.accountSettings),
+    };
+  }
+
+  /** Applies the fields that were sent and keeps every other choice as it was. */
+  async updateAccountSettings(
+    userId: number,
+    patch: AccountSettingsPatch,
+  ) {
+    const current = await this.getAccountSettings(userId);
+    const settings = mergeAccountSettings(current.settings, patch);
+
+    await db.orm.public.User
+      .where({
+        id: userId,
+      })
+      .update({
+        accountSettings: JSON.stringify(settings),
+      });
+
+    return {
+      settings,
+      saved: true,
     };
   }
 

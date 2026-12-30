@@ -2781,6 +2781,13 @@
           },
           "User": {
             "fields": {
+              "accountSettings": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "accountStatus": {
                 "nullable": false,
                 "type": {
@@ -2803,6 +2810,16 @@
                 }
               },
               "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "followedChallenges": {
+                "many": {
+                  "elementNullable": false
+                },
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -3063,6 +3080,9 @@
             },
             "storage": {
               "fields": {
+                "accountSettings": {
+                  "column": "accountSettings"
+                },
                 "accountStatus": {
                   "column": "accountStatus"
                 },
@@ -3074,6 +3094,9 @@
                 },
                 "email": {
                   "column": "email"
+                },
+                "followedChallenges": {
+                  "column": "followedChallenges"
                 },
                 "id": {
                   "column": "id"
@@ -5810,6 +5833,11 @@
             "User": {
               "checks": [
                 {
+                  "expression": "array_position(\"followedChallenges\", NULL) IS NULL",
+                  "name": "User_followedChallenges_elem_not_null_85bc1bed",
+                  "prefix": "User_followedChallenges_elem_not_null"
+                },
+                {
                   "expression": "array_position(\"interests\", NULL) IS NULL",
                   "name": "User_interests_elem_not_null_4b23e016",
                   "prefix": "User_interests_elem_not_null"
@@ -5826,6 +5854,11 @@
                 }
               ],
               "columns": {
+                "accountSettings": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "accountStatus": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5852,6 +5885,18 @@
                 "email": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "followedChallenges": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
                   "nullable": false
                 },
                 "id": {
@@ -6270,7 +6315,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e4467426b0708c057f44b48a60ef31f7f6f68d444c8a9e3dcc0c2f244b1349d6"
+    "storageHash": "2bc0c7698a29639c1f1f2a8985669d195bd17f2caaffb0755f915320f6f449a5"
   },
   "execution": {
     "executionHash": "c3b6675d6b718f99391cba12df45076eaa712c6a00461fe8648f8471ed534615",

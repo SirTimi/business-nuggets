@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'e4467426b0708c057f44b48a60ef31f7f6f68d444c8a9e3dcc0c2f244b1349d6'>;
+  StorageHashBase<'2bc0c7698a29639c1f1f2a8985669d195bd17f2caaffb0755f915320f6f449a5'>;
 export type ExecutionHash =
   ExecutionHashBase<'c3b6675d6b718f99391cba12df45076eaa712c6a00461fe8648f8471ed534615'>;
 export type ProfileHash =
@@ -501,10 +501,12 @@ export type FieldOutputTypes = {
       readonly visible: CodecTypes['pg/bool@1']['output'];
     };
     readonly User: {
+      readonly accountSettings: CodecTypes['pg/text@1']['output'] | null;
       readonly accountStatus: CodecTypes['pg/text@1']['output'];
       readonly adminRole: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'];
+      readonly followedChallenges: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly interests: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
       readonly lastLoginAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
@@ -817,10 +819,12 @@ export type FieldInputTypes = {
       readonly visible: CodecTypes['pg/bool@1']['input'];
     };
     readonly User: {
+      readonly accountSettings: CodecTypes['pg/text@1']['input'] | null;
       readonly accountStatus: CodecTypes['pg/text@1']['input'];
       readonly adminRole: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly email: CodecTypes['pg/text@1']['input'];
+      readonly followedChallenges: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly interests: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
       readonly lastLoginAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
@@ -1133,10 +1137,12 @@ export type StorageColumnTypes = {
       readonly visible: CodecTypes['pg/bool@1']['output'];
     };
     readonly User: {
+      readonly accountSettings: CodecTypes['pg/text@1']['output'] | null;
       readonly accountStatus: CodecTypes['pg/text@1']['output'];
       readonly adminRole: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'];
+      readonly followedChallenges: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly interests: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
       readonly lastLoginAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
@@ -1449,10 +1455,12 @@ export type StorageColumnInputTypes = {
       readonly visible: CodecTypes['pg/bool@1']['input'];
     };
     readonly User: {
+      readonly accountSettings: CodecTypes['pg/text@1']['input'] | null;
       readonly accountStatus: CodecTypes['pg/text@1']['input'];
       readonly adminRole: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly email: CodecTypes['pg/text@1']['input'];
+      readonly followedChallenges: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly interests: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
       readonly lastLoginAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
@@ -1804,10 +1812,12 @@ export namespace Models {
     readonly [RelationKeys]?: 'category';
   };
   export type public_User = {
+    accountSettings: CodecTypes['pg/text@1']['output'] | null;
     accountStatus: CodecTypes['pg/text@1']['output'];
     adminRole: CodecTypes['pg/text@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     email: CodecTypes['pg/text@1']['output'];
+    followedChallenges: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
     id: CodecTypes['pg/int4@1']['output'];
     interests: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
     lastLoginAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
@@ -4070,6 +4080,12 @@ type ContractBase = Omit<
             };
             readonly User: {
               columns: {
+                readonly accountSettings: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly accountStatus: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -4098,6 +4114,16 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
+                };
+                readonly followedChallenges: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
                 };
                 readonly id: {
                   readonly dataType: 'pg/int4';
@@ -6234,6 +6260,10 @@ type ContractBase = Omit<
           };
           readonly User: {
             readonly fields: {
+              readonly accountSettings: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly accountStatus: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -6252,6 +6282,11 @@ type ContractBase = Omit<
               readonly email: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly followedChallenges: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
               };
               readonly id: {
                 readonly nullable: false;
@@ -6428,10 +6463,12 @@ type ContractBase = Omit<
               readonly table: 'User';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly accountSettings: { readonly column: 'accountSettings' };
                 readonly accountStatus: { readonly column: 'accountStatus' };
                 readonly adminRole: { readonly column: 'adminRole' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly email: { readonly column: 'email' };
+                readonly followedChallenges: { readonly column: 'followedChallenges' };
                 readonly id: { readonly column: 'id' };
                 readonly interests: { readonly column: 'interests' };
                 readonly lastLoginAt: { readonly column: 'lastLoginAt' };

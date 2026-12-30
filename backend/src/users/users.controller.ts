@@ -15,6 +15,7 @@ import { UpdateProfileDto } from "./dto/update-profile.dto";
 import { ChangePasswordDto } from "./dto/change-password.dto";
 import { DeleteAccountDto } from "./dto/delete-account.dto";
 import { UpdatePreferencesDto } from "./dto/update-preferences.dto";
+import { UpdateAccountSettingsDto } from "./dto/update-account-settings.dto";
 import { SessionsService } from "../auth/sessions.service";
 import { EmailService } from "../email/email.service";
 
@@ -111,6 +112,27 @@ export class UsersController {
     @Body() body: UpdatePreferencesDto,
   ) {
     return this.usersService.updatePreferences(
+      req.user.sub,
+      body,
+    );
+  }
+
+  // Playback, download and notification choices, kept on the account.
+  @Get("me/settings")
+  getAccountSettings(
+    @Request() req: any,
+  ) {
+    return this.usersService.getAccountSettings(
+      req.user.sub,
+    );
+  }
+
+  @Patch("me/settings")
+  updateAccountSettings(
+    @Request() req: any,
+    @Body() body: UpdateAccountSettingsDto,
+  ) {
+    return this.usersService.updateAccountSettings(
       req.user.sub,
       body,
     );
