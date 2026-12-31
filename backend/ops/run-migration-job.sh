@@ -58,12 +58,19 @@ gcloud run jobs deploy "$JOB" "${flags[@]}"
 
 show_output() {
   # Best effort: the job's own output, so a failure can be read from the build log.
+  #
+  # Only lines written since this run started. The time is part of the filter
+  # because --freshness is ignored when the order is ascending: without it this
+  # printed the job's 200 OLDEST lines, from its first runs, every time.
   sleep 8
   gcloud logging read \
-    "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"$JOB\" AND resource.labels.location=\"$REGION\"" \
-    --project="$PROJECT_ID" --freshness=15m --order=asc --limit=200 --format='value(textPayload)' 2>/dev/null \
+    "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"$JOB\" AND resource.labels.location=\"$REGION\" AND timestamp>=\"$started\"" \
+    --project="$PROJECT_ID" --order=asc --limit=400 --format='value(textPayload)' 2>/dev/null \
     | grep -v '^$' || echo "(job output not readable from here; see Cloud Run > Jobs > $JOB > Logs)"
 }
+
+# One minute of slack for a difference between this machine's clock and the log's.
+started="$(date -u -d '1 minute ago' +%Y-%m-%dT%H:%M:%SZ)"
 
 echo "Running migrations"
 if gcloud run jobs execute "$JOB" --region="$REGION" --project="$PROJECT_ID" --wait; then
