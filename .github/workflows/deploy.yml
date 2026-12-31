@@ -48,3 +48,14 @@ jobs:
             --region=europe-west1 \
             --project=business-nuggets-prod-2026 \
             --timeout=1800s
+
+      # Cloud Build left the new website revision deployed with no visitors on
+      # it. This asks its own address for a few pages and only then sends
+      # visitors to it; if it does not answer, the deploy fails and visitors
+      # stay where they were. It runs here, not as a Cloud Build step, because
+      # this machine is known to have curl (the build image is not) and
+      # because this log can be read from GitHub.
+      - name: Try the new website revision, then send visitors to it
+        run: bash backend/ops/promote-web.sh
+        env:
+          PROJECT_ID: business-nuggets-prod-2026
