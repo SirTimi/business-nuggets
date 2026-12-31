@@ -12,6 +12,7 @@ import {
 import { FollowingService } from "./following.service";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { FollowTopicDto } from "./dto/follow-topic.dto";
+import { FollowChallengeDto } from "./dto/follow-challenge.dto";
 
 @Controller("following")
 @UseGuards(JwtAuthGuard)
@@ -46,6 +47,37 @@ export class FollowingController {
     return this.followingService.unfollowTopic(
       req.user.sub,
       topic
+    );
+  }
+
+  @Get("challenges")
+  getFollowedChallenges(@Request() req: any) {
+    return this.followingService.getFollowedChallenges(
+      req.user.sub
+    );
+  }
+
+  @Post("challenges")
+  followChallenge(
+    @Request() req: any,
+    @Body() body: FollowChallengeDto
+  ) {
+    return this.followingService.followChallenge(
+      req.user.sub,
+      body.challenge
+    );
+  }
+
+  // The name travels in the body: challenge names contain "/" and "&",
+  // which do not survive every proxy when put in the address.
+  @Post("challenges/unfollow")
+  unfollowChallenge(
+    @Request() req: any,
+    @Body() body: FollowChallengeDto
+  ) {
+    return this.followingService.unfollowChallenge(
+      req.user.sub,
+      body.challenge
     );
   }
 }

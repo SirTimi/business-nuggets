@@ -375,7 +375,8 @@ export class NuggetsService {
 
     const ids = rankForMember(
       rows as RankRow[],
-      memberSignals(member ?? {}, followed.map((item) => item.topic)),
+      // Followed challenges count like followed topics: a Nugget tagged with one ranks higher.
+      memberSignals(member ?? {}, [...followed.map((item) => item.topic), ...(member?.followedChallenges ?? [])]),
       count,
     );
 

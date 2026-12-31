@@ -13,6 +13,14 @@ model User {
   interests   String[] @default([])
   wisdomNeeds String[] @default([])
 
+  // Challenges the member follows (exact challenge names, as tagged on Nuggets).
+  followedChallenges String[] @default([])
+
+  // Playback, download and notification choices from the account page, as
+  // JSON text. Written and read only through users/account-settings.ts, which
+  // validates every field; null means the member has never saved any.
+  accountSettings String?
+
   subscriptionPlan      String @default("free")
   subscriptionStatus    String @default("inactive")
   subscriptionExpiresAt TimestamptzString?

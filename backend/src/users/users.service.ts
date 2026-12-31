@@ -10,6 +10,7 @@ import * as bcrypt from "bcrypt";
 
 import { db } from "../prisma/db";
 import { removeMemberData } from "../prisma/cleanup";
+import { mergeAccountSettings, readAccountSettings, type AccountSettingsPatch } from "./account-settings";
 
 @Injectable()
 export class UsersService {
@@ -375,6 +376,90 @@ export class UsersService {
       interests: user.interests ?? [],
       wisdomNeeds: user.wisdomNeeds ?? [],
     };
+  }
+
+  /* =========================================================
+     ACCOUNT SETTINGS (playback, downloads, notifications)
+  ========================================================= */
+
+  /** `saved` is false until the member has saved settings at least once. */
+  async getAccountSettings(
+    userId: number,
+  ) {
+    const user =
+      await db.orm.public.User
+        .where({
+          id: userId,
+        })
+        .select("id", "accountSettings")
+        .first();
+
+    if (!user) {
+      throw new NotFoundException(
+        "User not found",
+      );
+    }
+
+    return {
+      settings: readAccountSettings(user.accountSettings),
+      saved: Boolean(user.accountSettings),
+    };
+  }
+
+  /*
+    Applies the fields that were sent and keeps every other choice as it was.
+
+    Two saves can arrive together (two tabs, two devices), each changing a
+    different group. Reading, merging and writing in three steps would let the
+    later write silently undo the earlier one. So the write only lands if the
+    stored value is still the one that was read; otherwise it is read and
+    merged again.
+  */
+  async updateAccountSettings(
+    userId: number,
+    patch: AccountSettingsPatch,
+  ) {
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const user =
+        await db.orm.public.User
+          .where({
+            id: userId,
+          })
+          .select("id", "accountSettings")
+          .first();
+
+      if (!user) {
+        throw new NotFoundException(
+          "User not found",
+        );
+      }
+
+      // "" stands for "never saved": a stored value is always JSON, never empty.
+      const before = user.accountSettings ?? "";
+      const settings = mergeAccountSettings(readAccountSettings(before), patch);
+
+      const written = await db.runtime().execute(
+        db.raw.sql`
+          UPDATE "User"
+          SET "accountSettings" = ${JSON.stringify(settings)}
+          WHERE "id" = ${userId}
+            AND COALESCE("accountSettings", '') = ${before}
+        `
+          .affectedCount()
+          .build(),
+      );
+
+      if (written.affectedRows > 0) {
+        return {
+          settings,
+          saved: true,
+        };
+      }
+    }
+
+    throw new ConflictException(
+      "Your settings were being changed elsewhere. Please try again.",
+    );
   }
 
   async updatePreferences(
