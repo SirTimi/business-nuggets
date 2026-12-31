@@ -326,12 +326,20 @@ export default function AccountSettingsPage() {
       setOriginalProfile({ name, email: profileEmail });
       localStorage.setItem("user", JSON.stringify(data));
       window.dispatchEvent(new Event("auth-change"));
-      // The Profile tab also shows the playback choices; Save Changes keeps them too.
-      const playbackSaved = await saveAccountSettings("playback", { audioSpeed, autoplay }, () => undefined, "");
+      // The Profile tab also shows the playback choices; Save Changes keeps
+      // them too, but only once the account's own settings have loaded.
+      // Before that (or if loading failed) the switches show the defaults,
+      // and saving those would overwrite what the member chose earlier.
+      const settingsReady = !settingsLoading && !settingsLoadFailed;
+      const playbackSaved = settingsReady
+        ? await saveAccountSettings("playback", { audioSpeed, autoplay }, () => undefined, "")
+        : true;
       setProfileMessage(
-        playbackSaved
-          ? "Profile updated successfully."
-          : "Profile updated, but your playback preferences could not be saved. Please try again.",
+        !playbackSaved
+          ? "Profile updated, but your playback preferences could not be saved. Please try again."
+          : settingsReady
+            ? "Profile updated successfully."
+            : "Profile updated. Playback preferences were left as they are because they had not loaded; reload the page to change them.",
       );
     } catch {
       setProfileMessage("Could not update profile.");
@@ -977,13 +985,13 @@ export default function AccountSettingsPage() {
                   </SettingsCard>
                   {settingsLoadFailed && (
                     <StatusMessage
-                      text="Could not load your saved settings, so the defaults are shown. Reload the page before changing them."
+                      text="Could not load your saved settings, so the defaults are shown and saving is switched off. Reload the page to try again."
                       error
                     />
                   )}
                   {playbackMessage && <StatusMessage text={playbackMessage} />}
                   <div className="flex justify-end">
-                    <PrimaryButton onClick={savePlayback} disabled={settingsLoading || settingsSaving !== ""}>{settingsSaving === "playback" ? "Saving..." : "Save Changes"}</PrimaryButton>
+                    <PrimaryButton onClick={savePlayback} disabled={settingsLoading || settingsLoadFailed || settingsSaving !== ""}>{settingsSaving === "playback" ? "Saving..." : "Save Changes"}</PrimaryButton>
                   </div>
                 </div>
               )}
@@ -1015,13 +1023,13 @@ export default function AccountSettingsPage() {
                   </SettingsCard>
                   {settingsLoadFailed && (
                     <StatusMessage
-                      text="Could not load your saved settings, so the defaults are shown. Reload the page before changing them."
+                      text="Could not load your saved settings, so the defaults are shown and saving is switched off. Reload the page to try again."
                       error
                     />
                   )}
                   {downloadMessage && <StatusMessage text={downloadMessage} />}
                   <div className="flex justify-end">
-                    <PrimaryButton onClick={saveDownloads} disabled={settingsLoading || settingsSaving !== ""}>{settingsSaving === "downloads" ? "Saving..." : "Save Changes"}</PrimaryButton>
+                    <PrimaryButton onClick={saveDownloads} disabled={settingsLoading || settingsLoadFailed || settingsSaving !== ""}>{settingsSaving === "downloads" ? "Saving..." : "Save Changes"}</PrimaryButton>
                   </div>
                 </div>
               )}
@@ -1097,7 +1105,7 @@ export default function AccountSettingsPage() {
 
                   {settingsLoadFailed && (
                     <StatusMessage
-                      text="Could not load your saved settings, so the defaults are shown. Reload the page before changing them."
+                      text="Could not load your saved settings, so the defaults are shown and saving is switched off. Reload the page to try again."
                       error
                     />
                   )}
@@ -1108,7 +1116,7 @@ export default function AccountSettingsPage() {
                     <SecondaryButton onClick={cancelNotificationChanges}>
                       Cancel Changes
                     </SecondaryButton>
-                    <PrimaryButton onClick={() => void saveNotificationPreferences()} disabled={settingsLoading || settingsSaving !== ""}>
+                    <PrimaryButton onClick={() => void saveNotificationPreferences()} disabled={settingsLoading || settingsLoadFailed || settingsSaving !== ""}>
                       {settingsSaving === "notifications" ? "Saving..." : "Save Changes"}
                     </PrimaryButton>
                   </div>

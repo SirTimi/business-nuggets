@@ -110,6 +110,25 @@ suite("challenge follows and account settings (real database)", () => {
     expect((await users.getAccountSettings(ben)).saved).toBe(false);
   });
 
+  it("settings: saves arriving together, each changing something different, all land", async () => {
+    const carl = await member("carl");
+    await Promise.all([
+      users.updateAccountSettings(carl, { playback: { audioSpeed: "2.0x" } }),
+      users.updateAccountSettings(carl, { playback: { autoplay: false } }),
+      users.updateAccountSettings(carl, { downloads: { wifiOnly: false } }),
+      users.updateAccountSettings(carl, { notifications: { dailyNugget: { email: false } } }),
+      users.updateAccountSettings(carl, { notifications: { accountAlerts: { inApp: false } } }),
+    ]);
+    const { settings } = await users.getAccountSettings(carl);
+    expect(settings.playback).toEqual({ audioSpeed: "2.0x", autoplay: false });
+    expect(settings.downloads.wifiOnly).toBe(false);
+    expect(settings.notifications.dailyNugget.email).toBe(false);
+    expect(settings.notifications.accountAlerts.inApp).toBe(false);
+    // Everything nobody touched is still the default.
+    expect(settings.downloads.downloadAudio).toBe(true);
+    expect(settings.notifications.followedTopics).toEqual({ email: false, inApp: true });
+  });
+
   it("settings: a damaged stored value reads as the defaults instead of failing", async () => {
     await orm.User.where({ id: ben }).update({ accountSettings: "{broken" });
     expect((await users.getAccountSettings(ben)).settings).toEqual(defaultAccountSettings());
