@@ -6,7 +6,7 @@ import {
 
 import { db } from "../prisma/db";
 import { removeNuggetReferences } from "../prisma/cleanup";
-import { hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGrace, paidReadingExpiry, graceGrantExpiry, restoredPaidHistoryExpiry } from "./paid-history-access";
+import { hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGrace, paidReadingExpiry, graceGrantExpiry, keptSelectionExpiry } from "./paid-history-access";
 import { TopUpsService } from "../topups/topups.service";
 import { monthlyNuggetAllowanceExpiry } from "./monthly-nugget-allowance";
 import { DEFAULT_FREE_MONTHLY_NUGGETS, gateTeaser, lockedTeaser, publicPreviewIds, withoutReaderFields } from "./nugget-access";
@@ -47,6 +47,9 @@ type LockedNuggetPreview<T> = Omit<
   audioUrl: null;
   nuggetAudioUrl: null;
 };
+
+/** First key of the per-member lock taken while a Nugget selection is counted and recorded. */
+const NUGGET_ACCESS_LOCK = 4201;
 
 @Injectable()
 export class NuggetsService {
@@ -258,36 +261,77 @@ export class NuggetsService {
   ) {
     const { policy } = context;
     const now = new Date();
-    let session = await this.getUserAccessSession(userId);
 
-    // Each selection batch lasts one actual calendar month from the first opening.
-    // The legacy accessDurationHours column is retained for API/schema compatibility
-    // but no longer controls the allowance.
-    if (this.sessionNeedsReset(session, context, now.getTime())) {
-      const expiresAt = new Date(monthlyNuggetAllowanceExpiry(now.toISOString()));
-      await db.runtime().execute(db.raw.sql`
-        INSERT INTO "NuggetAccessSession" ("userId", "startedAt", "expiresAt")
-        VALUES (${userId}, ${now.toISOString()}, ${expiresAt.toISOString()})
-        ON CONFLICT ("userId") DO UPDATE SET
-          "startedAt" = EXCLUDED."startedAt",
+    /*
+      Counting what is already selected and recording the new selection happen
+      in one transaction, behind a lock held per member. Without it, several
+      requests arriving together each counted "4 of 5 used" and each opened a
+      Nugget, so a member could open more than the plan allows by opening
+      several tabs at once. Requests from different members never wait on each
+      other.
+    */
+    const outcome = await db.transaction(async (tx) => {
+      await tx.execute(db.raw.sql`
+        SELECT pg_advisory_xact_lock(${NUGGET_ACCESS_LOCK}::int, ${userId}::int)
+      `.affectedCount().build());
+
+      const sessions = await tx.query(db.raw.sql`
+        SELECT "startedAt", "expiresAt"
+        FROM "NuggetAccessSession"
+        WHERE "userId" = ${userId}
+        LIMIT 1
+      `.returnsRow({
+        startedAt: "pg/timestamptz-string@1",
+        expiresAt: "pg/timestamptz-string@1",
+      }).build());
+      let session: { startedAt: string; expiresAt: string } | null = sessions[0] ?? null;
+
+      // Each selection batch lasts one actual calendar month from the first opening.
+      // The legacy accessDurationHours column is retained for API/schema compatibility
+      // but no longer controls the allowance.
+      if (!session || this.sessionNeedsReset(session, context, now.getTime())) {
+        const expiresAt = new Date(monthlyNuggetAllowanceExpiry(now.toISOString()));
+        await tx.execute(db.raw.sql`
+          INSERT INTO "NuggetAccessSession" ("userId", "startedAt", "expiresAt")
+          VALUES (${userId}, ${now.toISOString()}, ${expiresAt.toISOString()})
+          ON CONFLICT ("userId") DO UPDATE SET
+            "startedAt" = EXCLUDED."startedAt",
+            "expiresAt" = EXCLUDED."expiresAt"
+        `.affectedCount().build());
+        session = { startedAt: now.toISOString(), expiresAt: expiresAt.toISOString() };
+      }
+
+      const selected = await tx.query(db.raw.sql`
+        SELECT "nuggetId"
+        FROM "NuggetAccessGrant"
+        WHERE "userId" = ${userId} AND "openedAt" >= ${session.startedAt}::timestamptz
+      `.returnsRow({ nuggetId: "pg/text@1" }).build());
+
+      if (selected.some((grant) => grant.nuggetId === nuggetId)) {
+        return { opened: true, session };
+      }
+
+      if (selected.length >= policy.maxNuggets) {
+        return { opened: false, session };
+      }
+
+      await tx.execute(db.raw.sql`
+        INSERT INTO "NuggetAccessGrant" ("userId", "nuggetId", "openedAt", "expiresAt")
+        VALUES (${userId}, ${nuggetId}, ${session.startedAt}, ${session.expiresAt})
+        ON CONFLICT ("userId", "nuggetId") DO UPDATE SET
+          "openedAt" = EXCLUDED."openedAt",
           "expiresAt" = EXCLUDED."expiresAt"
       `.affectedCount().build());
-      session = { startedAt: now.toISOString(), expiresAt: expiresAt.toISOString() };
-    }
 
-    const grants = await this.getUserGrants(userId);
-    const selected = grants.filter(grant =>
-      new Date(grant.openedAt).getTime() >= new Date(session!.startedAt).getTime()
-    );
-    const existing = selected.find(grant => grant.nuggetId === nuggetId);
+      return { opened: true, session };
+    });
 
-    if (existing) {
-      return { openedAt: session.startedAt, expiresAt: session.expiresAt };
-    }
+    const { session } = outcome;
 
-    if (selected.length >= policy.maxNuggets) {
+    if (!outcome.opened) {
       if (hasActivePaidSubscription(context.user)) {
         // An unused paid Top-up credit can extend the selection allowance.
+        // The redemption is its own transaction and cannot spend a credit twice.
         await this.topups.redeem(userId, nuggetId, paidReadingExpiry(context.user)!);
         return { openedAt: now.toISOString(), expiresAt: paidReadingExpiry(context.user)! };
       }
@@ -300,14 +344,6 @@ export class NuggetsService {
         nextAvailableAt: session.expiresAt,
       });
     }
-
-    await db.runtime().execute(db.raw.sql`
-      INSERT INTO "NuggetAccessGrant" ("userId", "nuggetId", "openedAt", "expiresAt")
-      VALUES (${userId}, ${nuggetId}, ${session.startedAt}, ${session.expiresAt})
-      ON CONFLICT ("userId", "nuggetId") DO UPDATE SET
-        "openedAt" = EXCLUDED."openedAt",
-        "expiresAt" = EXCLUDED."expiresAt"
-    `.affectedCount().build());
 
     return { openedAt: session.startedAt, expiresAt: session.expiresAt };
   }
@@ -569,7 +605,7 @@ export class NuggetsService {
             return { ...nugget, locked: false, accessLocked: false, accessAvailable: true,
               accessFromTopUp: true, accessExpiresAt: paidReadingExpiry(context.user) };
           }
-          const restoredExpiry = restoredPaidHistoryExpiry(context.user, context.latestPaidAt, previousGrant);
+          const restoredExpiry = keptSelectionExpiry(context.user, previousGrant);
           if (restoredExpiry) {
             return {
               ...nugget, locked: false, accessLocked: false, accessAvailable: true,
@@ -754,7 +790,7 @@ export class NuggetsService {
           (await this.topups.getRedeemedIds(userId).catch(() => new Set<string>())).has(nugget.id)) {
           return { ...nugget, accessExpiresAt: paidReadingExpiry(context.user), accessFromTopUp: true };
         }
-        const restoredExpiry = restoredPaidHistoryExpiry(context.user, context.latestPaidAt, previousGrant);
+        const restoredExpiry = keptSelectionExpiry(context.user, previousGrant);
         if (restoredExpiry) {
           return { ...nugget, accessExpiresAt: restoredExpiry, accessRestored: true };
         }
@@ -764,9 +800,15 @@ export class NuggetsService {
           message: "Your paid plan is in its three-day grace period. You can reread Nuggets already opened; renew to open new Nuggets.",
         });
         const access = await this.openNuggetAccess(userId, nugget.id, context);
+        // A paid member keeps what they open until their paid access ends, so
+        // that is when this opening expires too. The monthly period only
+        // counts the allowance; reporting its end here made an open Reader
+        // page lock itself at the month's end although a reload reopened it.
+        // A free member's opening still ends with the month.
+        const keptUntil = hasPaidReadingAccess(context.user) ? paidReadingExpiry(context.user) : null;
         const opened = {
           ...nugget,
-          accessExpiresAt: this.effectiveAccessExpiry(access.expiresAt, context.user),
+          accessExpiresAt: keptUntil ?? this.effectiveAccessExpiry(access.expiresAt, context.user),
           allowancePeriod: "monthly",
         };
         // A free member's monthly selection opens the Nugget page; the Reader stays Premium.

@@ -295,8 +295,8 @@ export class PaymentsService {
       await this.rebuildMembershipFromPaidTransactions(
         transaction.userId,
       );
-    // Preserve opened Nugget history, but never carry unused Top-up credits into a renewed/upgraded plan.
-    await this.topups.invalidateUnusedCreditsOnSubscriptionChange(transaction.userId, paidAt);
+    // Unused Top-up credits carry over a renewal or upgrade: the member paid
+    // for them separately. They still expire three months after purchase.
 
     return {
       success: true,

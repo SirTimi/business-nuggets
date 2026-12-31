@@ -79,7 +79,14 @@ jest.mock("../prisma/db", () => {
       return state.nuggets.filter(row => row.status === "published").map(({ id, number, isGold, publishedAt }) => ({ id, number, isGold, publishedAt }));
     if (plan.statement.includes('FROM "SubscriptionAccessPolicy"'))
       return [{ maxNuggets: state.maxNuggets, accessDurationHours: 24, quotaWindowHours: 24 }];
-    if (plan.statement.includes('FROM "NuggetAccessGrant"')) return state.grants;
+    if (plan.statement.includes('FROM "NuggetAccessGrant"')) {
+      // The selection count asks only for grants made in the current allowance period.
+      if (plan.statement.includes('"openedAt" >=')) {
+        const since = Date.parse(String(plan.args[1]));
+        return state.grants.filter(grant => Date.parse(String(grant.openedAt)) >= since);
+      }
+      return state.grants;
+    }
     if (plan.statement.includes('FROM "NuggetAccessSession"')) return state.session ? [state.session] : [];
     return [];
   }
@@ -98,6 +105,8 @@ jest.mock("../prisma/db", () => {
     db: {
       raw: { sql },
       runtime: () => ({ query, execute }),
+      // A selection is counted and recorded inside one transaction.
+      transaction: async (work: (tx: { query: typeof query; execute: typeof execute }) => unknown) => work({ query, execute }),
       orm: {
         public: {
           Nugget: table(() => state.nuggets),

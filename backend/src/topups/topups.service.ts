@@ -5,7 +5,12 @@ import { summarizeTopUpLots } from "./topups-policy";
 
 export const TOP_UP_PLAN_PREFIX = "topup:";
 
-/** Each Top-up lot expires three calendar months after purchase or sooner when a subscription renewal/upgrade invalidates unused credits. */
+/**
+ * Each Top-up lot expires three calendar months after purchase. Renewing or
+ * upgrading a subscription does not touch unused credits: they carry over.
+ * (Before, a renewal forfeited them. "invalidatedAt" on a lot records credits
+ * withdrawn that way in the past; nothing sets it on renewal any more.)
+ */
 @Injectable()
 export class TopUpsService {
   private setup?: Promise<void>;
@@ -155,23 +160,6 @@ export class TopUpsService {
       graceEndsAt: isPaidSubscriptionInGrace(user) ? paidReadingExpiry(user) : null,
       lots,
     };
-  }
-
-  /** A verified subscription renewal or upgrade forfeits still-valid unused Top-up lots bought before that payment. */
-  async invalidateUnusedCreditsOnSubscriptionChange(userId: number, paidAt: string) {
-    const paymentTime = new Date(paidAt);
-    if (!Number.isFinite(paymentTime.getTime())) throw new BadRequestException("A valid verified subscription payment date is required.");
-    await this.ensureTables();
-    const result = await db.runtime().execute(db.raw.sql`
-      UPDATE "NuggetTopUpCreditLot"
-      SET "invalidatedAt" = ${paymentTime.toISOString()}::timestamptz
-      WHERE "userId" = ${userId}
-        AND "remainingCredits" > 0
-        AND "invalidatedAt" IS NULL
-        AND "purchasedAt" < ${paymentTime.toISOString()}::timestamptz
-        AND "originalExpiresAt" > ${paymentTime.toISOString()}::timestamptz
-    `.affectedCount().build());
-    return result.affectedRows;
   }
 
   /** Unique redemption + conditional debit in one transaction prevents double spending. */
