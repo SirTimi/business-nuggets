@@ -15,6 +15,7 @@ import Footer from "@/components/Footer";
 import AuthRouteGuard from "@/components/AuthRouteGuard";
 
 import { API_URL } from "@/lib/api";
+import { getNuggetsForRecords } from "@/lib/nuggets-api";
 
 type Nugget = {
   id: string;
@@ -105,53 +106,41 @@ export default function AddToPlaylistPage() {
       );
 
       try {
+        // Only the Nugget being added, not the catalogue.
         const [
-          nuggetResponse,
+          wanted,
           playlistResponse,
-        ] = await Promise.all([
-          fetch(
-            `${API_URL}/nuggets`,
-          ),
-
-          fetch(
-            `${API_URL}/playlists`,
-            {
-              headers: {
-                Authorization:
-                  `Bearer ${token}`,
+        ] =
+          await Promise.all([
+            requestedNuggetId
+              ? getNuggetsForRecords(
+                  [requestedNuggetId],
+                  token,
+                ).catch(() => [])
+              : Promise.resolve([]),
+            fetch(
+              `${API_URL}/playlists`,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
               },
-            },
-          ),
-        ]);
+            ),
+          ]);
 
-        const nuggetData =
-          await nuggetResponse
-            .json()
-            .catch(() => []);
 
         const playlistData =
           await playlistResponse
             .json()
             .catch(() => []);
 
-        if (
-          nuggetResponse.ok &&
-          requestedNuggetId &&
-          Array.isArray(
-            nuggetData,
-          )
-        ) {
-          const found =
-            nuggetData.find(
-              (item: Nugget) =>
-                String(item.id) ===
-                String(
-                  requestedNuggetId,
-                ),
-            ) ?? null;
-
-          setNugget(found);
-        }
+        setNugget(
+          wanted.find(
+            (item) =>
+              String(item.id) === String(requestedNuggetId) ||
+              item.slug === requestedNuggetId,
+          ) ?? null,
+        );
 
         if (
           !playlistResponse.ok

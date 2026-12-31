@@ -14,6 +14,7 @@ import Footer from "@/components/Footer";
 import AuthRouteGuard from "@/components/AuthRouteGuard";
 
 import { API_URL } from "@/lib/api";
+import { getNuggetsForRecords } from "@/lib/nuggets-api";
 
 type PlaylistItem = {
   id: number;
@@ -89,34 +90,21 @@ export default function EditPlaylistPage() {
     }
 
     try {
-      const [
-        playlistResponse,
-        nuggetsResponse,
-      ] = await Promise.all([
-        fetch(
+      const playlistResponse =
+        await fetch(
           `${API_URL}/playlists`,
           {
             headers: {
-              Authorization:
-                `Bearer ${token}`,
+              Authorization: `Bearer ${token}`,
             },
           },
-        ),
-
-        fetch(
-          `${API_URL}/nuggets`,
-        ),
-      ]);
+        );
 
       const playlistData =
         await playlistResponse
           .json()
           .catch(() => []);
 
-      const nuggetsData =
-        await nuggetsResponse
-          .json()
-          .catch(() => []);
 
       if (!playlistResponse.ok) {
         setError(
@@ -156,13 +144,14 @@ export default function EditPlaylistPage() {
         found.name || "",
       );
 
+      // Only the Nuggets in this playlist, however many there are. (The page
+      // used to ask for the whole catalogue, which the API now sends a page
+      // at a time, so no item was ever found.)
       setNuggets(
-        nuggetsResponse.ok &&
-          Array.isArray(
-            nuggetsData,
-          )
-          ? nuggetsData
-          : [],
+        await getNuggetsForRecords(
+          (found.items ?? []).map((item: PlaylistItem) => item.nuggetId),
+          token,
+        ).catch(() => []),
       );
 
       setError("");
