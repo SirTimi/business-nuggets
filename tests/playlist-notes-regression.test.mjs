@@ -13,8 +13,9 @@ test("dark note and playlist panels retain light foregrounds", () => {
 test("playlist schema changes are explicitly deployed, never run in requests", () => {
   const service = read("backend/src/playlists/playlists.service.ts");
   assert.doesNotMatch(service, /ALTER TABLE|ensureMetadata\(/);
-  const migration = read("backend/ops/sql/20261126_playlist_metadata.sql");
-  assert.match(migration, /ADD COLUMN IF NOT EXISTS "description"/);
-  assert.match(migration, /ADD COLUMN IF NOT EXISTS "shareToken"/);
-  assert.match(migration, /CREATE UNIQUE INDEX IF NOT EXISTS/);
+  // The columns are part of the schema file, so a migration creates them and
+  // the deploy checks them. (They used to come from a SQL file run by hand.)
+  const playlist = read("backend/src/prisma/contract.prisma").match(/model Playlist \{[\s\S]*?\n\}/)?.[0] ?? "";
+  assert.match(playlist, /\bdescription\s+String\s+@default\(""\)/);
+  assert.match(playlist, /\bshareToken\s+String\?\s+@unique/);
 });
