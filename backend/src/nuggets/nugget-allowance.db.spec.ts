@@ -130,7 +130,12 @@ suite("monthly selection allowance (real database)", () => {
   it("a free member's selections end with the month: reopening one uses the new month's allowance", async () => {
     await aMonthPasses(free);
     // Last month's three are no longer open. Each reopening takes a place.
-    await expect(open(free, 5)).resolves.toMatchObject({ previewOnly: true });
+    const reopened = await open(free, 5);
+    expect(reopened).toMatchObject({ previewOnly: true });
+    // A free member's opening ends with the month's allowance, about a month from now.
+    const days = (Date.parse(reopened.accessExpiresAt) - Date.now()) / DAY;
+    expect(days).toBeGreaterThan(27);
+    expect(days).toBeLessThan(32);
     await expect(open(free, 6)).resolves.toBeDefined();
     await expect(open(free, 9)).resolves.toBeDefined();
     await expect(open(free, 7)).rejects.toMatchObject({ status: 403 });
@@ -138,7 +143,12 @@ suite("monthly selection allowance (real database)", () => {
 
   it("an annual member keeps last month's selections, and they do not use this month's allowance", async () => {
     // Month one: the plan allows two.
-    await expect(open(annual, 1)).resolves.toMatchObject({ details: "The full teaching" });
+    const first = await open(annual, 1);
+    expect(first).toMatchObject({ details: "The full teaching" });
+    // A first opening already lasts as long as the paid access (plan end plus
+    // the three-day grace), not just to the end of this month's allowance.
+    const paidUntil = Date.now() + 303 * DAY;
+    expect(Math.abs(Date.parse(first.accessExpiresAt) - paidUntil)).toBeLessThan(60_000);
     await expect(open(annual, 2)).resolves.toBeDefined();
     await aMonthPasses(annual);
 

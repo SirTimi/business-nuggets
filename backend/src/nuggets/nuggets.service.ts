@@ -800,9 +800,15 @@ export class NuggetsService {
           message: "Your paid plan is in its three-day grace period. You can reread Nuggets already opened; renew to open new Nuggets.",
         });
         const access = await this.openNuggetAccess(userId, nugget.id, context);
+        // A paid member keeps what they open until their paid access ends, so
+        // that is when this opening expires too. The monthly period only
+        // counts the allowance; reporting its end here made an open Reader
+        // page lock itself at the month's end although a reload reopened it.
+        // A free member's opening still ends with the month.
+        const keptUntil = hasPaidReadingAccess(context.user) ? paidReadingExpiry(context.user) : null;
         const opened = {
           ...nugget,
-          accessExpiresAt: this.effectiveAccessExpiry(access.expiresAt, context.user),
+          accessExpiresAt: keptUntil ?? this.effectiveAccessExpiry(access.expiresAt, context.user),
           allowancePeriod: "monthly",
         };
         // A free member's monthly selection opens the Nugget page; the Reader stays Premium.
