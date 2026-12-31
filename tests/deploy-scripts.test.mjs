@@ -18,10 +18,15 @@ test('deploy steps do not call python3, which the build image does not have', ()
 
 test('the website is tried at its own address before visitors are sent to it', () => {
   const build = fs.readFileSync(new URL('../cloudbuild.yaml', import.meta.url), 'utf8');
-  const deployWeb = build.slice(build.indexOf('id: deploy-web'), build.indexOf('id: promote-web'));
+  const deployWeb = build.slice(build.indexOf('id: deploy-web'));
+  // Cloud Build deploys it with no visitors on it...
   assert.match(deployWeb, /--no-traffic/);
   assert.match(deployWeb, /--tag=candidate/);
-  assert.ok(build.indexOf('id: promote-web') > build.indexOf('id: deploy-web'));
+  assert.doesNotMatch(build, /update-traffic/);
+
+  // ...and the deploy workflow tries it, after Cloud Build, before moving traffic.
+  const workflow = fs.readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  assert.ok(workflow.indexOf('backend/ops/promote-web.sh') > workflow.indexOf('gcloud builds submit'));
 
   const promote = fs.readFileSync(new URL('../backend/ops/promote-web.sh', import.meta.url), 'utf8');
   // Traffic moves only after the checks, and a failed check leaves before it.
