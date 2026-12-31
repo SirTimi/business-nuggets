@@ -432,7 +432,7 @@ export default function AdminSubscriptionsPage() {
             </p>
             <p className="mt-2 text-xs leading-5 text-white/45">
               Subscription billing and monthly Nugget allowances are separate.
-              Annual subscribers receive fresh monthly allowances. Top-up credits expire 3 months after purchase and are forfeited on renewal or upgrade.
+              Annual subscribers receive a fresh allowance each month and, like monthly subscribers, keep every Nugget they have opened while their plan is active. Top-up credits expire 3 months after purchase and carry over a renewal or upgrade.
               Paid readers retain previously opened Nuggets for three days after subscription expiry.
             </p>
           </section>

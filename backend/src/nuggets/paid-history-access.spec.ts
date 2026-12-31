@@ -1,4 +1,4 @@
-import { hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGrace, graceGrantExpiry, paidReadingExpiry, restoredPaidHistoryExpiry, type PaidHistoryMember } from "./paid-history-access";
+import { hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGrace, graceGrantExpiry, paidReadingExpiry, keptSelectionExpiry, type PaidHistoryMember } from "./paid-history-access";
 
 const now = Date.parse("2026-11-23T12:00:00Z");
 const member: PaidHistoryMember = {
@@ -8,23 +8,25 @@ const member: PaidHistoryMember = {
 };
 const priorGrant = { openedAt: "2026-11-10T10:00:00Z" };
 
-describe("paid Nugget history restoration", () => {
-  it("allows restored access after a later verified payment while subscription is active", () => {
-    expect(restoredPaidHistoryExpiry(member, "2026-11-20T10:00:00Z", priorGrant, now)).toBe("2026-12-23T00:00:00.000Z");
+describe("a paid member keeps what they have opened", () => {
+  it("keeps a Nugget opened before the latest payment (a monthly member who renewed)", () => {
+    expect(keptSelectionExpiry(member, priorGrant, now)).toBe("2026-12-23T00:00:00.000Z");
   });
-  it("does not restore on the original purchase made before the Nugget was opened", () => {
-    expect(restoredPaidHistoryExpiry(member, "2026-11-01T10:00:00Z", priorGrant, now)).toBeNull();
-    expect(restoredPaidHistoryExpiry(member, priorGrant.openedAt, priorGrant, now)).toBeNull();
+  it("keeps a Nugget opened after the only payment (an annual member, months into the year)", () => {
+    const annual = { ...member, subscriptionPlan: "premium-annual", subscriptionExpiresAt: "2027-11-01T00:00:00Z" };
+    // Paid once on 1 Nov 2026; opened on the 10th; still theirs however many monthly periods pass.
+    expect(keptSelectionExpiry(annual, priorGrant, now)).toBe("2027-11-04T00:00:00.000Z");
+    expect(keptSelectionExpiry(annual, priorGrant, Date.parse("2027-06-15T00:00:00Z"))).toBe("2027-11-04T00:00:00.000Z");
   });
-  it("requires a stored grant and a paid transaction", () => {
-    expect(restoredPaidHistoryExpiry(member, "2026-11-20T10:00:00Z", undefined, now)).toBeNull();
-    expect(restoredPaidHistoryExpiry(member, null, priorGrant, now)).toBeNull();
+  it("applies only to Nuggets the member has actually opened", () => {
+    expect(keptSelectionExpiry(member, undefined, now)).toBeNull();
   });
-  it("revokes restored access for expired, suspended, inactive, or free memberships", () => {
-    expect(restoredPaidHistoryExpiry({ ...member, subscriptionExpiresAt: "2026-11-01T00:00:00Z" }, "2026-11-20T10:00:00Z", priorGrant, now)).toBeNull();
-    expect(restoredPaidHistoryExpiry({ ...member, accountStatus: "suspended" }, "2026-11-20T10:00:00Z", priorGrant, now)).toBeNull();
-    expect(restoredPaidHistoryExpiry({ ...member, subscriptionStatus: "cancelled" }, "2026-11-20T10:00:00Z", priorGrant, now)).toBeNull();
-    expect(restoredPaidHistoryExpiry({ ...member, membershipTier: "free" }, "2026-11-20T10:00:00Z", priorGrant, now)).toBeNull();
+  it("ends with the paid access: expired, suspended, cancelled or free members keep nothing", () => {
+    expect(keptSelectionExpiry({ ...member, subscriptionExpiresAt: "2026-11-01T00:00:00Z" }, priorGrant, now)).toBeNull();
+    expect(keptSelectionExpiry({ ...member, accountStatus: "suspended" }, priorGrant, now)).toBeNull();
+    expect(keptSelectionExpiry({ ...member, subscriptionStatus: "cancelled" }, priorGrant, now)).toBeNull();
+    expect(keptSelectionExpiry({ ...member, membershipTier: "free" }, priorGrant, now)).toBeNull();
+    expect(keptSelectionExpiry({ ...member, subscriptionPlan: "free" }, priorGrant, now)).toBeNull();
   });
   it("requires an unexpired paid subscription for Premium access", () => {
     expect(hasActivePaidSubscription(member, now)).toBe(true);

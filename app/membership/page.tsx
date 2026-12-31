@@ -170,7 +170,7 @@ export default function MembershipPage() {
                   {inGrace
                     ? "Your plan has expired. For three days you can reread Nuggets you already opened. Renew your paid plan to resume new monthly selections and spend Top-up credits."
                     : isPremium
-                    ? "Your paid subscription includes a monthly Nugget selection allowance. Previously opened Nuggets remain available according to your paid access and reading history."
+                    ? "Your paid subscription includes a monthly Nugget selection allowance. Every Nugget you have opened stays available for as long as your paid plan is active."
                     : "Your account currently has Free Access. Upgrade to unlock paid Nugget selections and Top-up bundles."}
                 </p>
 

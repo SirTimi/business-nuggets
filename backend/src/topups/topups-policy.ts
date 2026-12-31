@@ -1,4 +1,4 @@
-/** Summarize Top-up credit lots, excluding naturally expired and renewal-invalidated credits. */
+/** Summarize Top-up credit lots. Expired lots and lots withdrawn in the past ("invalidatedAt") are not spendable. */
 export function summarizeTopUpLots(
   lots: readonly {
     totalCredits: number;

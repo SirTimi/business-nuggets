@@ -139,26 +139,26 @@ describe("verified Top-up credit ledger", () => {
     expect(mock.redeemed.has("nugget-expired")).toBe(false);
   });
 
-  it("forfeits only unused, unexpired credits purchased before a verified renewal and leaves Nugget history intact", async () => {
+  it("has no step that forfeits credits on a renewal or upgrade: unused credits carry over", async () => {
     mock.lots = [
       { reference: "naturally-expired", bundleSlug: "mini", totalCredits: 2, remainingCredits: 2, purchasedAt: "2026-07-01T00:00:00Z", originalExpiresAt: "2026-10-01T00:00:00Z", invalidatedAt: null },
-      { reference: "before-renewal", bundleSlug: "mini", totalCredits: 3, remainingCredits: 3, purchasedAt: "2026-10-01T00:00:00Z", originalExpiresAt: "2027-01-01T00:00:00Z", invalidatedAt: null },
-      { reference: "after-renewal", bundleSlug: "mini", totalCredits: 4, remainingCredits: 4, purchasedAt: "2026-11-20T00:00:00Z", originalExpiresAt: "2027-02-20T00:00:00Z", invalidatedAt: null },
+      { reference: "before-renewal", bundleSlug: "mini", totalCredits: 3, remainingCredits: 3, purchasedAt: "2026-10-01T00:00:00Z", originalExpiresAt: "2099-01-01T00:00:00Z", invalidatedAt: null },
+      { reference: "after-renewal", bundleSlug: "mini", totalCredits: 4, remainingCredits: 4, purchasedAt: "2026-11-20T00:00:00Z", originalExpiresAt: "2099-02-20T00:00:00Z", invalidatedAt: null },
     ];
-    const cleared = await topups.invalidateUnusedCreditsOnSubscriptionChange(7, "2026-11-15T00:00:00Z");
-    expect(cleared).toBe(1);
-    expect(mock.lots[0].invalidatedAt).toBeNull();
-    expect(mock.lots[1].invalidatedAt).toBe("2026-11-15T00:00:00.000Z");
-    expect(mock.lots[2].invalidatedAt).toBeNull();
+    // The method that a subscription payment used to call is gone...
+    expect((topups as any).invalidateUnusedCreditsOnSubscriptionChange).toBeUndefined();
+    // ...and the payment code no longer mentions forfeiting.
+    const payments = require("node:fs").readFileSync(require("node:path").join(__dirname, "../payments/payments.service.ts"), "utf8");
+    expect(payments).not.toMatch(/invalidate\w*Credits/);
+
+    // Credits bought before and after a renewal are both still spendable; only time expires them.
     const wallet = await topups.getWallet(7);
-    expect(wallet.balance).toBe(4);
+    expect(wallet.balance).toBe(7);
     expect(wallet.expired).toBe(2);
-    expect(wallet.invalidated).toBe(3);
-    // Renewal invalidates unused credits only; existing Nugget redemption records are untouched.
-    expect(mock.redeemed).toEqual(new Set());
+    expect(wallet.invalidated).toBe(0);
   });
 
-  it("cannot redeem a credit lot forfeited by a subscription renewal or upgrade", async () => {
+  it("cannot redeem a credit lot that was withdrawn in the past", async () => {
     mock.lots = [{
       reference: "forfeited", bundleSlug: "mini", totalCredits: 3, remainingCredits: 3,
       purchasedAt: "2026-10-01T00:00:00Z", originalExpiresAt: "2027-01-01T00:00:00Z",

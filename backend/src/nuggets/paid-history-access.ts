@@ -52,15 +52,22 @@ export function graceGrantExpiry(
   return Number.isFinite(openedAt) && openedAt < expiry ? paidReadingExpiry(member) : null;
 }
 
-export function restoredPaidHistoryExpiry(
+/**
+ * A paid member keeps every Nugget they have opened for as long as their paid
+ * reading access lasts. Returns when that access ends, or null when this rule
+ * does not apply (no paid access, or the Nugget was never opened).
+ *
+ * This used to require a payment made after the Nugget was opened. Monthly
+ * members pay every month, so they kept everything; annual members pay once,
+ * so each month's selections vanished when the next month started. The same
+ * rule now holds whatever the billing cycle. The monthly allowance still
+ * limits how many new Nuggets can be opened each month.
+ */
+export function keptSelectionExpiry(
   member: PaidHistoryMember,
-  verifiedPaidAt: string | null,
   grant: { openedAt: string } | undefined,
   now = Date.now(),
 ): string | null {
-  if (!hasPaidReadingAccess(member, now) || !grant || !verifiedPaidAt) return null;
-  const openedAt = Date.parse(grant.openedAt);
-  const paymentAt = Date.parse(verifiedPaidAt);
-  if (!Number.isFinite(openedAt) || !Number.isFinite(paymentAt) || paymentAt <= openedAt) return null;
+  if (!grant || !hasPaidReadingAccess(member, now)) return null;
   return paidReadingExpiry(member);
 }

@@ -88,7 +88,7 @@ export default function TopUpBundles() {
           <p className="text-xs font-semibold uppercase tracking-widest text-[#E28906]">Additional Nuggets</p>
           <h2 className="mt-2 font-serif text-3xl text-white">Nugget Top-up Bundles</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">
-            Buy extra Nugget selections when your monthly allowance runs out. Each Top-up credit expires 3 months after purchase, even if your subscription expires sooner. Any unused credits are forfeited when you renew or upgrade. Top-up credits never roll over.
+            Buy extra Nugget selections when your monthly allowance runs out. Each Top-up credit expires 3 months after purchase. Unused credits carry over when you renew or upgrade; you need an active paid plan to spend them.
           </p>
         </div>
         {wallet && (
@@ -98,7 +98,7 @@ export default function TopUpBundles() {
             <p className="text-xs text-white/40">Valid for 3 months from purchase</p>
             {wallet.nextExpiryAt && <p className="mt-1 text-xs text-white/45">Next expiry: {new Date(wallet.nextExpiryAt).toLocaleDateString()}</p>}
             {wallet.expired > 0 && <p className="mt-1 text-xs text-white/40">{wallet.expired} unused credits expired</p>}
-            {wallet.invalidated > 0 && <p className="mt-1 text-xs text-white/40">{wallet.invalidated} unused credits forfeited on renewal/upgrade</p>}
+            {wallet.invalidated > 0 && <p className="mt-1 text-xs text-white/40">{wallet.invalidated} unused credits withdrawn</p>}
           </div>
         )}
       </div>
@@ -121,8 +121,8 @@ export default function TopUpBundles() {
 
       {wallet?.inGrace && (
         <p role="status" className="mt-4 rounded-md border border-[#E28906]/30 p-3 text-sm text-[#E28906]">
-          Your subscription is in its three-day grace period. Previously opened Nuggets remain readable;
-          renewing or upgrading forfeits any unused Top-up credits. Previously opened Nuggets are preserved.
+          Your subscription is in its three-day grace period. Nuggets you have already opened remain readable.
+          Renew to open new ones; your unused Top-up credits are kept and can be spent again once you renew.
         </p>
       )}
       {error && <p role="alert" className="mt-4 rounded-md border border-red-500/25 p-3 text-sm text-red-300">{error}</p>}
