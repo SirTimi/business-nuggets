@@ -58,3 +58,39 @@ export function libraryListFilter(selection: LibrarySelection, catalog: Catalog)
 
   return filter;
 }
+
+/** "A", "A and B", "A, B and C". */
+function listed(names: string[]) {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/*
+ * The words after "Showing 15 Nuggets" in the Library: every filter that is
+ * on, not only the first. (It used to name one filter and say "across the
+ * Wisdom Archive" whenever two categories were picked.)
+ */
+export function libraryResultContext(selection: {
+  /** Category names, as shown to the reader. */
+  categories: string[];
+  /** Topic names, as shown to the reader. */
+  topics: string[];
+  sections: string[];
+  challenge: string;
+  book: string;
+  query: string;
+}): string {
+  const parts: string[] = [];
+
+  if (selection.categories.length) parts.push(`in ${listed(selection.categories)}`);
+  if (selection.topics.length) parts.push(`${selection.categories.length ? "under" : "in"} ${listed(selection.topics)}`);
+  if (selection.challenge) parts.push(`for ${selection.challenge}`);
+
+  const scripture = [...(selection.book ? [selection.book] : []), ...selection.sections];
+  if (scripture.length) parts.push(`from ${listed(scripture)}`);
+
+  if (selection.query.trim()) parts.push(`matching “${selection.query.trim()}”`);
+
+  return parts.length ? parts.join(", ") : "across the Wisdom Archive";
+}
+

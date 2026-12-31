@@ -1,5 +1,7 @@
 "use client";
 
+import Navbar from "@/components/navbar";
+import Footer from "@/components/Footer";
 import { postAuthDestination } from "@/lib/auth-return";
 import AuthContinueLink from "@/components/AuthContinueLink";
 import { useState } from "react";
@@ -65,13 +67,21 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#080808] text-[#FAF9F6]">
+      <Navbar />
 
       <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-6 sm:py-14 md:px-8 lg:px-10 lg:py-16">
         <section className="w-full max-w-[520px] rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-8 md:p-10">
           <div className="mb-7 flex flex-col items-center text-center sm:mb-8">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-md bg-[#E28906] font-serif text-[20px] font-bold text-[#080808]">
-              B
-            </div>
+            <Link href="/" aria-label="Business Nuggets home" className="mb-4 inline-block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/business-nuggets-logo-336.webp"
+                alt="Business Nuggets"
+                width={168}
+                height={95}
+                className="h-auto w-[168px]"
+              />
+            </Link>
 
             <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#E28906]">
               Business Nuggets
@@ -185,6 +195,7 @@ export default function LoginPage() {
         </section>
       </main>
 
+      <Footer />
     </div>
   );
 }

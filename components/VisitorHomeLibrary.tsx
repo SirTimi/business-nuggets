@@ -25,52 +25,32 @@ function cardAction(lock: HomeNugget["lock"]) {
   return "Read insight ↗";
 }
 
-const filters = [
-  { label: "All Nuggets", value: "all" },
-  { label: "Leadership", value: "leadership" },
-  { label: "Money & Stewardship", value: "finance" },
-  { label: "Strategy", value: "strategy" },
-  { label: "Character", value: "character" },
-  { label: "Growth", value: "growth" },
+/*
+  Each theme opens the Library searched for that word, across every Nugget.
+  (These used to filter only the nine cards on this page, so "Leadership"
+  could show a single card.)
+*/
+const themes = [
+  { label: "All Nuggets", href: "/library" },
+  { label: "Leadership", href: "/library?q=leadership" },
+  { label: "Money & Stewardship", href: "/library?q=money" },
+  { label: "Strategy", href: "/library?q=strategy" },
+  { label: "Character", href: "/library?q=integrity" },
+  { label: "Growth", href: "/library?q=growth" },
 ];
 
-function matchesFilter(nugget: HomeNugget, filter: string) {
-  if (filter === "all") return true;
-  const haystack = `${nugget.topic} ${nugget.tag} ${nugget.title}`.toLowerCase();
-
-  if (filter === "finance") {
-    return /finance|money|steward|wealth|debt|invest/.test(haystack);
-  }
-
-  if (filter === "strategy") {
-    return /strategy|planning|vision|decision|execution/.test(haystack);
-  }
-
-  if (filter === "character") {
-    return /character|integrity|trust|honest|ethic/.test(haystack);
-  }
-
-  if (filter === "growth") {
-    return /growth|enterprise|entrepreneur|innovation|diligence/.test(haystack);
-  }
-
-  return haystack.includes(filter);
-}
-
 export default function VisitorHomeLibrary({ nuggets }: { nuggets: HomeNugget[] }) {
-  const [filter, setFilter] = useState("all");
   const [term, setTerm] = useState("");
 
   const visible = useMemo(() => {
     const query = term.trim().toLowerCase();
 
     return nuggets.filter((nugget) => {
-      const matchesTopic = matchesFilter(nugget, filter);
       const haystack = `${nugget.title} ${nugget.topic} ${nugget.tag} ${nugget.scriptureRef} ${nugget.keyPrinciple} ${nugget.marketplaceApplication}`.toLowerCase();
       const matchesSearch = !query || haystack.includes(query);
-      return matchesTopic && matchesSearch;
+      return matchesSearch;
     });
-  }, [filter, nuggets, term]);
+  }, [nuggets, term]);
 
   // Only nine cards are on this page. Typing narrows them at once, and Enter
   // (or the button) carries the same words to the Library, which searches
@@ -95,18 +75,13 @@ export default function VisitorHomeLibrary({ nuggets }: { nuggets: HomeNugget[] 
         </Link>
       </form>
 
-      <div className={styles.pills} role="group" aria-label="Filter by topic">
-        {filters.map((item) => (
-          <button
-            type="button"
-            key={item.value}
-            className={`${styles.pill} ${filter === item.value ? styles.pillSelected : ""}`}
-            onClick={() => setFilter(item.value)}
-          >
+      <nav className={styles.pills} aria-label="Browse the Library by theme">
+        {themes.map((item) => (
+          <Link key={item.label} href={item.href} className={styles.pill}>
             {item.label}
-          </button>
+          </Link>
         ))}
-      </div>
+      </nav>
 
       {visible.length > 0 ? (
         <div className={styles.cards} id="visitor-home-cards">
