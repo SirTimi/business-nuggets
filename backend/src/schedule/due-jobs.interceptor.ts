@@ -8,6 +8,7 @@ import {
 
 import { NotificationsService } from "../notifications/notifications.service";
 import { MembershipService } from "../subscriptions/membership.service";
+import { RenewalsService } from "../payments/renewals.service";
 import { ScheduleService } from "./schedule.service";
 
 /*
@@ -30,6 +31,7 @@ export class DueJobsInterceptor implements NestInterceptor {
     private readonly scheduleService: ScheduleService,
     private readonly notificationsService: NotificationsService,
     private readonly membershipService: MembershipService,
+    private readonly renewalsService: RenewalsService,
   ) {}
 
   intercept(_context: ExecutionContext, next: CallHandler) {
@@ -47,6 +49,8 @@ export class DueJobsInterceptor implements NestInterceptor {
       ["scheduled campaigns", () => this.notificationsService.processDueCampaigns()],
       // Memberships that ended, or moved to a queued plan, while nobody was on the site.
       ["memberships due a refresh", async () => { await this.membershipService.refreshDueMembers(); }],
+      // Renewal reminders and automatic renewals whose day has come.
+      ["renewals", async () => { await this.renewalsService.processDueRenewals(); }],
     ] as const) {
       void Promise.resolve()
         .then(run)

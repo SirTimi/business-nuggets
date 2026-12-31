@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2af9c24eb8e09231ccf887c2b5a28447de95b3c80923604a324ccbb38e18c225'>;
+  StorageHashBase<'47b598d19caeea9007d7991a89413918115ee822c967f6a3421dd132fe0d1636'>;
 export type ExecutionHash =
   ExecutionHashBase<'c3b6675d6b718f99391cba12df45076eaa712c6a00461fe8648f8471ed534615'>;
 export type ProfileHash =
@@ -274,6 +274,10 @@ export type FieldOutputTypes = {
     };
     readonly BillingTransaction: {
       readonly amountCents: CodecTypes['pg/int4@1']['output'];
+      readonly authorizationCode: CodecTypes['pg/text@1']['output'] | null;
+      readonly authorizationEmail: CodecTypes['pg/text@1']['output'] | null;
+      readonly autoRenew: CodecTypes['pg/bool@1']['output'];
+      readonly cardLabel: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
@@ -515,6 +519,7 @@ export type FieldOutputTypes = {
       readonly membershipTier: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
       readonly passwordHash: CodecTypes['pg/text@1']['output'];
+      readonly renewalNoticeKey: CodecTypes['pg/text@1']['output'] | null;
       readonly role: CodecTypes['pg/text@1']['output'];
       readonly subscriptionExpiresAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly subscriptionPlan: CodecTypes['pg/text@1']['output'];
@@ -595,6 +600,10 @@ export type FieldInputTypes = {
     };
     readonly BillingTransaction: {
       readonly amountCents: CodecTypes['pg/int4@1']['input'];
+      readonly authorizationCode: CodecTypes['pg/text@1']['input'] | null;
+      readonly authorizationEmail: CodecTypes['pg/text@1']['input'] | null;
+      readonly autoRenew: CodecTypes['pg/bool@1']['input'];
+      readonly cardLabel: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
@@ -836,6 +845,7 @@ export type FieldInputTypes = {
       readonly membershipTier: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
       readonly passwordHash: CodecTypes['pg/text@1']['input'];
+      readonly renewalNoticeKey: CodecTypes['pg/text@1']['input'] | null;
       readonly role: CodecTypes['pg/text@1']['input'];
       readonly subscriptionExpiresAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly subscriptionPlan: CodecTypes['pg/text@1']['input'];
@@ -916,6 +926,10 @@ export type StorageColumnTypes = {
     };
     readonly BillingTransaction: {
       readonly amountCents: CodecTypes['pg/int4@1']['output'];
+      readonly authorizationCode: CodecTypes['pg/text@1']['output'] | null;
+      readonly authorizationEmail: CodecTypes['pg/text@1']['output'] | null;
+      readonly autoRenew: CodecTypes['pg/bool@1']['output'];
+      readonly cardLabel: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
@@ -1157,6 +1171,7 @@ export type StorageColumnTypes = {
       readonly membershipTier: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
       readonly passwordHash: CodecTypes['pg/text@1']['output'];
+      readonly renewalNoticeKey: CodecTypes['pg/text@1']['output'] | null;
       readonly role: CodecTypes['pg/text@1']['output'];
       readonly subscriptionExpiresAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly subscriptionPlan: CodecTypes['pg/text@1']['output'];
@@ -1237,6 +1252,10 @@ export type StorageColumnInputTypes = {
     };
     readonly BillingTransaction: {
       readonly amountCents: CodecTypes['pg/int4@1']['input'];
+      readonly authorizationCode: CodecTypes['pg/text@1']['input'] | null;
+      readonly authorizationEmail: CodecTypes['pg/text@1']['input'] | null;
+      readonly autoRenew: CodecTypes['pg/bool@1']['input'];
+      readonly cardLabel: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
@@ -1478,6 +1497,7 @@ export type StorageColumnInputTypes = {
       readonly membershipTier: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
       readonly passwordHash: CodecTypes['pg/text@1']['input'];
+      readonly renewalNoticeKey: CodecTypes['pg/text@1']['input'] | null;
       readonly role: CodecTypes['pg/text@1']['input'];
       readonly subscriptionExpiresAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly subscriptionPlan: CodecTypes['pg/text@1']['input'];
@@ -1561,6 +1581,10 @@ export namespace Models {
   };
   export type public_BillingTransaction = {
     amountCents: CodecTypes['pg/int4@1']['output'];
+    authorizationCode: CodecTypes['pg/text@1']['output'] | null;
+    authorizationEmail: CodecTypes['pg/text@1']['output'] | null;
+    autoRenew: CodecTypes['pg/bool@1']['output'];
+    cardLabel: CodecTypes['pg/text@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     currency: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/int4@1']['output'];
@@ -1838,6 +1862,7 @@ export namespace Models {
     membershipTier: CodecTypes['pg/text@1']['output'];
     name: CodecTypes['pg/text@1']['output'];
     passwordHash: CodecTypes['pg/text@1']['output'];
+    renewalNoticeKey: CodecTypes['pg/text@1']['output'] | null;
     role: CodecTypes['pg/text@1']['output'];
     subscriptionExpiresAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
     subscriptionPlan: CodecTypes['pg/text@1']['output'];
@@ -2287,6 +2312,34 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly authorizationCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly authorizationEmail: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly autoRenew: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly cardLabel: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly createdAt: {
@@ -4200,6 +4253,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly renewalNoticeKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly role: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -4850,6 +4909,22 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly authorizationCode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly authorizationEmail: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly autoRenew: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly cardLabel: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -4914,6 +4989,10 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly amountCents: { readonly column: 'amountCents' };
+                readonly authorizationCode: { readonly column: 'authorizationCode' };
+                readonly authorizationEmail: { readonly column: 'authorizationEmail' };
+                readonly autoRenew: { readonly column: 'autoRenew' };
+                readonly cardLabel: { readonly column: 'cardLabel' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
                 readonly id: { readonly column: 'id' };
@@ -6359,6 +6438,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly renewalNoticeKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly role: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -6525,6 +6608,7 @@ type ContractBase = Omit<
                 readonly membershipTier: { readonly column: 'membershipTier' };
                 readonly name: { readonly column: 'name' };
                 readonly passwordHash: { readonly column: 'passwordHash' };
+                readonly renewalNoticeKey: { readonly column: 'renewalNoticeKey' };
                 readonly role: { readonly column: 'role' };
                 readonly subscriptionExpiresAt: { readonly column: 'subscriptionExpiresAt' };
                 readonly subscriptionPlan: { readonly column: 'subscriptionPlan' };

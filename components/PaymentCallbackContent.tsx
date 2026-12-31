@@ -106,7 +106,12 @@ export default function PaymentCallbackContent() {
         setStatus("success");
         setMessage(topUpPayment
           ? "Payment verified. Your Top-up Nugget credits are now in your account. Each credit expires 3 months after purchase. Unused credits carry over when you renew or upgrade."
-          : "Payment verified. Your Premium subscription is active.");
+          : "Payment verified. Your Premium subscription is active." +
+            (data?.autoRenew?.enabled
+              ? ` Automatic renewal is on: ${data.autoRenew.cardLabel || "your card"} will be charged the day before your plan ends. You can turn it off on your membership page.`
+              : data?.autoRenew?.requested
+                ? " Automatic renewal could not be set up, because this payment method cannot be charged again without you. We will remind you before your plan ends."
+                : ""));
       } catch (error) {
         if (!mounted) {
           return;

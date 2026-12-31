@@ -21,7 +21,9 @@ const orm = db.orm.public;
 
 const topups = new TopUpsService();
 const membership = new MembershipService(topups);
-const payments = new PaymentsService(new SubscriptionsService(), topups, membership);
+// Receipts and notices are covered by payments/renewals.db.spec.ts; here they go nowhere.
+const silent = new Proxy({}, { get: () => async () => undefined }) as any;
+const payments = new PaymentsService(new SubscriptionsService(), topups, membership, silent);
 
 /** What the stand-in Paystack will say about each reference when asked to verify it. */
 const paystack = new Map<string, { status: string; amount: number; currency: string; paid_at: string }>();
