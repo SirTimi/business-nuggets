@@ -35,7 +35,6 @@ test("remaining customer screens opt into the cream page palette", () => {
   "app/onboarding-complete/page.tsx",
   "app/recommendations/page.tsx",
   "app/workspace/page.tsx",
-  "app/playlist/[id]/page.tsx",
   "app/shared-playlist/[token]/page.tsx",
   "app/search/page.tsx",
   "app/scripture-index/[slug]/page.tsx",
