@@ -11,30 +11,12 @@ type SavedPage = UpdateLegalPageDto & { isCustom?: boolean; updatedAt?: string }
 /** All pages use the existing LegalPage table; no new table is created. */
 @Injectable()
 export class LegalPagesService {
-  private tableReady?: Promise<void>;
-
-  private ensureTable() {
-    if (!this.tableReady) {
-      this.tableReady = db.runtime().execute(db.raw.sql`
-        CREATE TABLE IF NOT EXISTS "LegalPage" (
-          "slug" text PRIMARY KEY,
-          "content" text NOT NULL,
-          "updatedAt" timestamptz NOT NULL DEFAULT now()
-        )
-      `.affectedCount().build()).then(() => undefined).catch(error => {
-        this.tableReady = undefined;
-        throw error;
-      });
-    }
-    return this.tableReady;
-  }
 
   private validateSlug(slug: string) {
     if (!validSlug.test(slug) || slug.length > 80) throw new NotFoundException('Site page not found');
   }
 
   private async getStored(slug: string): Promise<SavedPage | null> {
-    await this.ensureTable();
     const rows = await db.runtime().query(db.raw.sql`
       SELECT "content", "updatedAt"::text AS "updatedAt"
       FROM "LegalPage" WHERE "slug" = ${slug}
@@ -60,7 +42,6 @@ export class LegalPagesService {
   }
 
   private async getAllRecords(): Promise<PageRecord[]> {
-    await this.ensureTable();
     return db.runtime().query(db.raw.sql`
       SELECT "slug", "content", "updatedAt"::text AS "updatedAt"
       FROM "LegalPage" ORDER BY "slug"
@@ -131,7 +112,6 @@ export class LegalPagesService {
     if (protectedPages.has(slug)) throw new ConflictException('This page already exists.');
     this.checkSections(input);
     const content = this.serialize(input, null, true);
-    await this.ensureTable();
     const inserted = await db.runtime().query(db.raw.sql`
       INSERT INTO "LegalPage" ("slug", "content", "updatedAt")
       VALUES (${slug}, ${content}, now())
@@ -147,7 +127,6 @@ export class LegalPagesService {
     const isCustom = !protectedPages.has(slug);
     this.checkSections(data);
     const content = this.serialize(data, previous, isCustom);
-    await this.ensureTable();
     await db.runtime().execute(db.raw.sql`
       INSERT INTO "LegalPage" ("slug", "content", "updatedAt")
       VALUES (${slug}, ${content}, now())

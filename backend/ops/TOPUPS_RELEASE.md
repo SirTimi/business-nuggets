@@ -17,12 +17,11 @@ not delete or rewrite existing member subscriptions, Nugget grants or payments.
 
 ## Pre-deployment actions
 1. Take a verified, restorable production database backup.
-2. Apply `backend/ops/sql/20261123_topups.sql` to **staging**, then run a
-   least-privilege smoke test for CRUD, reads and lot sequence usage.
-   The backend only checks that these tables exist; it deliberately does not
-   issue CREATE TABLE from customer requests. Set up schema with a migration role.
-3. Ensure the runtime DB role has SELECT/INSERT/UPDATE on the new tables and
-   USAGE/SELECT on `NuggetTopUpCreditLot_id_seq`.
+2. The Top-up tables are part of the migration set (migration
+   `adopt_runtime_tables`): the deploy creates them where they are missing and
+   checks their shape. There is no SQL file to apply by hand.
+3. The deploy also gives the runtime DB role access to tables a migration
+   creates (`ops/runtime-access.js`), and stops if that role cannot use a table.
 4. Create test bundles in Admin → Subscriptions → Top-ups. No real pricing is seeded; credit validity is fixed at three calendar months and is not configurable.
 5. Test Paystack end-to-end in test mode: callback and webhook, replay the same
    reference repeatedly, check one credit lot only, verify matching amount and

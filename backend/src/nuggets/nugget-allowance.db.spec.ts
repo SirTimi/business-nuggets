@@ -69,7 +69,6 @@ suite("monthly selection allowance (real database)", () => {
 
   beforeAll(async () => {
     // The first call creates the access tables, exactly as the running API does.
-    await (service as any).ensureAccessTables();
     await clear();
 
     for (let index = 1; index <= 12; index += 1) await orm.Nugget.create(nuggetRow(index) as never);

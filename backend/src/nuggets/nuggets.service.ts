@@ -95,51 +95,8 @@ export class NuggetsService {
     return publicPreviewIds(published);
   }
 
-  private accessTables?: Promise<void>;
-
-  private ensureAccessTables() {
-    if (!this.accessTables) {
-      this.accessTables = (async () => {
-        await db.runtime().execute(db.raw.sql`
-          CREATE TABLE IF NOT EXISTS "SubscriptionAccessPolicy" (
-            "planSlug" text PRIMARY KEY,
-            "maxNuggets" integer NOT NULL DEFAULT 1 CHECK ("maxNuggets" >= 1),
-            "accessDurationHours" integer NOT NULL DEFAULT 24 CHECK ("accessDurationHours" BETWEEN 1 AND 8760),
-            "quotaWindowHours" integer NOT NULL DEFAULT 24 CHECK ("quotaWindowHours" BETWEEN 1 AND 8760),
-            "updatedAt" timestamptz NOT NULL DEFAULT NOW()
-          )
-        `.affectedCount().build());
-        await db.runtime().execute(db.raw.sql`
-          CREATE TABLE IF NOT EXISTS "NuggetAccessSession" (
-            "userId" integer PRIMARY KEY,
-            "startedAt" timestamptz NOT NULL,
-            "expiresAt" timestamptz NOT NULL
-          )
-        `.affectedCount().build());
-        await db.runtime().execute(db.raw.sql`
-          CREATE TABLE IF NOT EXISTS "NuggetAccessGrant" (
-            "id" bigserial PRIMARY KEY,
-            "userId" integer NOT NULL,
-            "nuggetId" text NOT NULL,
-            "openedAt" timestamptz NOT NULL DEFAULT NOW(),
-            "expiresAt" timestamptz NOT NULL,
-            UNIQUE ("userId", "nuggetId")
-          )
-        `.affectedCount().build());
-        await db.runtime().execute(db.raw.sql`
-          CREATE INDEX IF NOT EXISTS "NuggetAccessGrant_user_opened_idx"
-          ON "NuggetAccessGrant" ("userId", "openedAt")
-        `.affectedCount().build());
-      })().catch(error => {
-        this.accessTables = undefined;
-        throw error;
-      });
-    }
-    return this.accessTables;
-  }
 
   private async getAccessContext(userId: number) {
-    await this.ensureAccessTables();
     const user = await db.orm.public.User.where({ id: userId }).first();
     if (!user) throw new ForbiddenException("A valid account is required to open this nugget.");
 
@@ -200,7 +157,6 @@ export class NuggetsService {
   }
 
   private async getUserGrants(userId: number) {
-    await this.ensureAccessTables();
     return db.runtime().query(db.raw.sql`
       SELECT "nuggetId", "openedAt", "expiresAt"
       FROM "NuggetAccessGrant"
@@ -213,7 +169,6 @@ export class NuggetsService {
   }
 
   private async getUserAccessSession(userId: number) {
-    await this.ensureAccessTables();
     const rows = await db.runtime().query(db.raw.sql`
       SELECT "startedAt", "expiresAt"
       FROM "NuggetAccessSession"

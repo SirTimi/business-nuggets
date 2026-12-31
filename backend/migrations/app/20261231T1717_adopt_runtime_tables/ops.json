@@ -1,0 +1,1691 @@
+[
+  {
+    "id": "table.AdminRolePermission",
+    "label": "Create table \"AdminRolePermission\"",
+    "summary": "Creates table \"AdminRolePermission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AdminRolePermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminRolePermission\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AdminRolePermission\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AdminRolePermission\"",
+        "sql": "CREATE TABLE \"public\".\"AdminRolePermission\" (\n  \"enabled\" bool NOT NULL,\n  \"permission\" text NOT NULL,\n  \"role\" text NOT NULL,\n  \"updatedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"role\", \"permission\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminRolePermission\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AdminRolePermission\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.CommentReport",
+    "label": "Create table \"CommentReport\"",
+    "summary": "Creates table \"CommentReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CommentReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CommentReport\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CommentReport\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CommentReport\"",
+        "sql": "CREATE TABLE \"public\".\"CommentReport\" (\n  \"commentId\" int4 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"commentId\", \"userId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CommentReport\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CommentReport\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.LegalPage",
+    "label": "Create table \"LegalPage\"",
+    "summary": "Creates table \"LegalPage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "LegalPage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"LegalPage\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LegalPage\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"LegalPage\"",
+        "sql": "CREATE TABLE \"public\".\"LegalPage\" (\n  \"content\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"updatedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"slug\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"LegalPage\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LegalPage\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.NuggetAccessGrant",
+    "label": "Create table \"NuggetAccessGrant\"",
+    "summary": "Creates table \"NuggetAccessGrant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NuggetAccessGrant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NuggetAccessGrant\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetAccessGrant\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NuggetAccessGrant\"",
+        "sql": "CREATE TABLE \"public\".\"NuggetAccessGrant\" (\n  \"expiresAt\" timestamptz NOT NULL,\n  \"id\" BIGSERIAL NOT NULL,\n  \"nuggetId\" text NOT NULL,\n  \"openedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NuggetAccessGrant\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetAccessGrant\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.NuggetAccessSession",
+    "label": "Create table \"NuggetAccessSession\"",
+    "summary": "Creates table \"NuggetAccessSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NuggetAccessSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NuggetAccessSession\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetAccessSession\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NuggetAccessSession\"",
+        "sql": "CREATE TABLE \"public\".\"NuggetAccessSession\" (\n  \"expiresAt\" timestamptz NOT NULL,\n  \"startedAt\" timestamptz NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"userId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NuggetAccessSession\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetAccessSession\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.NuggetCollection",
+    "label": "Create table \"NuggetCollection\"",
+    "summary": "Creates table \"NuggetCollection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NuggetCollection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NuggetCollection\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetCollection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NuggetCollection\"",
+        "sql": "CREATE TABLE \"public\".\"NuggetCollection\" (\n  \"content\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"updatedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NuggetCollection\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetCollection\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.NuggetTopUpBundle",
+    "label": "Create table \"NuggetTopUpBundle\"",
+    "summary": "Creates table \"NuggetTopUpBundle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NuggetTopUpBundle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NuggetTopUpBundle\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpBundle\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NuggetTopUpBundle\"",
+        "sql": "CREATE TABLE \"public\".\"NuggetTopUpBundle\" (\n  \"active\" bool DEFAULT true NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"credits\" int4 NOT NULL,\n  \"currency\" text DEFAULT 'USD' NOT NULL,\n  \"name\" text NOT NULL,\n  \"priceCents\" int4 NOT NULL,\n  \"slug\" text NOT NULL,\n  \"updatedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"validityDays\" int4 DEFAULT 90 NOT NULL,\n  PRIMARY KEY (\"slug\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NuggetTopUpBundle\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpBundle\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.NuggetTopUpCreditLot",
+    "label": "Create table \"NuggetTopUpCreditLot\"",
+    "summary": "Creates table \"NuggetTopUpCreditLot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NuggetTopUpCreditLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NuggetTopUpCreditLot\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpCreditLot\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NuggetTopUpCreditLot\"",
+        "sql": "CREATE TABLE \"public\".\"NuggetTopUpCreditLot\" (\n  \"bundleSlug\" text NOT NULL,\n  \"id\" BIGSERIAL NOT NULL,\n  \"invalidatedAt\" timestamptz,\n  \"originalExpiresAt\" timestamptz NOT NULL,\n  \"purchasedAt\" timestamptz NOT NULL,\n  \"reference\" text NOT NULL,\n  \"remainingCredits\" int4 NOT NULL,\n  \"totalCredits\" int4 NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NuggetTopUpCreditLot\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpCreditLot\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.NuggetTopUpOrder",
+    "label": "Create table \"NuggetTopUpOrder\"",
+    "summary": "Creates table \"NuggetTopUpOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NuggetTopUpOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NuggetTopUpOrder\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpOrder\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NuggetTopUpOrder\"",
+        "sql": "CREATE TABLE \"public\".\"NuggetTopUpOrder\" (\n  \"amountCents\" int4 NOT NULL,\n  \"bundleSlug\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"credits\" int4 NOT NULL,\n  \"currency\" text NOT NULL,\n  \"reference\" text NOT NULL,\n  \"userId\" int4 NOT NULL,\n  \"validityDays\" int4 DEFAULT 90 NOT NULL,\n  PRIMARY KEY (\"reference\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NuggetTopUpOrder\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpOrder\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.NuggetTopUpRedemption",
+    "label": "Create table \"NuggetTopUpRedemption\"",
+    "summary": "Creates table \"NuggetTopUpRedemption\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "NuggetTopUpRedemption"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NuggetTopUpRedemption\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpRedemption\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NuggetTopUpRedemption\"",
+        "sql": "CREATE TABLE \"public\".\"NuggetTopUpRedemption\" (\n  \"nuggetId\" text NOT NULL,\n  \"redeemedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"userId\", \"nuggetId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NuggetTopUpRedemption\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpRedemption\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.ScriptureVerse",
+    "label": "Create table \"ScriptureVerse\"",
+    "summary": "Creates table \"ScriptureVerse\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ScriptureVerse"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ScriptureVerse\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ScriptureVerse\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ScriptureVerse\"",
+        "sql": "CREATE TABLE \"public\".\"ScriptureVerse\" (\n  \"book\" text NOT NULL,\n  \"chapter\" int4 NOT NULL,\n  \"text\" text NOT NULL,\n  \"translation\" text NOT NULL,\n  \"verse\" int4 NOT NULL,\n  PRIMARY KEY (\"book\", \"chapter\", \"verse\", \"translation\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ScriptureVerse\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ScriptureVerse\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.SiteBranding",
+    "label": "Create table \"SiteBranding\"",
+    "summary": "Creates table \"SiteBranding\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SiteBranding"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SiteBranding\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SiteBranding\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SiteBranding\"",
+        "sql": "CREATE TABLE \"public\".\"SiteBranding\" (\n  \"content\" text NOT NULL,\n  \"id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SiteBranding\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SiteBranding\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.SubscriptionAccessPolicy",
+    "label": "Create table \"SubscriptionAccessPolicy\"",
+    "summary": "Creates table \"SubscriptionAccessPolicy\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SubscriptionAccessPolicy"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SubscriptionAccessPolicy\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SubscriptionAccessPolicy\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SubscriptionAccessPolicy\"",
+        "sql": "CREATE TABLE \"public\".\"SubscriptionAccessPolicy\" (\n  \"accessDurationHours\" int4 DEFAULT 24 NOT NULL,\n  \"maxNuggets\" int4 DEFAULT 1 NOT NULL,\n  \"planSlug\" text NOT NULL,\n  \"quotaWindowHours\" int4 DEFAULT 24 NOT NULL,\n  \"updatedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"planSlug\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SubscriptionAccessPolicy\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SubscriptionAccessPolicy\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.TopicCover",
+    "label": "Create table \"TopicCover\"",
+    "summary": "Creates table \"TopicCover\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TopicCover"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TopicCover\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TopicCover\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TopicCover\"",
+        "sql": "CREATE TABLE \"public\".\"TopicCover\" (\n  \"image\" text NOT NULL,\n  \"topicId\" int4 NOT NULL,\n  PRIMARY KEY (\"topicId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TopicCover\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TopicCover\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Playlist.description",
+    "label": "Add column \"description\" to \"Playlist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "description",
+        "table": "Playlist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"description\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Playlist",
+          "description"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"description\"",
+        "sql": "ALTER TABLE \"public\".\"Playlist\" ADD COLUMN \"description\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"description\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Playlist",
+          "description"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Playlist.shareToken",
+    "label": "Add column \"shareToken\" to \"Playlist\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "shareToken",
+        "table": "Playlist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"shareToken\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Playlist",
+          "shareToken"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"shareToken\"",
+        "sql": "ALTER TABLE \"public\".\"Playlist\" ADD COLUMN \"shareToken\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"shareToken\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Playlist",
+          "shareToken"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.NuggetAccessGrant.NuggetAccessGrant_userId_nuggetId_key",
+    "label": "Add unique constraint on \"NuggetAccessGrant\" (userId, nuggetId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "NuggetAccessGrant_userId_nuggetId_key",
+        "table": "NuggetAccessGrant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NuggetAccessGrant_userId_nuggetId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetAccessGrant_userId_nuggetId_key",
+          "public",
+          "\"public\".\"NuggetAccessGrant\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"NuggetAccessGrant_userId_nuggetId_key\"",
+        "sql": "ALTER TABLE \"public\".\"NuggetAccessGrant\" ADD CONSTRAINT \"NuggetAccessGrant_userId_nuggetId_key\" UNIQUE (\"userId\", \"nuggetId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NuggetAccessGrant_userId_nuggetId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetAccessGrant_userId_nuggetId_key",
+          "public",
+          "\"public\".\"NuggetAccessGrant\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.NuggetCollection.NuggetCollection_slug_key",
+    "label": "Add unique constraint on \"NuggetCollection\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "NuggetCollection_slug_key",
+        "table": "NuggetCollection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NuggetCollection_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetCollection_slug_key",
+          "public",
+          "\"public\".\"NuggetCollection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"NuggetCollection_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"NuggetCollection\" ADD CONSTRAINT \"NuggetCollection_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NuggetCollection_slug_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetCollection_slug_key",
+          "public",
+          "\"public\".\"NuggetCollection\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.NuggetTopUpCreditLot.NuggetTopUpCreditLot_reference_key",
+    "label": "Add unique constraint on \"NuggetTopUpCreditLot\" (reference)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "NuggetTopUpCreditLot_reference_key",
+        "table": "NuggetTopUpCreditLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NuggetTopUpCreditLot_reference_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpCreditLot_reference_key",
+          "public",
+          "\"public\".\"NuggetTopUpCreditLot\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"NuggetTopUpCreditLot_reference_key\"",
+        "sql": "ALTER TABLE \"public\".\"NuggetTopUpCreditLot\" ADD CONSTRAINT \"NuggetTopUpCreditLot_reference_key\" UNIQUE (\"reference\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NuggetTopUpCreditLot_reference_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpCreditLot_reference_key",
+          "public",
+          "\"public\".\"NuggetTopUpCreditLot\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Playlist.Playlist_shareToken_key.adopt-index",
+    "label": "Turn the unique index \"Playlist_shareToken_key\" into a unique constraint",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Playlist_shareToken_key",
+        "table": "Playlist"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "adopt the unique index \"Playlist_shareToken_key\" as a constraint",
+        "sql": "ALTER TABLE \"public\".\"Playlist\" ADD CONSTRAINT \"Playlist_shareToken_key\" UNIQUE USING INDEX \"Playlist_shareToken_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "no unique index \"Playlist_shareToken_key\" is left without its constraint",
+        "sql": "SELECT (to_regclass('\"public\".\"Playlist_shareToken_key\"') IS NULL OR EXISTS (SELECT 1 FROM \"pg_constraint\" WHERE \"conname\" = 'Playlist_shareToken_key' AND \"conrelid\" = to_regclass('\"public\".\"Playlist\"'))) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "unique.Playlist.Playlist_shareToken_key",
+    "label": "Add unique constraint on \"Playlist\" (shareToken)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Playlist_shareToken_key",
+        "table": "Playlist"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Playlist_shareToken_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Playlist_shareToken_key",
+          "public",
+          "\"public\".\"Playlist\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Playlist_shareToken_key\"",
+        "sql": "ALTER TABLE \"public\".\"Playlist\" ADD CONSTRAINT \"Playlist_shareToken_key\" UNIQUE (\"shareToken\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Playlist_shareToken_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Playlist_shareToken_key",
+          "public",
+          "\"public\".\"Playlist\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CommentReport.CommentReport_commentId_idx_b5a4f615",
+    "label": "Create index \"CommentReport_commentId_idx_b5a4f615\" on \"CommentReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CommentReport_commentId_idx_b5a4f615",
+        "table": "CommentReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CommentReport_commentId_idx_b5a4f615\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CommentReport_commentId_idx_b5a4f615\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CommentReport_commentId_idx_b5a4f615\"",
+        "sql": "CREATE INDEX \"CommentReport_commentId_idx_b5a4f615\" ON \"public\".\"CommentReport\" (\"commentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CommentReport_commentId_idx_b5a4f615\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CommentReport_commentId_idx_b5a4f615\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CommentReport.CommentReport_userId_idx_a489d58a",
+    "label": "Create index \"CommentReport_userId_idx_a489d58a\" on \"CommentReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CommentReport_userId_idx_a489d58a",
+        "table": "CommentReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CommentReport_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CommentReport_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CommentReport_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"CommentReport_userId_idx_a489d58a\" ON \"public\".\"CommentReport\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CommentReport_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CommentReport_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NuggetAccessGrant.NuggetAccessGrant_user_opened_idx",
+    "label": "Create index \"NuggetAccessGrant_user_opened_idx\" on \"NuggetAccessGrant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NuggetAccessGrant_user_opened_idx",
+        "table": "NuggetAccessGrant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NuggetAccessGrant_user_opened_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetAccessGrant_user_opened_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NuggetAccessGrant_user_opened_idx\"",
+        "sql": "CREATE INDEX \"NuggetAccessGrant_user_opened_idx\" ON \"public\".\"NuggetAccessGrant\" (\"userId\", \"openedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NuggetAccessGrant_user_opened_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetAccessGrant_user_opened_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NuggetTopUpCreditLot.NuggetTopUpCreditLot_expiry_idx",
+    "label": "Create index \"NuggetTopUpCreditLot_expiry_idx\" on \"NuggetTopUpCreditLot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NuggetTopUpCreditLot_expiry_idx",
+        "table": "NuggetTopUpCreditLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NuggetTopUpCreditLot_expiry_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpCreditLot_expiry_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NuggetTopUpCreditLot_expiry_idx\"",
+        "sql": "CREATE INDEX \"NuggetTopUpCreditLot_expiry_idx\" ON \"public\".\"NuggetTopUpCreditLot\" (\"userId\", \"originalExpiresAt\", \"purchasedAt\", \"id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NuggetTopUpCreditLot_expiry_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpCreditLot_expiry_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NuggetTopUpCreditLot.NuggetTopUpCreditLot_user_idx",
+    "label": "Create index \"NuggetTopUpCreditLot_user_idx\" on \"NuggetTopUpCreditLot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NuggetTopUpCreditLot_user_idx",
+        "table": "NuggetTopUpCreditLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NuggetTopUpCreditLot_user_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpCreditLot_user_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NuggetTopUpCreditLot_user_idx\"",
+        "sql": "CREATE INDEX \"NuggetTopUpCreditLot_user_idx\" ON \"public\".\"NuggetTopUpCreditLot\" (\"userId\", \"purchasedAt\", \"id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NuggetTopUpCreditLot_user_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpCreditLot_user_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CommentReport.CommentReport_commentId_fkey",
+    "label": "Add foreign key \"CommentReport_commentId_fkey\" on \"CommentReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CommentReport_commentId_fkey",
+        "table": "CommentReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CommentReport_commentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CommentReport_commentId_fkey",
+          "public",
+          "\"public\".\"CommentReport\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CommentReport_commentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CommentReport\"\nADD CONSTRAINT \"CommentReport_commentId_fkey\"\nFOREIGN KEY (\"commentId\")\nREFERENCES \"public\".\"Comment\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CommentReport_commentId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CommentReport_commentId_fkey",
+          "public",
+          "\"public\".\"CommentReport\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CommentReport.CommentReport_userId_fkey",
+    "label": "Add foreign key \"CommentReport_userId_fkey\" on \"CommentReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CommentReport_userId_fkey",
+        "table": "CommentReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CommentReport_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CommentReport_userId_fkey",
+          "public",
+          "\"public\".\"CommentReport\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CommentReport_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CommentReport\"\nADD CONSTRAINT \"CommentReport_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CommentReport_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CommentReport_userId_fkey",
+          "public",
+          "\"public\".\"CommentReport\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TopicCover.TopicCover_topicId_fkey",
+    "label": "Add foreign key \"TopicCover_topicId_fkey\" on \"TopicCover\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TopicCover_topicId_fkey",
+        "table": "TopicCover"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TopicCover_topicId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TopicCover_topicId_fkey",
+          "public",
+          "\"public\".\"TopicCover\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TopicCover_topicId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TopicCover\"\nADD CONSTRAINT \"TopicCover_topicId_fkey\"\nFOREIGN KEY (\"topicId\")\nREFERENCES \"public\".\"Topic\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TopicCover_topicId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TopicCover_topicId_fkey",
+          "public",
+          "\"public\".\"TopicCover\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.SubscriptionAccessPolicy.SubscriptionAccessPolicy_maxNuggets_check",
+    "label": "Add check constraint \"SubscriptionAccessPolicy_maxNuggets_check\" on \"SubscriptionAccessPolicy\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "SubscriptionAccessPolicy_maxNuggets_check",
+        "table": "SubscriptionAccessPolicy"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SubscriptionAccessPolicy_maxNuggets_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SubscriptionAccessPolicy_maxNuggets_check",
+          "public",
+          "\"public\".\"SubscriptionAccessPolicy\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"SubscriptionAccessPolicy_maxNuggets_check\"",
+        "sql": "ALTER TABLE \"public\".\"SubscriptionAccessPolicy\" ADD CONSTRAINT \"SubscriptionAccessPolicy_maxNuggets_check\" CHECK (\"maxNuggets\" >= 1)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"SubscriptionAccessPolicy_maxNuggets_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SubscriptionAccessPolicy_maxNuggets_check",
+          "public",
+          "\"public\".\"SubscriptionAccessPolicy\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.SubscriptionAccessPolicy.SubscriptionAccessPolicy_accessDurationHours_check",
+    "label": "Add check constraint \"SubscriptionAccessPolicy_accessDurationHours_check\" on \"SubscriptionAccessPolicy\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "SubscriptionAccessPolicy_accessDurationHours_check",
+        "table": "SubscriptionAccessPolicy"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SubscriptionAccessPolicy_accessDurationHours_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SubscriptionAccessPolicy_accessDurationHours_check",
+          "public",
+          "\"public\".\"SubscriptionAccessPolicy\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"SubscriptionAccessPolicy_accessDurationHours_check\"",
+        "sql": "ALTER TABLE \"public\".\"SubscriptionAccessPolicy\" ADD CONSTRAINT \"SubscriptionAccessPolicy_accessDurationHours_check\" CHECK (\"accessDurationHours\" BETWEEN 1 AND 8760)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"SubscriptionAccessPolicy_accessDurationHours_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SubscriptionAccessPolicy_accessDurationHours_check",
+          "public",
+          "\"public\".\"SubscriptionAccessPolicy\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.SubscriptionAccessPolicy.SubscriptionAccessPolicy_quotaWindowHours_check",
+    "label": "Add check constraint \"SubscriptionAccessPolicy_quotaWindowHours_check\" on \"SubscriptionAccessPolicy\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "SubscriptionAccessPolicy_quotaWindowHours_check",
+        "table": "SubscriptionAccessPolicy"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SubscriptionAccessPolicy_quotaWindowHours_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SubscriptionAccessPolicy_quotaWindowHours_check",
+          "public",
+          "\"public\".\"SubscriptionAccessPolicy\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"SubscriptionAccessPolicy_quotaWindowHours_check\"",
+        "sql": "ALTER TABLE \"public\".\"SubscriptionAccessPolicy\" ADD CONSTRAINT \"SubscriptionAccessPolicy_quotaWindowHours_check\" CHECK (\"quotaWindowHours\" BETWEEN 1 AND 8760)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"SubscriptionAccessPolicy_quotaWindowHours_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SubscriptionAccessPolicy_quotaWindowHours_check",
+          "public",
+          "\"public\".\"SubscriptionAccessPolicy\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.SiteBranding.SiteBranding_id_check",
+    "label": "Add check constraint \"SiteBranding_id_check\" on \"SiteBranding\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "SiteBranding_id_check",
+        "table": "SiteBranding"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SiteBranding_id_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SiteBranding_id_check",
+          "public",
+          "\"public\".\"SiteBranding\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"SiteBranding_id_check\"",
+        "sql": "ALTER TABLE \"public\".\"SiteBranding\" ADD CONSTRAINT \"SiteBranding_id_check\" CHECK (\"id\" = 1)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"SiteBranding_id_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SiteBranding_id_check",
+          "public",
+          "\"public\".\"SiteBranding\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.NuggetTopUpBundle.NuggetTopUpBundle_credits_check",
+    "label": "Add check constraint \"NuggetTopUpBundle_credits_check\" on \"NuggetTopUpBundle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "NuggetTopUpBundle_credits_check",
+        "table": "NuggetTopUpBundle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NuggetTopUpBundle_credits_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpBundle_credits_check",
+          "public",
+          "\"public\".\"NuggetTopUpBundle\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"NuggetTopUpBundle_credits_check\"",
+        "sql": "ALTER TABLE \"public\".\"NuggetTopUpBundle\" ADD CONSTRAINT \"NuggetTopUpBundle_credits_check\" CHECK (\"credits\" BETWEEN 1 AND 10000)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NuggetTopUpBundle_credits_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpBundle_credits_check",
+          "public",
+          "\"public\".\"NuggetTopUpBundle\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.NuggetTopUpBundle.NuggetTopUpBundle_priceCents_check",
+    "label": "Add check constraint \"NuggetTopUpBundle_priceCents_check\" on \"NuggetTopUpBundle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "NuggetTopUpBundle_priceCents_check",
+        "table": "NuggetTopUpBundle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NuggetTopUpBundle_priceCents_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpBundle_priceCents_check",
+          "public",
+          "\"public\".\"NuggetTopUpBundle\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"NuggetTopUpBundle_priceCents_check\"",
+        "sql": "ALTER TABLE \"public\".\"NuggetTopUpBundle\" ADD CONSTRAINT \"NuggetTopUpBundle_priceCents_check\" CHECK (\"priceCents\" BETWEEN 1 AND 1000000000)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NuggetTopUpBundle_priceCents_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpBundle_priceCents_check",
+          "public",
+          "\"public\".\"NuggetTopUpBundle\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.NuggetTopUpBundle.NuggetTopUpBundle_validityDays_check",
+    "label": "Add check constraint \"NuggetTopUpBundle_validityDays_check\" on \"NuggetTopUpBundle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "NuggetTopUpBundle_validityDays_check",
+        "table": "NuggetTopUpBundle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NuggetTopUpBundle_validityDays_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpBundle_validityDays_check",
+          "public",
+          "\"public\".\"NuggetTopUpBundle\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"NuggetTopUpBundle_validityDays_check\"",
+        "sql": "ALTER TABLE \"public\".\"NuggetTopUpBundle\" ADD CONSTRAINT \"NuggetTopUpBundle_validityDays_check\" CHECK (\"validityDays\" BETWEEN 1 AND 3650)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NuggetTopUpBundle_validityDays_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpBundle_validityDays_check",
+          "public",
+          "\"public\".\"NuggetTopUpBundle\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.NuggetTopUpOrder.NuggetTopUpOrder_credits_check",
+    "label": "Add check constraint \"NuggetTopUpOrder_credits_check\" on \"NuggetTopUpOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "NuggetTopUpOrder_credits_check",
+        "table": "NuggetTopUpOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NuggetTopUpOrder_credits_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpOrder_credits_check",
+          "public",
+          "\"public\".\"NuggetTopUpOrder\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"NuggetTopUpOrder_credits_check\"",
+        "sql": "ALTER TABLE \"public\".\"NuggetTopUpOrder\" ADD CONSTRAINT \"NuggetTopUpOrder_credits_check\" CHECK (\"credits\" > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NuggetTopUpOrder_credits_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpOrder_credits_check",
+          "public",
+          "\"public\".\"NuggetTopUpOrder\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.NuggetTopUpOrder.NuggetTopUpOrder_amountCents_check",
+    "label": "Add check constraint \"NuggetTopUpOrder_amountCents_check\" on \"NuggetTopUpOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "NuggetTopUpOrder_amountCents_check",
+        "table": "NuggetTopUpOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NuggetTopUpOrder_amountCents_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpOrder_amountCents_check",
+          "public",
+          "\"public\".\"NuggetTopUpOrder\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"NuggetTopUpOrder_amountCents_check\"",
+        "sql": "ALTER TABLE \"public\".\"NuggetTopUpOrder\" ADD CONSTRAINT \"NuggetTopUpOrder_amountCents_check\" CHECK (\"amountCents\" > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NuggetTopUpOrder_amountCents_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpOrder_amountCents_check",
+          "public",
+          "\"public\".\"NuggetTopUpOrder\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.NuggetTopUpOrder.NuggetTopUpOrder_validityDays_check",
+    "label": "Add check constraint \"NuggetTopUpOrder_validityDays_check\" on \"NuggetTopUpOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "NuggetTopUpOrder_validityDays_check",
+        "table": "NuggetTopUpOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NuggetTopUpOrder_validityDays_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpOrder_validityDays_check",
+          "public",
+          "\"public\".\"NuggetTopUpOrder\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"NuggetTopUpOrder_validityDays_check\"",
+        "sql": "ALTER TABLE \"public\".\"NuggetTopUpOrder\" ADD CONSTRAINT \"NuggetTopUpOrder_validityDays_check\" CHECK (\"validityDays\" > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NuggetTopUpOrder_validityDays_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpOrder_validityDays_check",
+          "public",
+          "\"public\".\"NuggetTopUpOrder\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.NuggetTopUpCreditLot.NuggetTopUpCreditLot_totalCredits_check",
+    "label": "Add check constraint \"NuggetTopUpCreditLot_totalCredits_check\" on \"NuggetTopUpCreditLot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "NuggetTopUpCreditLot_totalCredits_check",
+        "table": "NuggetTopUpCreditLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NuggetTopUpCreditLot_totalCredits_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpCreditLot_totalCredits_check",
+          "public",
+          "\"public\".\"NuggetTopUpCreditLot\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"NuggetTopUpCreditLot_totalCredits_check\"",
+        "sql": "ALTER TABLE \"public\".\"NuggetTopUpCreditLot\" ADD CONSTRAINT \"NuggetTopUpCreditLot_totalCredits_check\" CHECK (\"totalCredits\" > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NuggetTopUpCreditLot_totalCredits_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpCreditLot_totalCredits_check",
+          "public",
+          "\"public\".\"NuggetTopUpCreditLot\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.NuggetTopUpCreditLot.NuggetTopUpCreditLot_remainingCredits_check",
+    "label": "Add check constraint \"NuggetTopUpCreditLot_remainingCredits_check\" on \"NuggetTopUpCreditLot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "NuggetTopUpCreditLot_remainingCredits_check",
+        "table": "NuggetTopUpCreditLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"NuggetTopUpCreditLot_remainingCredits_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpCreditLot_remainingCredits_check",
+          "public",
+          "\"public\".\"NuggetTopUpCreditLot\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"NuggetTopUpCreditLot_remainingCredits_check\"",
+        "sql": "ALTER TABLE \"public\".\"NuggetTopUpCreditLot\" ADD CONSTRAINT \"NuggetTopUpCreditLot_remainingCredits_check\" CHECK (\"remainingCredits\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"NuggetTopUpCreditLot_remainingCredits_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "NuggetTopUpCreditLot_remainingCredits_check",
+          "public",
+          "\"public\".\"NuggetTopUpCreditLot\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.NuggetTopUpCreditLot.NuggetTopUpCreditLot_available_idx",
+    "label": "Create index \"NuggetTopUpCreditLot_available_idx\" on \"NuggetTopUpCreditLot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "NuggetTopUpCreditLot_available_idx",
+        "table": "NuggetTopUpCreditLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NuggetTopUpCreditLot_available_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpCreditLot_available_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NuggetTopUpCreditLot_available_idx\"",
+        "sql": "CREATE INDEX \"NuggetTopUpCreditLot_available_idx\" ON \"public\".\"NuggetTopUpCreditLot\" (\"userId\", \"originalExpiresAt\", \"purchasedAt\", \"id\") WHERE (\"invalidatedAt\" IS NULL AND \"remainingCredits\" > 0)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NuggetTopUpCreditLot_available_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"NuggetTopUpCreditLot_available_idx\""
+        ]
+      }
+    ]
+  }
+]

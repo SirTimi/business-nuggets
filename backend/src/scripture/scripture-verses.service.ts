@@ -6,19 +6,7 @@ import { parseVerses, planVerseImport, type ScriptureVerse } from './verse-impor
 const rowShape = { book: 'pg/text@1', chapter: 'pg/int4@1', verse: 'pg/int4@1', translation: 'pg/text@1', text: 'pg/text@1' } as const;
 @Injectable()
 export class ScriptureVersesService {
-  private tableReady?: Promise<void>;
-  private ensureTable() {
-    if (!this.tableReady) this.tableReady = db.runtime().execute(db.raw.sql`
-      CREATE TABLE IF NOT EXISTS "ScriptureVerse" (
-        "book" text NOT NULL, "chapter" integer NOT NULL, "verse" integer NOT NULL,
-        "translation" text NOT NULL, "text" text NOT NULL,
-        PRIMARY KEY ("book", "chapter", "verse", "translation")
-      )
-    `.affectedCount().build()).then(() => undefined).catch(error => { this.tableReady = undefined; throw error; });
-    return this.tableReady;
-  }
   async counts() {
-    await this.ensureTable();
     return db.runtime().query(db.raw.sql`SELECT "book", count(*)::int AS "count" FROM "ScriptureVerse" GROUP BY "book"`.returnsRow({ book: 'pg/text@1', count: 'pg/int4@1' }).build());
   }
   async list(book?: string, requestedPage = '1') {
@@ -26,7 +14,6 @@ export class ScriptureVersesService {
     if (book && !name) throw new BadRequestException('Unknown Bible book.');
     const page = Number(requestedPage);
     if (!Number.isSafeInteger(page) || page < 1 || page > 100000) throw new BadRequestException('Page must be a positive whole number.');
-    await this.ensureTable();
     const offset = (page - 1) * 50;
     const counts = await this.counts();
     const total = counts.filter(row => !name || row.book === name).reduce((sum, row) => sum + row.count, 0);
@@ -37,7 +24,6 @@ export class ScriptureVersesService {
   }
   async import(csv: string, preview: boolean) {
     const incoming = parseVerses(csv);
-    await this.ensureTable();
     return db.transaction(async tx => {
       // Serialize verse imports so two concurrent files cannot bypass conflict checks.
       await tx.query(db.raw.sql`WITH locked AS (SELECT pg_advisory_xact_lock(313120)) SELECT 1::int AS "locked" FROM locked`.returnsRow({ locked: 'pg/int4@1' }).build());
