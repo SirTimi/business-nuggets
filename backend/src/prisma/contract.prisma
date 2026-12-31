@@ -254,6 +254,9 @@ model Topic {
 
   categoryId Int?
   category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  cover TopicCover?
+
   @@index([categoryId])
 
   createdAt TimestamptzString @default(now())
@@ -731,6 +734,13 @@ model ScriptureVerse {
 model TopicCover {
   topicId Int    @id
   image   String
+
+  // The cover goes when its topic is deleted.
+  topic Topic @relation(
+    fields: [topicId],
+    references: [id],
+    onDelete: Cascade
+  )
 }
 
 // A curated collection of Nuggets; "content" holds it as JSON.

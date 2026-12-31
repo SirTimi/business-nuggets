@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c19f3edf24d9f7c702d64d36444e064550ea3eea7a51aa64965abe69b0506e8b'>;
+  StorageHashBase<'3fce1281c3dc27e2a1242578738341a54f6846bdc32be9cc80a9c84472283837'>;
 export type ExecutionHash =
   ExecutionHashBase<'c3b6675d6b718f99391cba12df45076eaa712c6a00461fe8648f8471ed534615'>;
 export type ProfileHash =
@@ -2334,12 +2334,14 @@ export namespace Models {
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     visible: CodecTypes['pg/bool@1']['output'];
     category: public_Category | null;
-    readonly [RelationKeys]?: 'category';
+    cover: public_TopicCover | null;
+    readonly [RelationKeys]?: 'category' | 'cover';
   };
   export type public_TopicCover = {
     image: CodecTypes['pg/text@1']['output'];
     topicId: CodecTypes['pg/int4@1']['output'];
-    readonly [RelationKeys]?: never;
+    topic: public_Topic;
+    readonly [RelationKeys]?: 'topic';
   };
   export type public_User = {
     accountSettings: CodecTypes['pg/text@1']['output'] | null;
@@ -5288,7 +5290,20 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['topicId'] };
               uniques: readonly [];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TopicCover';
+                    readonly columns: readonly ['topicId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Topic';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly User: {
               columns: {
@@ -8098,6 +8113,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly cover: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TopicCover';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['topicId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Topic';
@@ -8126,7 +8153,20 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly topic: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Topic';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['topicId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'TopicCover';
               readonly namespaceId: 'public';

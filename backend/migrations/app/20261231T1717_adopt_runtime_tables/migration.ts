@@ -1,8 +1,8 @@
 #!/usr/bin/env -S node
+import type { Contract as End } from '../../snapshots/3fce1281c3dc27e2a1242578738341a54f6846bdc32be9cc80a9c84472283837/contract';
+import endContract from '../../snapshots/3fce1281c3dc27e2a1242578738341a54f6846bdc32be9cc80a9c84472283837/contract.json' with { type: 'json' };
 import type { Contract as Start } from '../../snapshots/47b598d19caeea9007d7991a89413918115ee822c967f6a3421dd132fe0d1636/contract';
 import startContract from '../../snapshots/47b598d19caeea9007d7991a89413918115ee822c967f6a3421dd132fe0d1636/contract.json' with { type: 'json' };
-import type { Contract as End } from '../../snapshots/c19f3edf24d9f7c702d64d36444e064550ea3eea7a51aa64965abe69b0506e8b/contract';
-import endContract from '../../snapshots/c19f3edf24d9f7c702d64d36444e064550ea3eea7a51aa64965abe69b0506e8b/contract.json' with { type: 'json' };
 import { Migration, MigrationCLI, col, fn, lit, primaryKey } from '@prisma/orm-postgres/migration';
 
 export default class M extends Migration<Start, End> {
@@ -372,6 +372,16 @@ export default class M extends Migration<Start, End> {
           name: 'CommentReport_userId_fkey',
           columns: ['userId'],
           references: { schema: 'public', table: 'User', columns: ['id'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'TopicCover',
+        foreignKey: {
+          name: 'TopicCover_topicId_fkey',
+          columns: ['topicId'],
+          references: { schema: 'public', table: 'Topic', columns: ['id'] },
           onDelete: 'cascade',
         },
       }),
