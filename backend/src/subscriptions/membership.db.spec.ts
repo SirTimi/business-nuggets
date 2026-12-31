@@ -193,33 +193,44 @@ suite("memberships (real database)", () => {
 
   it("the minute check moves members on when their time comes: grace, then expired and free", async () => {
     const ended = await member("ended");
-    await paid(ended, MONTHLY, 32, { periodMonths: 1 });
-    // The row still says what it said on the day of payment.
-    await orm.User.where({ id: ended }).update({ membershipTier: "premium", subscriptionPlan: MONTHLY, subscriptionStatus: "active", subscriptionExpiresAt: iso(-1), subscriptionRecheckAt: iso(-1) });
+    await paid(ended, MONTHLY, 40, { periodMonths: 1 });
+    await membership.refreshMember(ended, Date.now() - 39 * DAY);
+    const endedOn = Date.parse((await row(ended)).subscriptionExpiresAt!);
+    // The row says what it said while the plan was running.
+    expect(await row(ended)).toMatchObject({ membershipTier: "premium", subscriptionPlan: MONTHLY, subscriptionStatus: "active" });
 
     const longGone = await member("longgone");
-    await paid(longGone, MONTHLY, 90, { periodMonths: 1 });
+    await paid(longGone, MONTHLY, 120, { periodMonths: 1 });
     // A member from before the recheck time was recorded: no recheck time at all.
-    await orm.User.where({ id: longGone }).update({ membershipTier: "premium", subscriptionPlan: MONTHLY, subscriptionStatus: "active", subscriptionExpiresAt: iso(-59) });
+    await orm.User.where({ id: longGone }).update({ membershipTier: "premium", subscriptionPlan: MONTHLY, subscriptionStatus: "active", subscriptionExpiresAt: iso(-89) });
 
     const current = await member("current");
     await buy(current, MONTHLY);
     const untouched = await row(current);
 
-    expect(await membership.refreshDueMembers()).toBeGreaterThanOrEqual(2);
+    // The check runs a day after the first member's plan ended. (A moment is
+    // passed in, so the test does not depend on how long this month is.)
+    const moment = endedOn + DAY;
+    expect(await membership.refreshDueMembers(moment)).toBeGreaterThanOrEqual(2);
 
-    expect(await row(ended)).toMatchObject({ subscriptionStatus: "grace", membershipTier: "premium", subscriptionPlan: MONTHLY });
-    expect([1, 2, 3]).toContain(daysFromNow((await row(ended)).subscriptionRecheckAt));
+    const inGrace = await row(ended);
+    expect(inGrace).toMatchObject({ subscriptionStatus: "grace", membershipTier: "premium", subscriptionPlan: MONTHLY });
+    // Next look: when the three days of grace are over.
+    expect(Date.parse(inGrace.subscriptionRecheckAt!) - endedOn).toBe(3 * DAY);
     expect(await row(longGone)).toMatchObject({ subscriptionStatus: "expired", membershipTier: "free", subscriptionPlan: "free", subscriptionRecheckAt: null });
     // A member whose time has not come is left alone.
     expect(await row(current)).toMatchObject({ subscriptionStatus: "active", subscriptionRecheckAt: untouched.subscriptionRecheckAt });
 
-    // Nothing is due any more, so a second run finds none of these.
+    // Nothing is due any more at that moment, so a second run finds none of these.
     const due = await db.runtime().query(db.raw.sql`
       SELECT COUNT(*)::int AS "total" FROM "User"
-      WHERE "email" LIKE ${`${PREFIX}%`} AND ("subscriptionRecheckAt" <= NOW() OR ("subscriptionRecheckAt" IS NULL AND "subscriptionExpiresAt" IS NOT NULL AND "subscriptionStatus" IN ('active', 'grace')))
+      WHERE "email" LIKE ${`${PREFIX}%`} AND ("subscriptionRecheckAt" <= ${new Date(moment).toISOString()}::timestamptz OR ("subscriptionRecheckAt" IS NULL AND "subscriptionExpiresAt" IS NOT NULL AND "subscriptionStatus" IN ('active', 'grace')))
     `.returnsRow({ total: "pg/int4@1" }).build());
     expect(due[0].total).toBe(0);
+
+    // After the grace: expired and free.
+    await membership.refreshDueMembers(endedOn + 4 * DAY);
+    expect(await row(ended)).toMatchObject({ subscriptionStatus: "expired", membershipTier: "free", subscriptionPlan: "free", subscriptionRecheckAt: null });
   });
 
   it("a complimentary grant gives real access, stacks like a payment, and can be revoked", async () => {
