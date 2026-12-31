@@ -298,6 +298,69 @@ suite("memberships (real database)", () => {
     await expect(membership.withdraw(987654321, "refunded", "x")).rejects.toMatchObject({ status: 404 });
   });
 
+  it("a refunded payment cannot be confirmed back to paid, by the member or by a late Paystack event", async () => {
+    const id = await member("reconfirm");
+    const { reference } = await buy(id, MONTHLY);
+    const entry = (await orm.BillingTransaction.where({ providerReference: reference }).first())!;
+    await membership.withdraw(entry.id, "refunded", "Refunded by bank transfer");
+    expect(await row(id)).toMatchObject({ subscriptionStatus: "expired", membershipTier: "free" });
+
+    // Paystack still reports the original charge as successful.
+    await expect(payments.verifyPaymentForUser(id, reference)).rejects.toMatchObject({ status: 400 });
+    await webhook({ event: "charge.success", data: { reference } }).catch(() => undefined);
+
+    expect((await orm.BillingTransaction.where({ id: entry.id }).first())!.status).toBe("refunded");
+    expect(await row(id)).toMatchObject({ subscriptionStatus: "expired", membershipTier: "free", subscriptionPlan: "free" });
+  });
+
+  it("a refresh that was already under way cannot undo a refund recorded meanwhile", async () => {
+    const id = await member("stale");
+    const { reference } = await buy(id, MONTHLY);
+    const entry = (await orm.BillingTransaction.where({ providerReference: reference }).first())!;
+
+    // Another piece of work is in the middle of this member's membership.
+    const { Client } = require("pg");
+    const holder = new Client({ connectionString: process.env.DATABASE_URL });
+    await holder.connect();
+    await holder.query("BEGIN");
+    await holder.query("SELECT pg_advisory_xact_lock(4202, $1::int)", [id]);
+
+    try {
+      // The minute check starts for this member and has to wait its turn...
+      let finished = false;
+      const refresh = membership.refreshMember(id).then((result) => { finished = true; return result; });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(finished).toBe(false);
+
+      // ...and the payment is refunded before it gets going.
+      await orm.BillingTransaction.where({ id: entry.id }).update({ status: "refunded" });
+      await holder.query("COMMIT");
+      await refresh;
+    } finally {
+      await holder.query("ROLLBACK").catch(() => undefined);
+      await holder.end();
+    }
+
+    // It read the entries after waiting, so it saw the refund.
+    expect(await row(id)).toMatchObject({ subscriptionStatus: "expired", membershipTier: "free", subscriptionPlan: "free" });
+  });
+
+  it("refreshes of one member at the same time all agree, and do not hold up other members", async () => {
+    const first = await member("busy");
+    const second = await member("other");
+    await buy(first, MONTHLY);
+    await buy(second, ANNUAL);
+
+    const results = await Promise.all([
+      ...Array.from({ length: 8 }, () => membership.refreshMember(first)),
+      ...Array.from({ length: 8 }, () => membership.refreshMember(second)),
+    ]);
+
+    expect(new Set(results.slice(0, 8).map((result) => JSON.stringify(result))).size).toBe(1);
+    expect(await row(first)).toMatchObject({ subscriptionStatus: "active", subscriptionPlan: MONTHLY });
+    expect(await row(second)).toMatchObject({ subscriptionStatus: "active", subscriptionPlan: ANNUAL });
+  });
+
   it("unused Top-up credits survive a renewal and an upgrade; a refunded Top-up loses its unspent credits", async () => {
     const id = await member("credits");
     await buy(id, MONTHLY);

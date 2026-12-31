@@ -27,6 +27,16 @@ import { GRACE_MS, buildPeriods, membershipAt, monthsForCycle, type Membership, 
 /** Entries on the payments list that are not Paystack payments. */
 export const GRANT_PROVIDER = "grant";
 export const MAX_GRANT_MONTHS = 36;
+/** First key of the per-member lock held while a membership is worked out and stored. */
+const MEMBERSHIP_LOCK = 4202;
+
+type StoredMember = {
+  id: number;
+  membershipTier: string;
+  subscriptionPlan: string;
+  subscriptionStatus: string;
+  subscriptionExpiresAt: string | null;
+};
 
 type Transaction = Awaited<ReturnType<typeof db.orm.public.BillingTransaction.all>>[number];
 
@@ -38,13 +48,35 @@ export class MembershipService {
 
   /** Recomputes one member from their paid entries and stores the result. */
   async refreshMember(userId: number, now = Date.now()) {
-    const [user, transactions, plans] = await Promise.all([
-      db.orm.public.User.where({ id: userId }).first(),
-      db.orm.public.BillingTransaction.where({ userId }).all(),
-      db.orm.public.SubscriptionPlan.all(),
-    ]);
+    const plans = await db.orm.public.SubscriptionPlan.all();
 
-    if (!user) throw new NotFoundException("User not found.");
+    /*
+      One refresh at a time per member, and each reads the entries after it
+      has the lock. Without this, a refresh that read the entries just before
+      a refund could write its older answer after the refund's own refresh,
+      and hand the access back. Different members never wait on each other.
+    */
+    return db.transaction(async (tx) => {
+      await tx.execute(db.raw.sql`
+        SELECT pg_advisory_xact_lock(${MEMBERSHIP_LOCK}::int, ${userId}::int)
+      `.affectedCount().build());
+
+      const user = await tx.orm.public.User.where({ id: userId }).first();
+      if (!user) throw new NotFoundException("User not found.");
+      const transactions = await tx.orm.public.BillingTransaction.where({ userId }).all();
+
+      return this.settle(tx, user, transactions, plans, now);
+    });
+  }
+
+  private async settle(
+    tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+    user: StoredMember,
+    transactions: Array<{ planSlug: string; status: string; periodMonths: number | null; paidAt: string | null; createdAt: string }>,
+    plans: Array<{ slug: string; billingCycle: string }>,
+    now: number,
+  ) {
+    const userId = user.id;
 
     const cycleBySlug = new Map(plans.map((plan) => [plan.slug, plan.billingCycle]));
     const purchases: Purchase[] = [];
@@ -92,7 +124,7 @@ export class MembershipService {
       subscriptionRecheckAt: membership.recheckAt,
     };
 
-    await db.orm.public.User.where({ id: userId }).update(stored);
+    await tx.orm.public.User.where({ id: userId }).update(stored);
 
     return {
       membershipTier: stored.membershipTier,
