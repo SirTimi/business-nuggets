@@ -1311,6 +1311,54 @@ export function createOpenApiDocument() {
           responses: protectedResponses("Subscription plan created"),
         },
       },
+      "/admin/subscriptions/grants": {
+        post: {
+          tags: ["Admin - Subscriptions"],
+          summary: "Grant a member a paid plan for a number of months without a payment",
+          description: "Recorded on the payments list as an entry of 0 with provider \"grant\". It stacks, expires and has grace like a payment.",
+          security: bearerSecurity,
+          requestBody: jsonBody({
+            type: "object",
+            required: ["planSlug", "months", "note"],
+            properties: {
+              userId: { type: "integer", description: "The member, by id (or use email)" },
+              email: { type: "string", description: "The member, by email (or use userId)" },
+              planSlug: { type: "string" },
+              months: { type: "integer", minimum: 1, maximum: 36 },
+              note: { type: "string", description: "Why the member is given it" },
+            },
+          }),
+          responses: protectedResponses("The new entry and the member's membership"),
+        },
+      },
+      "/admin/subscriptions/transactions/{id}/refund": {
+        post: {
+          tags: ["Admin - Subscriptions"],
+          summary: "Mark a payment refunded: takes back what it gave (moves no money)",
+          security: bearerSecurity,
+          parameters: [pathParam("id", "integer")],
+          requestBody: jsonBody({
+            type: "object",
+            required: ["note"],
+            properties: { note: { type: "string", description: "The reason, shown on the payments list" } },
+          }),
+          responses: protectedResponses("The member's membership after the refund"),
+        },
+      },
+      "/admin/subscriptions/transactions/{id}/revoke": {
+        post: {
+          tags: ["Admin - Subscriptions"],
+          summary: "Revoke a complimentary grant",
+          security: bearerSecurity,
+          parameters: [pathParam("id", "integer")],
+          requestBody: jsonBody({
+            type: "object",
+            required: ["note"],
+            properties: { note: { type: "string", description: "The reason, shown on the payments list" } },
+          }),
+          responses: protectedResponses("The member's membership after the grant is taken back"),
+        },
+      },
       "/admin/subscriptions/plans/{id}": {
         patch: {
           tags: ["Admin - Subscriptions"],

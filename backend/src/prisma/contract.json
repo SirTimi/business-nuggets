@@ -511,10 +511,24 @@
                   "kind": "scalar"
                 }
               },
+              "note": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "paidAt": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "periodMonths": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -576,8 +590,14 @@
                 "id": {
                   "column": "id"
                 },
+                "note": {
+                  "column": "note"
+                },
                 "paidAt": {
                   "column": "paidAt"
+                },
+                "periodMonths": {
+                  "column": "periodMonths"
                 },
                 "planSlug": {
                   "column": "planSlug"
@@ -2892,6 +2912,13 @@
                   "kind": "scalar"
                 }
               },
+              "subscriptionRecheckAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
               "subscriptionStatus": {
                 "nullable": false,
                 "type": {
@@ -3124,6 +3151,9 @@
                 },
                 "subscriptionPlan": {
                   "column": "subscriptionPlan"
+                },
+                "subscriptionRecheckAt": {
+                  "column": "subscriptionRecheckAt"
                 },
                 "subscriptionStatus": {
                   "column": "subscriptionStatus"
@@ -3797,9 +3827,19 @@
                   },
                   "nullable": false
                 },
+                "note": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "paidAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "periodMonths": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
                   "nullable": true
                 },
                 "planSlug": {
@@ -5967,6 +6007,11 @@
                   },
                   "nullable": false
                 },
+                "subscriptionRecheckAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
                 "subscriptionStatus": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -6315,7 +6360,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2bc0c7698a29639c1f1f2a8985669d195bd17f2caaffb0755f915320f6f449a5"
+    "storageHash": "2af9c24eb8e09231ccf887c2b5a28447de95b3c80923604a324ccbb38e18c225"
   },
   "execution": {
     "executionHash": "c3b6675d6b718f99391cba12df45076eaa712c6a00461fe8648f8471ed534615",

@@ -6,6 +6,8 @@ import { importHierarchy } from "../imports/hierarchy-import";
 import { IMPORT_LIMIT } from "../imports/import-limits";
 import { ImportTicketDto, issueImportTicket } from "../imports/import-ticket";
 import { BulkContentDto } from "./dto/bulk-content.dto";
+import { MembershipService } from "../subscriptions/membership.service";
+import { GrantMembershipDto, WithdrawEntryDto } from "../subscriptions/dto/membership-admin.dto";
 import { bulkContent } from "./bulk-content";
 import { BadRequestException, ParseIntPipe, UploadedFile } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
@@ -79,6 +81,7 @@ export class AdminController {
     private readonly scheduleService: ScheduleService,
     private readonly usersService: UsersService,
     private readonly subscriptionsService: SubscriptionsService,
+    private readonly membershipService: MembershipService,
     private readonly topupsService: TopUpsService,
     private readonly moderationService: ModerationService,
     private readonly analyticsService: AnalyticsService,
@@ -519,6 +522,33 @@ export class AdminController {
   /* =========================================
      MODERATION
   ========================================= */
+
+  /*
+    Complimentary membership: a paid plan for a number of months with no
+    payment. The old "premium" switch on a member only changed a label and
+    gave no access; this is the way to give access.
+  */
+  @Post("subscriptions/grants")
+  @RequireAdminPermission("billing")
+  async grantMembership(@Body() input: GrantMembershipDto) {
+    const userId = input.userId ?? (input.email ? (await this.usersService.findByEmail(input.email))?.id : undefined);
+    if (!userId) throw new BadRequestException("No member was found. Give the member's id or the email address of their account.");
+    return this.membershipService.grant({ userId, planSlug: input.planSlug, months: input.months, note: input.note });
+  }
+
+  // A payment that was refunded: takes back what it gave.
+  @Post("subscriptions/transactions/:id/refund")
+  @RequireAdminPermission("billing")
+  markRefunded(@Param("id", ParseIntPipe) id: number, @Body() input: WithdrawEntryDto) {
+    return this.membershipService.withdraw(id, "refunded", input.note);
+  }
+
+  // A complimentary grant taken back.
+  @Post("subscriptions/transactions/:id/revoke")
+  @RequireAdminPermission("billing")
+  revokeGrant(@Param("id", ParseIntPipe) id: number, @Body() input: WithdrawEntryDto) {
+    return this.membershipService.withdraw(id, "revoked", input.note);
+  }
 
   @Get("subscriptions/topups")
   @RequireAdminPermission("billing")

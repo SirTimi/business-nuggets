@@ -15,6 +15,7 @@ import AdminShell from "@/components/admin/AdminShell";
 import { API_URL } from "@/lib/api";
 import { subscriptionPlanSlug } from "@/lib/subscription-plan-slug";
 import TopUpBundlesAdmin from "@/components/admin/TopUpBundlesAdmin";
+import { EntryAction, GrantMembershipForm } from "@/components/admin/MembershipActions";
 
 type SubscriptionPlan = {
   id: number;
@@ -55,6 +56,12 @@ type BillingTransaction = {
   currency: string;
 
   status: string;
+
+  // "paystack" for a payment, "grant" for a complimentary membership.
+  provider?: string | null;
+
+  // Why an admin granted, revoked or refunded it.
+  note?: string | null;
 
   createdAt: string;
 };
@@ -548,6 +555,8 @@ export default function AdminSubscriptionsPage() {
 
         {/* TRANSACTIONS */}
         {section === "payments" && (
+        <>
+        <GrantMembershipForm plans={plans} onDone={() => void loadSubscriptions()} />
 
         <section className="mt-5 overflow-hidden rounded-[10px] border border-white/10 bg-[#111111]">
           <div className="border-b border-white/[0.07] px-5 py-4">
@@ -578,6 +587,10 @@ export default function AdminSubscriptionsPage() {
 
                   <th className="px-4 py-3 font-medium">
                     Status
+                  </th>
+
+                  <th className="px-4 py-3 font-medium">
+                    Action
                   </th>
                 </tr>
               </thead>
@@ -616,10 +629,12 @@ export default function AdminSubscriptionsPage() {
                       </td>
 
                       <td className="px-4 py-4 text-[8px] text-white/40">
-                        {formatMoney(
-                          transaction.amountCents,
-                          transaction.currency,
-                        )}
+                        {transaction.provider === "grant"
+                          ? "Complimentary"
+                          : formatMoney(
+                              transaction.amountCents,
+                              transaction.currency,
+                            )}
                       </td>
 
                       <td className="px-4 py-4 text-[8px] text-white/35">
@@ -633,6 +648,18 @@ export default function AdminSubscriptionsPage() {
                           status={
                             transaction.status
                           }
+                        />
+                        {transaction.note && (
+                          <p className="mt-1 max-w-[200px] text-[7px] leading-3 text-white/30">
+                            {transaction.note}
+                          </p>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-4 align-top">
+                        <EntryAction
+                          entry={transaction}
+                          onDone={() => void loadSubscriptions()}
                         />
                       </td>
                     </tr>
@@ -659,7 +686,7 @@ export default function AdminSubscriptionsPage() {
               </div>
             )}
         </section>
-
+        </>
         )}
 
         {/* COMPACT PLAN MODAL */}

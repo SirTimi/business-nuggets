@@ -7,6 +7,7 @@ import {
 } from "@nestjs/common";
 
 import { NotificationsService } from "../notifications/notifications.service";
+import { MembershipService } from "../subscriptions/membership.service";
 import { ScheduleService } from "./schedule.service";
 
 /*
@@ -28,6 +29,7 @@ export class DueJobsInterceptor implements NestInterceptor {
   constructor(
     private readonly scheduleService: ScheduleService,
     private readonly notificationsService: NotificationsService,
+    private readonly membershipService: MembershipService,
   ) {}
 
   intercept(_context: ExecutionContext, next: CallHandler) {
@@ -35,7 +37,7 @@ export class DueJobsInterceptor implements NestInterceptor {
     return next.handle();
   }
 
-  /** Starts the two checks, at most once a minute. Returns whether it did. */
+  /** Starts the checks, at most once a minute. Returns whether it did. */
   startIfDue(now = Date.now()): boolean {
     if (now - this.lastStarted < 60_000) return false;
     this.lastStarted = now;
@@ -43,6 +45,8 @@ export class DueJobsInterceptor implements NestInterceptor {
     for (const [name, run] of [
       ["scheduled Nuggets", () => this.scheduleService.processDueSchedules()],
       ["scheduled campaigns", () => this.notificationsService.processDueCampaigns()],
+      // Memberships that ended, or moved to a queued plan, while nobody was on the site.
+      ["memberships due a refresh", async () => { await this.membershipService.refreshDueMembers(); }],
     ] as const) {
       void Promise.resolve()
         .then(run)

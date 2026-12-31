@@ -25,6 +25,11 @@ model User {
   subscriptionStatus    String @default("inactive")
   subscriptionExpiresAt TimestamptzString?
 
+  // The next moment the three fields above stop being true (the plan in
+  // force changes, the paid time ends, or the grace ends). The membership
+  // refresh job recomputes members whose time has come. Null: nothing is due.
+  subscriptionRecheckAt TimestamptzString?
+
   adminRole   String?
   twoFactorEnabled Boolean @default(false)
   twoFactorSecret  String?
@@ -351,6 +356,15 @@ model BillingTransaction {
   providerReference String? @unique
 
   paidAt            TimestamptzString?
+
+  // How many months this purchase bought, fixed at checkout. Editing a
+  // plan's billing cycle later must not change what earlier payments bought.
+  // Null on payments made before this column existed: the plan's cycle is
+  // used for those, as before.
+  periodMonths      Int?
+
+  // Why an admin granted, revoked or refunded this entry.
+  note              String?
 
   createdAt         TimestamptzString @default(now())
   updatedAt         temporal.updatedAtString()

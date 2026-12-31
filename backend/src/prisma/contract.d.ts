@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2bc0c7698a29639c1f1f2a8985669d195bd17f2caaffb0755f915320f6f449a5'>;
+  StorageHashBase<'2af9c24eb8e09231ccf887c2b5a28447de95b3c80923604a324ccbb38e18c225'>;
 export type ExecutionHash =
   ExecutionHashBase<'c3b6675d6b718f99391cba12df45076eaa712c6a00461fe8648f8471ed534615'>;
 export type ProfileHash =
@@ -277,7 +277,9 @@ export type FieldOutputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly note: CodecTypes['pg/text@1']['output'] | null;
       readonly paidAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly periodMonths: CodecTypes['pg/int4@1']['output'] | null;
       readonly planSlug: CodecTypes['pg/text@1']['output'];
       readonly provider: CodecTypes['pg/text@1']['output'] | null;
       readonly providerReference: CodecTypes['pg/text@1']['output'] | null;
@@ -516,6 +518,7 @@ export type FieldOutputTypes = {
       readonly role: CodecTypes['pg/text@1']['output'];
       readonly subscriptionExpiresAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly subscriptionPlan: CodecTypes['pg/text@1']['output'];
+      readonly subscriptionRecheckAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly subscriptionStatus: CodecTypes['pg/text@1']['output'];
       readonly twoFactorEnabled: CodecTypes['pg/bool@1']['output'];
       readonly twoFactorRecoveryCodes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
@@ -595,7 +598,9 @@ export type FieldInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly note: CodecTypes['pg/text@1']['input'] | null;
       readonly paidAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly periodMonths: CodecTypes['pg/int4@1']['input'] | null;
       readonly planSlug: CodecTypes['pg/text@1']['input'];
       readonly provider: CodecTypes['pg/text@1']['input'] | null;
       readonly providerReference: CodecTypes['pg/text@1']['input'] | null;
@@ -834,6 +839,7 @@ export type FieldInputTypes = {
       readonly role: CodecTypes['pg/text@1']['input'];
       readonly subscriptionExpiresAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly subscriptionPlan: CodecTypes['pg/text@1']['input'];
+      readonly subscriptionRecheckAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly subscriptionStatus: CodecTypes['pg/text@1']['input'];
       readonly twoFactorEnabled: CodecTypes['pg/bool@1']['input'];
       readonly twoFactorRecoveryCodes: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
@@ -913,7 +919,9 @@ export type StorageColumnTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly note: CodecTypes['pg/text@1']['output'] | null;
       readonly paidAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly periodMonths: CodecTypes['pg/int4@1']['output'] | null;
       readonly planSlug: CodecTypes['pg/text@1']['output'];
       readonly provider: CodecTypes['pg/text@1']['output'] | null;
       readonly providerReference: CodecTypes['pg/text@1']['output'] | null;
@@ -1152,6 +1160,7 @@ export type StorageColumnTypes = {
       readonly role: CodecTypes['pg/text@1']['output'];
       readonly subscriptionExpiresAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly subscriptionPlan: CodecTypes['pg/text@1']['output'];
+      readonly subscriptionRecheckAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly subscriptionStatus: CodecTypes['pg/text@1']['output'];
       readonly twoFactorEnabled: CodecTypes['pg/bool@1']['output'];
       readonly twoFactorRecoveryCodes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
@@ -1231,7 +1240,9 @@ export type StorageColumnInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly note: CodecTypes['pg/text@1']['input'] | null;
       readonly paidAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly periodMonths: CodecTypes['pg/int4@1']['input'] | null;
       readonly planSlug: CodecTypes['pg/text@1']['input'];
       readonly provider: CodecTypes['pg/text@1']['input'] | null;
       readonly providerReference: CodecTypes['pg/text@1']['input'] | null;
@@ -1470,6 +1481,7 @@ export type StorageColumnInputTypes = {
       readonly role: CodecTypes['pg/text@1']['input'];
       readonly subscriptionExpiresAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly subscriptionPlan: CodecTypes['pg/text@1']['input'];
+      readonly subscriptionRecheckAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly subscriptionStatus: CodecTypes['pg/text@1']['input'];
       readonly twoFactorEnabled: CodecTypes['pg/bool@1']['input'];
       readonly twoFactorRecoveryCodes: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
@@ -1552,7 +1564,9 @@ export namespace Models {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     currency: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/int4@1']['output'];
+    note: CodecTypes['pg/text@1']['output'] | null;
     paidAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    periodMonths: CodecTypes['pg/int4@1']['output'] | null;
     planSlug: CodecTypes['pg/text@1']['output'];
     provider: CodecTypes['pg/text@1']['output'] | null;
     providerReference: CodecTypes['pg/text@1']['output'] | null;
@@ -1827,6 +1841,7 @@ export namespace Models {
     role: CodecTypes['pg/text@1']['output'];
     subscriptionExpiresAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
     subscriptionPlan: CodecTypes['pg/text@1']['output'];
+    subscriptionRecheckAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
     subscriptionStatus: CodecTypes['pg/text@1']['output'];
     twoFactorEnabled: CodecTypes['pg/bool@1']['output'];
     twoFactorRecoveryCodes: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
@@ -2301,9 +2316,21 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly note: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly paidAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly periodMonths: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -4199,6 +4226,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly subscriptionRecheckAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly subscriptionStatus: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -4832,12 +4865,20 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly note: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly paidAt: {
                 readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-string@1';
                 };
+              };
+              readonly periodMonths: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly planSlug: {
                 readonly nullable: false;
@@ -4876,7 +4917,9 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
                 readonly id: { readonly column: 'id' };
+                readonly note: { readonly column: 'note' };
                 readonly paidAt: { readonly column: 'paidAt' };
+                readonly periodMonths: { readonly column: 'periodMonths' };
                 readonly planSlug: { readonly column: 'planSlug' };
                 readonly provider: { readonly column: 'provider' };
                 readonly providerReference: { readonly column: 'providerReference' };
@@ -6331,6 +6374,13 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly subscriptionRecheckAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
               readonly subscriptionStatus: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -6478,6 +6528,7 @@ type ContractBase = Omit<
                 readonly role: { readonly column: 'role' };
                 readonly subscriptionExpiresAt: { readonly column: 'subscriptionExpiresAt' };
                 readonly subscriptionPlan: { readonly column: 'subscriptionPlan' };
+                readonly subscriptionRecheckAt: { readonly column: 'subscriptionRecheckAt' };
                 readonly subscriptionStatus: { readonly column: 'subscriptionStatus' };
                 readonly twoFactorEnabled: { readonly column: 'twoFactorEnabled' };
                 readonly twoFactorRecoveryCodes: { readonly column: 'twoFactorRecoveryCodes' };
