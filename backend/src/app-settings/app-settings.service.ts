@@ -8,17 +8,7 @@ import { db } from "../prisma/db";
 import { isIP } from "node:net";
 @Injectable()
 export class AppSettingsService {
-  private brandingTable?: Promise<void>;
-  private ensureBrandingTable() {
-    if (!this.brandingTable) this.brandingTable = db.runtime().execute(db.raw.sql`
-      CREATE TABLE IF NOT EXISTS "SiteBranding" (
-        "id" integer PRIMARY KEY CHECK ("id" = 1), "content" text NOT NULL
-      )
-    `.affectedCount().build()).then(() => undefined).catch(error => { this.brandingTable = undefined; throw error; });
-    return this.brandingTable;
-  }
   async getBranding() {
-    await this.ensureBrandingTable();
     const rows = await db.runtime().query(db.raw.sql`SELECT "content" FROM "SiteBranding" WHERE "id" = 1`
       .returnsRow({ content: "pg/text@1" }).build());
     return rows.length ? JSON.parse(rows[0].content) : { logoUrl: "", faviconUrl: "", socialImageUrl: "" };
@@ -31,7 +21,6 @@ export class AppSettingsService {
       if (url.protocol !== "https:" || url.username || url.password) throw new BadRequestException("Use a public HTTPS image URL without credentials");
     }
     const content = JSON.stringify({ logoUrl: data.logoUrl, faviconUrl: data.faviconUrl, socialImageUrl: data.socialImageUrl });
-    await this.ensureBrandingTable();
     await db.runtime().execute(db.raw.sql`INSERT INTO "SiteBranding" ("id", "content") VALUES (1, ${content})
       ON CONFLICT ("id") DO UPDATE SET "content" = EXCLUDED."content"`.affectedCount().build());
     return this.getBranding();

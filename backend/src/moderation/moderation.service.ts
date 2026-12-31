@@ -53,30 +53,7 @@ export function ownComment(row: CommentRow) {
 
 @Injectable()
 export class ModerationService {
-  private commentReportsTableReady = false;
 
-  private async ensureCommentReportsTable() {
-    if (this.commentReportsTableReady) {
-      return;
-    }
-
-    await db.runtime().execute(
-      db.raw.sql`
-        CREATE TABLE IF NOT EXISTS "CommentReport" (
-          "commentId" integer NOT NULL,
-          "userId" integer NOT NULL,
-          "createdAt" timestamptz NOT NULL DEFAULT now(),
-          PRIMARY KEY ("commentId", "userId"),
-          FOREIGN KEY ("commentId") REFERENCES "Comment"("id") ON DELETE CASCADE,
-          FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
-        )
-      `
-        .affectedCount()
-        .build(),
-    );
-
-    this.commentReportsTableReady = true;
-  }
 
   /* =========================================================
      MEMBER: CREATE COMMENT
@@ -270,7 +247,6 @@ export class ModerationService {
       );
     }
 
-    await this.ensureCommentReportsTable();
 
     const inserted =
       await db.runtime().query(

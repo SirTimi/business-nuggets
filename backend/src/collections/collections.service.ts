@@ -10,19 +10,7 @@ export type SavedCollection = {
 
 @Injectable()
 export class CollectionsService {
-  private tableReady?: Promise<void>;
-  private ensureTable() {
-    // Same durable custom-table pattern as the site's editable legal pages.
-    if (!this.tableReady) this.tableReady = db.runtime().execute(db.raw.sql`
-      CREATE TABLE IF NOT EXISTS "NuggetCollection" (
-        "id" text PRIMARY KEY, "slug" text NOT NULL UNIQUE,
-        "content" text NOT NULL, "updatedAt" timestamptz NOT NULL DEFAULT now()
-      )
-    `.affectedCount().build()).then(() => undefined).catch(error => { this.tableReady = undefined; throw error; });
-    return this.tableReady;
-  }
   async list(): Promise<SavedCollection[]> {
-    await this.ensureTable();
     const rows = await db.runtime().query(db.raw.sql`
       SELECT "id", "slug", "content", "updatedAt"::text AS "updatedAt"
       FROM "NuggetCollection" ORDER BY "updatedAt" DESC, "id"
@@ -67,7 +55,6 @@ export class CollectionsService {
     return (await this.list()).find(item => item.id === collectionId)!;
   }
   async remove(id: string) {
-    await this.ensureTable();
     const rows = await db.runtime().query(db.raw.sql`DELETE FROM "NuggetCollection" WHERE "id" = ${id} RETURNING "id"`.returnsRow({ id: 'pg/text@1' }).build());
     if (!rows.length) throw new NotFoundException('Collection not found.');
     return { success: true };

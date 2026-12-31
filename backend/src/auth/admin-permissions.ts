@@ -88,8 +88,6 @@ const ADMIN_ROLES: AdminRole[] = [
   "support",
 ];
 
-let permissionsTableReady = false;
-
 function cloneDefaultPermissions(): AdminPermissionMatrix {
   return {
     "super-admin": {
@@ -123,34 +121,12 @@ export function isAdminPermission(
   );
 }
 
-async function ensurePermissionsTable() {
-  if (permissionsTableReady) {
-    return;
-  }
-
-  await db.runtime().execute(
-    db.raw.sql`
-      CREATE TABLE IF NOT EXISTS "AdminRolePermission" (
-        "role" text NOT NULL,
-        "permission" text NOT NULL,
-        "enabled" boolean NOT NULL,
-        "updatedAt" timestamptz NOT NULL DEFAULT now(),
-        PRIMARY KEY ("role", "permission")
-      )
-    `
-      .affectedCount()
-      .build(),
-  );
-
-  permissionsTableReady = true;
-}
 
 export async function getAdminPermissionMatrix(): Promise<AdminPermissionMatrix> {
   const matrix =
     cloneDefaultPermissions();
 
   try {
-    await ensurePermissionsTable();
 
     const rows =
       await db.runtime().query(
@@ -207,7 +183,6 @@ export async function setAdminRolePermission(
     );
   }
 
-  await ensurePermissionsTable();
 
   await db.runtime().execute(
     db.raw.sql`

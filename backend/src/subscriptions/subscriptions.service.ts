@@ -40,28 +40,8 @@ type SubscriptionPlanRow = Awaited<
 
 @Injectable()
 export class SubscriptionsService {
-  private accessPolicyTable?: Promise<void>;
-
-  private ensureAccessPolicyTable() {
-    if (!this.accessPolicyTable) {
-      this.accessPolicyTable = db.runtime().execute(db.raw.sql`
-        CREATE TABLE IF NOT EXISTS "SubscriptionAccessPolicy" (
-          "planSlug" text PRIMARY KEY,
-          "maxNuggets" integer NOT NULL DEFAULT 1 CHECK ("maxNuggets" >= 1),
-          "accessDurationHours" integer NOT NULL DEFAULT 24 CHECK ("accessDurationHours" BETWEEN 1 AND 8760),
-          "quotaWindowHours" integer NOT NULL DEFAULT 24 CHECK ("quotaWindowHours" BETWEEN 1 AND 8760),
-          "updatedAt" timestamptz NOT NULL DEFAULT NOW()
-        )
-      `.affectedCount().build()).then(() => undefined).catch(error => {
-        this.accessPolicyTable = undefined;
-        throw error;
-      });
-    }
-    return this.accessPolicyTable;
-  }
 
   private async ensurePlanAccessPolicy(plan: SubscriptionPlanRow) {
-    await this.ensureAccessPolicyTable();
     const defaultLimit = plan.billingCycle === "free" ? DEFAULT_FREE_MONTHLY_NUGGETS : 5;
     await db.runtime().execute(db.raw.sql`
       INSERT INTO "SubscriptionAccessPolicy"
@@ -72,7 +52,6 @@ export class SubscriptionsService {
   }
 
   private async getAccessPolicies() {
-    await this.ensureAccessPolicyTable();
     const plans = await db.orm.public.SubscriptionPlan.all();
     for (const plan of plans) await this.ensurePlanAccessPolicy(plan);
     return db.runtime().query(db.raw.sql`
@@ -509,7 +488,6 @@ export class SubscriptionsService {
         plans.length,
     });
 
-    await this.ensureAccessPolicyTable();
     await db.runtime().execute(db.raw.sql`
       INSERT INTO "SubscriptionAccessPolicy"
         ("planSlug", "maxNuggets", "accessDurationHours", "quotaWindowHours")

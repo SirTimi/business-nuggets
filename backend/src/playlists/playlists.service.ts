@@ -5,7 +5,6 @@ import { db } from "../prisma/db";
 
 @Injectable()
 export class PlaylistsService {
-  // Playlist metadata columns are installed by backend/ops/sql/20261126_playlist_metadata.sql.
   // Customer requests must never perform schema changes.
   async createPlaylist(userId: number, data: PlaylistNameDto) {
     const token = data.privacy === "shared" ? randomBytes(32).toString("hex") : "";

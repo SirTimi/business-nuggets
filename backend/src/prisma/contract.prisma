@@ -46,6 +46,7 @@ model User {
   updatedAt temporal.updatedAtString()
 
   savedNuggets  SavedNugget[]
+  commentReports CommentReport[]
   playlists     Playlist[]
   notes         Note[]
   history       History[]
@@ -76,6 +77,10 @@ model Playlist {
   id     Int    @id @default(autoincrement())
   name   String
   userId Int
+
+  description String  @default("")
+  // The token in a shared-playlist link. Null while the playlist is private.
+  shareToken  String? @unique
 
   createdAt TimestamptzString @default(now())
 
@@ -406,6 +411,8 @@ model Comment {
   createdAt TimestamptzString @default(now())
   updatedAt temporal.updatedAtString()
 
+  reports CommentReport[]
+
   @@index([nuggetId])
   @@index([userId])
   @@index([status])
@@ -632,4 +639,174 @@ model PushDeviceToken {
 
   @@index([userId])
   @@index([active])
+}
+
+// ---------------------------------------------------------
+// Tables the API used to create for itself, the first time it
+// needed them, and the Top-up tables an operator installed by
+// hand. They are described here so a migration creates them and
+// the deploy checks them like every other table.
+//
+// Their shapes are exactly what was created before; names of
+// keys and indexes are the ones Postgres gave them then.
+// Value rules (CHECK constraints) and the one partial index
+// cannot be written in this file: they are added by hand in the
+// migration that introduced these models.
+// ---------------------------------------------------------
+
+// How many Nuggets a plan may open, and for how long.
+model SubscriptionAccessPolicy {
+  planSlug            String @id
+  maxNuggets          Int    @default(1)
+  accessDurationHours Int    @default(24)
+  quotaWindowHours    Int    @default(24)
+
+  updatedAt TimestamptzString @default(now())
+}
+
+// A member's current allowance period.
+model NuggetAccessSession {
+  userId    Int               @id
+  startedAt TimestamptzString
+  expiresAt TimestamptzString
+}
+
+// A Nugget a member has opened, and until when it stays open.
+model NuggetAccessGrant {
+  id       BigInt @id @default(autoincrement())
+  userId   Int
+  nuggetId String
+
+  openedAt  TimestamptzString @default(now())
+  expiresAt TimestamptzString
+
+  @@unique([userId, nuggetId])
+  @@index([userId, openedAt], map: "NuggetAccessGrant_user_opened_idx")
+}
+
+// Changes an owner made to what each admin role may do.
+model AdminRolePermission {
+  role       String
+  permission String
+  enabled    Boolean
+
+  updatedAt TimestamptzString @default(now())
+
+  @@id([role, permission])
+}
+
+// One row per member who reported a comment.
+model CommentReport {
+  commentId Int
+  userId    Int
+
+  createdAt TimestamptzString @default(now())
+
+  comment Comment @relation(
+    fields: [commentId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  user User @relation(
+    fields: [userId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  @@id([commentId, userId])
+}
+
+model ScriptureVerse {
+  book        String
+  chapter     Int
+  verse       Int
+  translation String
+  text        String
+
+  @@id([book, chapter, verse, translation])
+}
+
+// The cover image an admin chose for a topic.
+model TopicCover {
+  topicId Int    @id
+  image   String
+}
+
+// A curated collection of Nuggets; "content" holds it as JSON.
+model NuggetCollection {
+  id      String @id
+  slug    String @unique
+  content String
+
+  updatedAt TimestamptzString @default(now())
+}
+
+// The site's logo, favicon and social image. One row, id 1.
+model SiteBranding {
+  id      Int    @id
+  content String
+}
+
+// An editable site page (privacy policy, terms, ...).
+model LegalPage {
+  slug    String @id
+  content String
+
+  updatedAt TimestamptzString @default(now())
+}
+
+// Top-ups: bundles on sale, what each order bought, the credits it
+// gave and the Nuggets opened with them.
+
+model NuggetTopUpBundle {
+  slug         String  @id
+  name         String
+  credits      Int
+  priceCents   Int
+  currency     String  @default("USD")
+  // Kept from an earlier rule. Credits expire three months after purchase.
+  validityDays Int     @default(90)
+  active       Boolean @default(true)
+
+  createdAt TimestamptzString @default(now())
+  updatedAt TimestamptzString @default(now())
+}
+
+model NuggetTopUpOrder {
+  reference    String @id
+  userId       Int
+  bundleSlug   String
+  credits      Int
+  amountCents  Int
+  currency     String
+  validityDays Int    @default(90)
+
+  createdAt TimestamptzString @default(now())
+}
+
+model NuggetTopUpCreditLot {
+  id               BigInt @id @default(autoincrement())
+  reference        String @unique
+  userId           Int
+  bundleSlug       String
+  totalCredits     Int
+  remainingCredits Int
+
+  purchasedAt       TimestamptzString
+  originalExpiresAt TimestamptzString
+  // Set when the Top-up was refunded: its unspent credits no longer count.
+  invalidatedAt     TimestamptzString?
+
+  @@index([userId, purchasedAt, id], map: "NuggetTopUpCreditLot_user_idx")
+  @@index([userId, originalExpiresAt, purchasedAt, id], map: "NuggetTopUpCreditLot_expiry_idx")
+}
+
+model NuggetTopUpRedemption {
+  userId   Int
+  nuggetId String
+
+  redeemedAt TimestamptzString @default(now())
+
+  @@id([userId, nuggetId])
 }
