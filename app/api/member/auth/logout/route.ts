@@ -13,20 +13,15 @@ import {
   clearMemberSessionCookies,
 } from "@/lib/member-session";
 
+import { sentFromThisSite } from "@/lib/same-origin";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 function sameOrigin(
   request: NextRequest,
 ) {
-  const origin =
-    request.headers.get("origin");
-
-  return (
-    !origin ||
-    origin ===
-      request.nextUrl.origin
-  );
+  return sentFromThisSite(request);
 }
 
 export async function POST(

@@ -34,6 +34,18 @@ export default function Footer() {
             <Link href="/library" className="transition hover:text-[#E28906]">
               Library
             </Link>
+            <Link href="/membership" className="transition hover:text-[#E28906]">
+              Membership
+            </Link>
+            <Link href="/philosophy" className="transition hover:text-[#E28906]">
+              About Us
+            </Link>
+            <Link href="/faqs" className="transition hover:text-[#E28906]">
+              FAQs
+            </Link>
+            <Link href="/contact" className="transition hover:text-[#E28906]">
+              Contact
+            </Link>
             <Link
               href="/privacy-policy"
               className="transition hover:text-[#E28906]"

@@ -268,6 +268,14 @@ export default function Navbar() {
                   </Link>
 
                   <Link
+                    href="/membership"
+                    className="block py-3 text-[#c4c3be] transition hover:text-[#E28906]"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    My Plan
+                  </Link>
+
+                  <Link
                     href="/library/account"
                     className="block py-3 text-[#c4c3be] transition hover:text-[#E28906]"
                     onClick={() => setMobileOpen(false)}
@@ -359,6 +367,14 @@ export default function Navbar() {
                       </div>
 
                       <div className="p-2">
+                        <Link
+                          href="/membership"
+                          onClick={() => setProfileOpen(false)}
+                          className="block px-3 py-2.5 text-[12px] text-[#b8b5aa] transition hover:bg-[#28251e] hover:text-[#E28906]"
+                        >
+                          My Plan
+                        </Link>
+
                         <Link
                           href="/library/account"
                           onClick={() => setProfileOpen(false)}
