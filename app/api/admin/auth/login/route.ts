@@ -12,19 +12,14 @@ import {
   isAdminUser,
 } from "@/lib/admin-session";
 
+import { sentFromThisSite } from "@/lib/same-origin";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 
 function sameOrigin(request: NextRequest) {
-  const origin = request.headers.get("origin");
-
-  const allowedOrigins = new Set([
-    request.nextUrl.origin,
-    "https://businessnuggets.com.ng",
-  ]);
-
-  return !origin || allowedOrigins.has(origin);
+  return sentFromThisSite(request);
 }
 
 

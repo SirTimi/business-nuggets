@@ -13,6 +13,8 @@ import {
   clearMemberSessionCookies,
 } from "@/lib/member-session";
 
+import { sentFromThisSite } from "@/lib/same-origin";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -83,21 +85,12 @@ function isSameOriginMutation(
     return true;
   }
 
-  const origin =
-    request.headers.get(
-      "origin",
-    );
-
   const fetchSite =
     request.headers.get(
       "sec-fetch-site",
     );
 
-  if (
-    origin &&
-    origin !==
-      request.nextUrl.origin
-  ) {
+  if (!sentFromThisSite(request)) {
     return false;
   }
 

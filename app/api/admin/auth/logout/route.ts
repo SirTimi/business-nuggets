@@ -7,20 +7,15 @@ import {
   ADMIN_SESSION_COOKIE,
 } from "@/lib/admin-session";
 
+import { sentFromThisSite } from "@/lib/same-origin";
+
 export const dynamic = "force-dynamic";
 
 export async function POST(
   request: NextRequest,
 ) {
   
-const origin = request.headers.get("origin");
-
-const allowedOrigins = new Set([
-  request.nextUrl.origin,
-  "https://businessnuggets.com.ng",
-]);
-
-if (origin && !allowedOrigins.has(origin)) {
+if (!sentFromThisSite(request)) {
   return NextResponse.json(
     {
       message: "Cross-origin request rejected",
