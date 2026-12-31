@@ -928,31 +928,16 @@ export default function AdminUsersPage() {
                   }
                 />
 
-                <SelectField
-                  label="Plan"
-                  value={
-                    editMembership
-                  }
-                  onChange={(
-                    value,
-                  ) =>
-                    setEditMembership(
-                      value as
-                        | "free"
-                        | "premium",
-                    )
-                  }
-                  options={[
-                    [
-                      "free",
-                      "Free",
-                    ],
-                    [
-                      "premium",
-                      "Premium",
-                    ],
-                  ]}
-                />
+                {/*
+                  A member's plan comes from payments and grants. This used to
+                  be a Free/Premium switch that changed the label only and gave
+                  no access.
+                */}
+                <p className="rounded-md border border-white/10 bg-white/[0.03] p-3 text-[9px] leading-4 text-white/45 sm:col-span-2">
+                  Plan: <span className="text-white/75">{editMembership === "premium" ? "Premium" : "Free"}</span>. A member&apos;s
+                  plan comes from their payments. To give this member a paid plan without a payment, use{" "}
+                  <span className="text-white/75">Subscriptions → Payments → Grant complimentary membership</span>.
+                </p>
 
                 <SelectField
                   label="Status"
@@ -1086,31 +1071,10 @@ export default function AdminUsersPage() {
                   type="password"
                 />
 
-                <SelectField
-                  label="Plan"
-                  value={
-                    inviteMembership
-                  }
-                  onChange={(
-                    value,
-                  ) =>
-                    setInviteMembership(
-                      value as
-                        | "free"
-                        | "premium",
-                    )
-                  }
-                  options={[
-                    [
-                      "free",
-                      "Free",
-                    ],
-                    [
-                      "premium",
-                      "Premium",
-                    ],
-                  ]}
-                />
+                <p className="rounded-md border border-white/10 bg-white/[0.03] p-3 text-[9px] leading-4 text-white/45 sm:col-span-2">
+                  New members start on the Free plan. To give one a paid plan without a payment, invite them first, then use{" "}
+                  <span className="text-white/75">Subscriptions → Payments → Grant complimentary membership</span>.
+                </p>
               </div>
 
               <div className="mt-6 flex justify-end gap-3">

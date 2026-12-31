@@ -14,6 +14,8 @@ import {
 } from "node:crypto";
 
 import { db } from "../prisma/db";
+import { MembershipService } from "../subscriptions/membership.service";
+import { monthsForCycle } from "../subscriptions/membership-periods";
 import { SubscriptionsService } from "../subscriptions/subscriptions.service";
 import { TopUpsService, TOP_UP_PLAN_PREFIX } from "../topups/topups.service";
 
@@ -42,7 +44,12 @@ type PaystackVerifyResponse = {
 type PaystackWebhookEvent = {
   event?: string;
   data?: {
+    // charge.success
     reference?: string;
+    // refund.processed
+    transaction_reference?: string;
+    refund_reference?: string;
+    amount?: string | number;
   };
 };
 
@@ -55,6 +62,7 @@ export class PaymentsService {
     private readonly subscriptionsService:
       SubscriptionsService,
     private readonly topups: TopUpsService,
+    private readonly membership: MembershipService,
   ) {}
 
   async getPlans() {
@@ -72,6 +80,9 @@ export class PaymentsService {
     const reference = `bnb-${userId}-${Date.now()}-${randomBytes(5).toString("hex")}`;
     let amountCents: number;
     let currency: string;
+    // What this purchase buys is fixed now: a later edit to the plan's
+    // billing cycle must not change what this payment paid for.
+    let periodMonths: number | null = null;
     if (isTopUp) {
       const slug = normalizedPlanSlug.slice(TOP_UP_PLAN_PREFIX.length);
       // Snapshot credit count and price once: admin price edits cannot affect pending orders.
@@ -86,6 +97,8 @@ export class PaymentsService {
         throw new BadRequestException("The free plan does not require payment.");
       amountCents = plan.priceCents;
       currency = plan.currency.toUpperCase();
+      periodMonths = monthsForCycle(plan.billingCycle);
+      if (!periodMonths) throw new BadRequestException("This plan has an unsupported billing cycle.");
     }
 
     await db.orm.public.BillingTransaction.create({
@@ -93,6 +106,7 @@ export class PaymentsService {
       planSlug: normalizedPlanSlug,
       amountCents, currency, status: "pending", provider: "paystack",
       providerReference: reference, paidAt: null,
+      periodMonths,
     });
     const callbackUrl = process.env.PAYSTACK_CALLBACK_URL ||
       `${process.env.FRONTEND_URL || "https://businessnuggets.com.ng"}/payment/callback`;
@@ -128,6 +142,21 @@ export class PaymentsService {
       rawBody,
       signature,
     );
+
+    // A refund that Paystack has completed takes back what the payment gave.
+    if (event.event === "refund.processed") {
+      const refunded = event.data?.transaction_reference;
+      if (refunded) {
+        await this.membership.refundByReference(
+          refunded,
+          Number(event.data?.amount),
+          `Refund processed by Paystack${event.data?.refund_reference ? ` (${event.data.refund_reference})` : ""}.`,
+        );
+      }
+      return {
+        received: true,
+      };
+    }
 
     if (
       event.event !==
@@ -208,6 +237,20 @@ export class PaymentsService {
       );
     }
 
+    /*
+      A payment that was refunded or revoked stays that way. Paystack goes on
+      reporting the original charge as successful (always, for a refund sent
+      by bank transfer), so checking it again must not hand the access back.
+    */
+    if (
+      transaction.status === "refunded" ||
+      transaction.status === "revoked"
+    ) {
+      throw new BadRequestException(
+        "This payment was refunded, so it no longer gives access.",
+      );
+    }
+
     const verified =
       await this.verifyWithPaystack(
         normalizedReference,
@@ -272,16 +315,18 @@ export class PaymentsService {
         : new Date()
             .toISOString();
 
-    await db.orm.public.BillingTransaction
-      .where({
-        id:
-          transaction.id,
-      })
-      .update({
-        status:
-          "paid",
-        paidAt,
-      });
+    // One statement, so a refund recorded while Paystack was being asked wins.
+    const settled = await db.runtime().execute(db.raw.sql`
+      UPDATE "BillingTransaction"
+      SET "status" = 'paid', "paidAt" = ${paidAt}::timestamptz
+      WHERE "id" = ${transaction.id} AND "status" NOT IN ('refunded', 'revoked')
+    `.affectedCount().build());
+
+    if (!settled.affectedRows) {
+      throw new BadRequestException(
+        "This payment was refunded, so it no longer gives access.",
+      );
+    }
 
     if (transaction.planSlug.startsWith(TOP_UP_PLAN_PREFIX)) {
       const topUp = await this.topups.grantVerifiedCredits(normalizedReference, transaction.userId);
@@ -292,7 +337,7 @@ export class PaymentsService {
     }
 
     const membership =
-      await this.rebuildMembershipFromPaidTransactions(
+      await this.membership.refreshMember(
         transaction.userId,
       );
     // Unused Top-up credits carry over a renewal or upgrade: the member paid
@@ -306,216 +351,6 @@ export class PaymentsService {
         "paid",
       membership,
     };
-  }
-
-  private async rebuildMembershipFromPaidTransactions(
-    userId: number,
-  ) {
-    const [user, transactions, plans] =
-      await Promise.all([
-        db.orm.public.User
-          .where({
-            id: userId,
-          })
-          .first(),
-
-        db.orm.public.BillingTransaction
-          .where({
-            userId,
-            status:
-              "paid",
-          })
-          .all(),
-
-        db.orm.public.SubscriptionPlan.all(),
-      ]);
-
-    if (!user) {
-      throw new NotFoundException(
-        "User not found.",
-      );
-    }
-
-    const planMap =
-      new Map(
-        plans.map(
-          (plan) => [
-            plan.slug,
-            plan,
-          ],
-        ),
-      );
-
-    const eligibleTransactions =
-      [...transactions]
-        .filter((transaction) => {
-          const plan =
-            planMap.get(
-              transaction.planSlug,
-            );
-
-          return Boolean(
-            plan &&
-              plan.priceCents > 0 &&
-              plan.billingCycle !==
-                "free",
-          );
-        })
-        .sort(
-          (a, b) =>
-            this.getTransactionTime(
-              a,
-            ) -
-            this.getTransactionTime(
-              b,
-            ),
-        );
-
-    if (
-      eligibleTransactions.length ===
-      0
-    ) {
-      return {
-        membershipTier:
-          user.membershipTier,
-        subscriptionPlan:
-          user.subscriptionPlan,
-        subscriptionStatus:
-          user.subscriptionStatus,
-        subscriptionExpiresAt:
-          user.subscriptionExpiresAt,
-      };
-    }
-
-    let expiresAt:
-      Date | null = null;
-
-    let latestPlanSlug =
-      user.subscriptionPlan;
-
-    for (
-      const transaction of
-      eligibleTransactions
-    ) {
-      const plan =
-        planMap.get(
-          transaction.planSlug,
-        );
-
-      if (!plan) {
-        continue;
-      }
-
-      const paymentDate =
-        new Date(
-          transaction.paidAt ||
-            transaction.createdAt,
-        );
-
-      const baseDate =
-        expiresAt &&
-        expiresAt.getTime() >
-          paymentDate.getTime()
-          ? new Date(
-              expiresAt.getTime(),
-            )
-          : paymentDate;
-
-      expiresAt =
-        this.addBillingCycle(
-          baseDate,
-          plan.billingCycle,
-        );
-
-      latestPlanSlug =
-        plan.slug;
-    }
-
-    if (!expiresAt) {
-      throw new BadRequestException(
-        "The purchased plan has an unsupported billing cycle.",
-      );
-    }
-
-    const active = expiresAt.getTime() > Date.now();
-    const grace = !active && Date.now() < expiresAt.getTime() + 3 * 24 * 60 * 60 * 1000;
-    const canReadPaid = active || grace;
-
-    const updatedUser =
-      await db.orm.public.User
-        .where({
-          id: userId,
-        })
-        .update({
-          membershipTier: canReadPaid ? "premium" : "free",
-          subscriptionPlan: canReadPaid ? latestPlanSlug : "free",
-          subscriptionStatus: active ? "active" : grace ? "grace" : "expired",
-          subscriptionExpiresAt:
-            expiresAt.toISOString(),
-        });
-
-    return {
-      membershipTier:
-        updatedUser?.membershipTier ??
-        (canReadPaid ? "premium" : "free"),
-      subscriptionPlan:
-        updatedUser?.subscriptionPlan ??
-        (canReadPaid ? latestPlanSlug : "free"),
-      subscriptionStatus:
-        updatedUser?.subscriptionStatus ??
-        (active ? "active" : grace ? "grace" : "expired"),
-      subscriptionExpiresAt:
-        updatedUser?.subscriptionExpiresAt ??
-        expiresAt.toISOString(),
-    };
-  }
-
-  private getTransactionTime(
-    transaction: {
-      paidAt: string | null;
-      createdAt: string;
-    },
-  ) {
-    return new Date(
-      transaction.paidAt ||
-        transaction.createdAt,
-    ).getTime();
-  }
-
-  private addBillingCycle(
-    baseDate: Date,
-    billingCycle: string,
-  ) {
-    const result =
-      new Date(
-        baseDate.getTime(),
-      );
-
-    if (
-      billingCycle ===
-      "monthly"
-    ) {
-      result.setUTCMonth(
-        result.getUTCMonth() +
-          1,
-      );
-
-      return result;
-    }
-
-    if (
-      billingCycle ===
-      "annual"
-    ) {
-      result.setUTCFullYear(
-        result.getUTCFullYear() +
-          1,
-      );
-
-      return result;
-    }
-
-    return null;
   }
 
   private async initializeWithPaystack(

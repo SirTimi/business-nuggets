@@ -1,0 +1,128 @@
+[
+  {
+    "id": "column.public.BillingTransaction.note",
+    "label": "Add column \"note\" to \"BillingTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "note",
+        "table": "BillingTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"note\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "note"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"note\"",
+        "sql": "ALTER TABLE \"public\".\"BillingTransaction\" ADD COLUMN \"note\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"note\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "note"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.BillingTransaction.periodMonths",
+    "label": "Add column \"periodMonths\" to \"BillingTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "periodMonths",
+        "table": "BillingTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"periodMonths\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "periodMonths"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"periodMonths\"",
+        "sql": "ALTER TABLE \"public\".\"BillingTransaction\" ADD COLUMN \"periodMonths\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"periodMonths\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "periodMonths"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.subscriptionRecheckAt",
+    "label": "Add column \"subscriptionRecheckAt\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "subscriptionRecheckAt",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"subscriptionRecheckAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "subscriptionRecheckAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"subscriptionRecheckAt\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"subscriptionRecheckAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"subscriptionRecheckAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "subscriptionRecheckAt"
+        ]
+      }
+    ]
+  }
+]

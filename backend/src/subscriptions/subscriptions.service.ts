@@ -346,6 +346,8 @@ export class SubscriptionsService {
     let verifiedPayments = 0;
     for (const transaction of transactions) {
       if (transaction.status !== "paid") continue;
+      // A complimentary grant is not a payment: it is not counted or summed.
+      if (transaction.provider === "grant") continue;
       verifiedPayments++;
       const time = Date.parse(transaction.paidAt || transaction.createdAt);
       if (!Number.isFinite(time) || time < monthStart) continue;

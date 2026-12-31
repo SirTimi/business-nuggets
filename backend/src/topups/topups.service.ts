@@ -8,8 +8,9 @@ export const TOP_UP_PLAN_PREFIX = "topup:";
 /**
  * Each Top-up lot expires three calendar months after purchase. Renewing or
  * upgrading a subscription does not touch unused credits: they carry over.
- * (Before, a renewal forfeited them. "invalidatedAt" on a lot records credits
- * withdrawn that way in the past; nothing sets it on renewal any more.)
+ * (Before, a renewal forfeited them.) "invalidatedAt" on a lot marks credits
+ * that were withdrawn: by a refund of that purchase, or by a renewal under
+ * the old rule.
  */
 @Injectable()
 export class TopUpsService {
@@ -160,6 +161,21 @@ export class TopUpsService {
       graceEndsAt: isPaidSubscriptionInGrace(user) ? paidReadingExpiry(user) : null,
       lots,
     };
+  }
+
+  /**
+   * Withdraws the unspent credits of one purchase (its payment was refunded).
+   * Nuggets already opened with it stay opened. Returns how many credits went.
+   */
+  async withdrawLot(reference: string) {
+    await this.ensureTables();
+    const rows = await db.runtime().query(db.raw.sql`
+      UPDATE "NuggetTopUpCreditLot"
+      SET "invalidatedAt" = NOW()
+      WHERE "reference" = ${reference} AND "invalidatedAt" IS NULL
+      RETURNING "remainingCredits"
+    `.returnsRow({ remainingCredits: "pg/int4@1" }).build());
+    return rows.reduce((sum, row) => sum + row.remainingCredits, 0);
   }
 
   /** Unique redemption + conditional debit in one transaction prevents double spending. */
