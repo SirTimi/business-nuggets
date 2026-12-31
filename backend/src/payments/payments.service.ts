@@ -276,6 +276,20 @@ export class PaymentsService {
       );
     }
 
+    /*
+      A payment that was refunded or revoked stays that way. Paystack goes on
+      reporting the original charge as successful (always, for a refund sent
+      by bank transfer), so checking it again must not hand the access back.
+    */
+    if (
+      transaction.status === "refunded" ||
+      transaction.status === "revoked"
+    ) {
+      throw new BadRequestException(
+        "This payment was refunded, so it no longer gives access.",
+      );
+    }
+
     const verified =
       await this.verifyWithPaystack(
         normalizedReference,
@@ -343,11 +357,6 @@ export class PaymentsService {
         : new Date()
             .toISOString();
 
-    // A payment that was refunded stays refunded, however often it is checked.
-    if (transaction.status === "refunded" || transaction.status === "revoked") {
-      throw new BadRequestException("This payment was refunded and no longer gives access.");
-    }
-
     // The callback page and Paystack's webhook both confirm the same payment,
     // often within the same second. Exactly one of them moves it to "paid";
     // that one sends the receipt and saves the card. What the payment gives
@@ -363,6 +372,15 @@ export class PaymentsService {
         .build(),
     );
     const firstConfirmation = marked.affectedRows === 1;
+
+    if (!firstConfirmation) {
+      // Either it was confirmed already, or it was refunded while Paystack
+      // was being asked. A refund wins: nothing more is given for it.
+      const current = await db.orm.public.BillingTransaction.where({ id: transaction.id }).first();
+      if (current?.status === "refunded" || current?.status === "revoked") {
+        throw new BadRequestException("This payment was refunded, so it no longer gives access.");
+      }
+    }
 
     if (transaction.planSlug.startsWith(TOP_UP_PLAN_PREFIX)) {
       const topUp = await this.topups.grantVerifiedCredits(normalizedReference, transaction.userId);

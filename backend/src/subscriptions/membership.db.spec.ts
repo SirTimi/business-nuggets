@@ -195,33 +195,44 @@ suite("memberships (real database)", () => {
 
   it("the minute check moves members on when their time comes: grace, then expired and free", async () => {
     const ended = await member("ended");
-    await paid(ended, MONTHLY, 32, { periodMonths: 1 });
-    // The row still says what it said on the day of payment.
-    await orm.User.where({ id: ended }).update({ membershipTier: "premium", subscriptionPlan: MONTHLY, subscriptionStatus: "active", subscriptionExpiresAt: iso(-1), subscriptionRecheckAt: iso(-1) });
+    await paid(ended, MONTHLY, 40, { periodMonths: 1 });
+    await membership.refreshMember(ended, Date.now() - 39 * DAY);
+    const endedOn = Date.parse((await row(ended)).subscriptionExpiresAt!);
+    // The row says what it said while the plan was running.
+    expect(await row(ended)).toMatchObject({ membershipTier: "premium", subscriptionPlan: MONTHLY, subscriptionStatus: "active" });
 
     const longGone = await member("longgone");
-    await paid(longGone, MONTHLY, 90, { periodMonths: 1 });
+    await paid(longGone, MONTHLY, 120, { periodMonths: 1 });
     // A member from before the recheck time was recorded: no recheck time at all.
-    await orm.User.where({ id: longGone }).update({ membershipTier: "premium", subscriptionPlan: MONTHLY, subscriptionStatus: "active", subscriptionExpiresAt: iso(-59) });
+    await orm.User.where({ id: longGone }).update({ membershipTier: "premium", subscriptionPlan: MONTHLY, subscriptionStatus: "active", subscriptionExpiresAt: iso(-89) });
 
     const current = await member("current");
     await buy(current, MONTHLY);
     const untouched = await row(current);
 
-    expect(await membership.refreshDueMembers()).toBeGreaterThanOrEqual(2);
+    // The check runs a day after the first member's plan ended. (A moment is
+    // passed in, so the test does not depend on how long this month is.)
+    const moment = endedOn + DAY;
+    expect(await membership.refreshDueMembers(moment)).toBeGreaterThanOrEqual(2);
 
-    expect(await row(ended)).toMatchObject({ subscriptionStatus: "grace", membershipTier: "premium", subscriptionPlan: MONTHLY });
-    expect([1, 2, 3]).toContain(daysFromNow((await row(ended)).subscriptionRecheckAt));
+    const inGrace = await row(ended);
+    expect(inGrace).toMatchObject({ subscriptionStatus: "grace", membershipTier: "premium", subscriptionPlan: MONTHLY });
+    // Next look: when the three days of grace are over.
+    expect(Date.parse(inGrace.subscriptionRecheckAt!) - endedOn).toBe(3 * DAY);
     expect(await row(longGone)).toMatchObject({ subscriptionStatus: "expired", membershipTier: "free", subscriptionPlan: "free", subscriptionRecheckAt: null });
     // A member whose time has not come is left alone.
     expect(await row(current)).toMatchObject({ subscriptionStatus: "active", subscriptionRecheckAt: untouched.subscriptionRecheckAt });
 
-    // Nothing is due any more, so a second run finds none of these.
+    // Nothing is due any more at that moment, so a second run finds none of these.
     const due = await db.runtime().query(db.raw.sql`
       SELECT COUNT(*)::int AS "total" FROM "User"
-      WHERE "email" LIKE ${`${PREFIX}%`} AND ("subscriptionRecheckAt" <= NOW() OR ("subscriptionRecheckAt" IS NULL AND "subscriptionExpiresAt" IS NOT NULL AND "subscriptionStatus" IN ('active', 'grace')))
+      WHERE "email" LIKE ${`${PREFIX}%`} AND ("subscriptionRecheckAt" <= ${new Date(moment).toISOString()}::timestamptz OR ("subscriptionRecheckAt" IS NULL AND "subscriptionExpiresAt" IS NOT NULL AND "subscriptionStatus" IN ('active', 'grace')))
     `.returnsRow({ total: "pg/int4@1" }).build());
     expect(due[0].total).toBe(0);
+
+    // After the grace: expired and free.
+    await membership.refreshDueMembers(endedOn + 4 * DAY);
+    expect(await row(ended)).toMatchObject({ subscriptionStatus: "expired", membershipTier: "free", subscriptionPlan: "free", subscriptionRecheckAt: null });
   });
 
   it("a complimentary grant gives real access, stacks like a payment, and can be revoked", async () => {
@@ -287,6 +298,69 @@ suite("memberships (real database)", () => {
     // The remaining history is an annual plan that ended over a month ago.
     expect(await row(id)).toMatchObject({ subscriptionStatus: "expired", membershipTier: "free", subscriptionPlan: "free" });
     await expect(membership.withdraw(987654321, "refunded", "x")).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("a refunded payment cannot be confirmed back to paid, by the member or by a late Paystack event", async () => {
+    const id = await member("reconfirm");
+    const { reference } = await buy(id, MONTHLY);
+    const entry = (await orm.BillingTransaction.where({ providerReference: reference }).first())!;
+    await membership.withdraw(entry.id, "refunded", "Refunded by bank transfer");
+    expect(await row(id)).toMatchObject({ subscriptionStatus: "expired", membershipTier: "free" });
+
+    // Paystack still reports the original charge as successful.
+    await expect(payments.verifyPaymentForUser(id, reference)).rejects.toMatchObject({ status: 400 });
+    await webhook({ event: "charge.success", data: { reference } }).catch(() => undefined);
+
+    expect((await orm.BillingTransaction.where({ id: entry.id }).first())!.status).toBe("refunded");
+    expect(await row(id)).toMatchObject({ subscriptionStatus: "expired", membershipTier: "free", subscriptionPlan: "free" });
+  });
+
+  it("a refresh that was already under way cannot undo a refund recorded meanwhile", async () => {
+    const id = await member("stale");
+    const { reference } = await buy(id, MONTHLY);
+    const entry = (await orm.BillingTransaction.where({ providerReference: reference }).first())!;
+
+    // Another piece of work is in the middle of this member's membership.
+    const { Client } = require("pg");
+    const holder = new Client({ connectionString: process.env.DATABASE_URL });
+    await holder.connect();
+    await holder.query("BEGIN");
+    await holder.query("SELECT pg_advisory_xact_lock(4202, $1::int)", [id]);
+
+    try {
+      // The minute check starts for this member and has to wait its turn...
+      let finished = false;
+      const refresh = membership.refreshMember(id).then((result) => { finished = true; return result; });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(finished).toBe(false);
+
+      // ...and the payment is refunded before it gets going.
+      await orm.BillingTransaction.where({ id: entry.id }).update({ status: "refunded" });
+      await holder.query("COMMIT");
+      await refresh;
+    } finally {
+      await holder.query("ROLLBACK").catch(() => undefined);
+      await holder.end();
+    }
+
+    // It read the entries after waiting, so it saw the refund.
+    expect(await row(id)).toMatchObject({ subscriptionStatus: "expired", membershipTier: "free", subscriptionPlan: "free" });
+  });
+
+  it("refreshes of one member at the same time all agree, and do not hold up other members", async () => {
+    const first = await member("busy");
+    const second = await member("other");
+    await buy(first, MONTHLY);
+    await buy(second, ANNUAL);
+
+    const results = await Promise.all([
+      ...Array.from({ length: 8 }, () => membership.refreshMember(first)),
+      ...Array.from({ length: 8 }, () => membership.refreshMember(second)),
+    ]);
+
+    expect(new Set(results.slice(0, 8).map((result) => JSON.stringify(result))).size).toBe(1);
+    expect(await row(first)).toMatchObject({ subscriptionStatus: "active", subscriptionPlan: MONTHLY });
+    expect(await row(second)).toMatchObject({ subscriptionStatus: "active", subscriptionPlan: ANNUAL });
   });
 
   it("unused Top-up credits survive a renewal and an upgrade; a refunded Top-up loses its unspent credits", async () => {
