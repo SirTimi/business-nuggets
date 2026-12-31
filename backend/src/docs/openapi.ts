@@ -985,6 +985,7 @@ export function createOpenApiDocument() {
             required: ["planSlug"],
             properties: {
               planSlug: { type: "string", example: "premium-monthly" },
+              autoRenew: { type: "boolean", description: "Renew this plan automatically: the card used is kept (as a Paystack token) and charged the day before the plan ends. Off unless sent as true." },
             },
           }),
           responses: {
@@ -1003,6 +1004,30 @@ export function createOpenApiDocument() {
           responses: {
             "200": { description: "Verified payment and updated membership" },
             "400": { description: "Payment incomplete or mismatch" },
+            "401": { description: "Unauthorized" },
+          },
+        },
+      },
+      "/payments/auto-renew": {
+        get: {
+          tags: ["Payments"],
+          summary: "Whether the member's plan renews automatically",
+          description: "Returns whether it is on, the plan and price that will be charged, the date, and the card as a label such as \"Visa ending 4081\". The card token itself is never returned.",
+          security: bearerSecurity,
+          responses: {
+            "200": { description: "Automatic renewal status" },
+            "401": { description: "Unauthorized" },
+          },
+        },
+      },
+      "/payments/auto-renew/cancel": {
+        post: {
+          tags: ["Payments"],
+          summary: "Turn automatic renewal off",
+          description: "Erases the saved card. The plan the member already paid for runs to its end date. Turning it back on takes a new checkout.",
+          security: bearerSecurity,
+          responses: {
+            "201": { description: "Automatic renewal is off" },
             "401": { description: "Unauthorized" },
           },
         },
