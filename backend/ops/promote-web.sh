@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Deploy step: try the website revision that was just deployed, and only then
-# send visitors to it.
+# Deploy step, run by the GitHub deploy workflow after Cloud Build: try the
+# website revision that was just deployed, and only then send visitors to it.
 #
 # The revision is deployed with no traffic and the tag "candidate", which gives
 # it an address of its own. This asks that address for a few pages. If they
@@ -82,7 +82,7 @@ print(status, end="")
 PY
 }
 
-echo "Trying the new revision at its own address"
+echo "Trying the new revision at $candidate (with ${python:+Python }${python:-curl})"
 
 # /robots.txt is a plain file: it shows the server runs. The pages show it can
 # render. During maintenance mode pages answer 503 with the maintenance screen
