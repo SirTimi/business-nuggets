@@ -1,5 +1,8 @@
 "use client";
 
+import Navbar from "@/components/navbar";
+import Footer from "@/components/Footer";
+import Link from "next/link";
 import PasswordInput from "@/components/PasswordInput";
 import { postAuthDestination } from "@/lib/auth-return";
 import AuthContinueLink from "@/components/AuthContinueLink";
@@ -27,7 +30,7 @@ export default function RegisterPage() {
     }
 
     if (!agreed) {
-      setError("Please agree to the Terms of Service and Privacy Policy");
+      setError("Please agree to the Terms of Use and Privacy Policy");
       return;
     }
 
@@ -76,13 +79,21 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#080808] text-[#FAF9F6]">
+      <Navbar />
 
       <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-6 sm:py-14 md:px-8 lg:px-10 lg:py-16">
         <section className="w-full max-w-[560px] rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-8 md:p-10">
           <div className="mb-7 text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-md bg-[#E28906] font-serif text-[20px] font-bold text-[#080808]">
-              B
-            </div>
+            <Link href="/" aria-label="Business Nuggets home" className="mb-4 inline-block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/business-nuggets-logo-336.webp"
+                alt="Business Nuggets"
+                width={168}
+                height={95}
+                className="h-auto w-[168px]"
+              />
+            </Link>
 
             <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#E28906]">
               Business Nuggets
@@ -134,7 +145,7 @@ export default function RegisterPage() {
                   Password
                 </label>
                 <PasswordInput
-                  visibilityLabel="password" aria-label="Password"
+                  visibilityLabel="password" aria-label="Password" aria-describedby="password-rule"
 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -144,6 +155,9 @@ export default function RegisterPage() {
                   autoComplete="new-password"
                   className="h-12 w-full rounded-lg border border-white/10 bg-[#080808] px-4 text-[16px] text-[#FAF9F6] outline-none placeholder:text-[#8A8781] focus:border-[#E28906]"
                 />
+                <p id="password-rule" className="mt-2 text-[13px] leading-5 text-white/50">
+                  At least 8 characters.
+                </p>
               </div>
 
               <div>
@@ -172,7 +186,15 @@ export default function RegisterPage() {
                 className="mt-1 h-4 w-4 shrink-0"
               />
               <span>
-                I agree to the Terms of Service and Privacy Policy.
+                I agree to the{" "}
+                <Link href="/terms-of-use" target="_blank" className="text-[#E28906] underline underline-offset-2">
+                  Terms of Use
+                </Link>{" "}
+                and{" "}
+                <Link href="/privacy-policy" target="_blank" className="text-[#E28906] underline underline-offset-2">
+                  Privacy Policy
+                </Link>
+                .
               </span>
             </label>
 
@@ -203,6 +225,7 @@ export default function RegisterPage() {
         </section>
       </main>
 
+      <Footer />
     </div>
   );
 }

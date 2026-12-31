@@ -40,7 +40,7 @@ import {
   type NuggetListFilter,
   type NuggetPage,
 } from "@/lib/nuggets-api";
-import { libraryListFilter } from "@/lib/library-filter";
+import { libraryListFilter, libraryResultContext } from "@/lib/library-filter";
 import { libraryPageNumbers } from "@/lib/library-pagination";
 import { displayTopicName } from "@/lib/topic-display";
 import { nuggetHasAudio } from "@/lib/nugget-card";
@@ -384,6 +384,12 @@ function LibraryContent() {
     }
 
     pushParams(next);
+
+    // A new page of results is read from its top. (Filters keep the reader
+    // where they are: they are still choosing.)
+    if (key === "page") {
+      document.getElementById("library-results")?.scrollIntoView({ block: "start" });
+    }
   }
 
   function changeTab(tab: string) {
@@ -605,16 +611,16 @@ function LibraryContent() {
       );
     }, [collectionMembers, collections]);
 
-  const resultContext =
-    selectedCategories.length === 1
-      ? `inside ${catalog.categories.find(category => category.slug === selectedCategories[0])?.name || "the selected category"}`
-      : selectedTopics.length === 1
-      ? `inside ${displayTopicName(selectedTopics[0])}`
-      : selectedChallenge
-        ? `for ${selectedChallenge}`
-        : selectedBook
-          ? `from ${selectedBook}`
-          : "across the Wisdom Archive";
+  const resultContext = libraryResultContext({
+    categories: selectedCategories.map(slug => catalog.categories.find(category => category.slug === slug)?.name || slug),
+    topics: selectedTopics.map(displayTopicName),
+    sections: selectedSections,
+    challenge: selectedChallenge,
+    book: selectedBook,
+    // The search the results on screen were fetched with, not the one the
+    // address arrived with: typing in the box changes the first, not the second.
+    query: searchText,
+  });
 
   return (
     <main>
@@ -775,7 +781,7 @@ function LibraryContent() {
                   />
                 </div>
 
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <div id="library-results" className="mb-6 flex scroll-mt-28 flex-wrap items-center justify-between gap-4">
                   <p className="text-[13px] text-[#211E19]">
                     Showing{" "}
                     <span className="text-[#211E19]">
@@ -1622,10 +1628,13 @@ function NuggetAudioDuration({
     };
   }, [src]);
 
+  // No narration, no label. (Every card used to carry a "No audio" pill.)
+  if (!src) return null;
+
   return (
     <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-2 py-1 text-[11px] text-white/60">
       <Headphones size={13} className="shrink-0" />
-      {minutes !== null ? `Audio · ${minutes} min` : !src ? "No audio" : failed ? "Audio · —" : "Audio · …"}
+      {minutes !== null ? `Audio · ${minutes} min` : failed ? "Audio · —" : "Audio · …"}
     </span>
   );
 }

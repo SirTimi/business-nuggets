@@ -17,3 +17,12 @@
 
 /* Match the cream content background while keeping the cinematic hero and site chrome. */
 .section:has(.features){background:#F5F0E8;color:#211E19}.features p{color:#4F4941}.features li{color:#211E19}.features .btnOutline{color:#211E19;border-color:#79500A}.features .btnOutline:hover{background:#e9dfcf}
+/* The theme chips are links to the Library. Links on this page inherit their
+   colour, so the chip's own colours are stated for the link form. */
+.pills a.pill { color: #6e6556; display: inline-block; }
+.pills a.pill:hover { color: #f7efd9; }
+/* A clamped excerpt must not stretch: when it grew to fill a card with a short
+   title, a fifth line showed after the ellipsis. The footer takes the spare
+   room instead. */
+.card p.cardExcerpt { flex: 0 0 auto; }
+.card .cardfoot { margin-top: auto; }
