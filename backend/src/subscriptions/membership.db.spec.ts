@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { PaymentsService } from "../payments/payments.service";
+import { NuggetsService } from "../nuggets/nuggets.service";
 import { db } from "../prisma/db";
 import { TopUpsService } from "../topups/topups.service";
 import { GRANT_PROVIDER, MembershipService } from "./membership.service";
@@ -86,6 +87,9 @@ suite("memberships (real database)", () => {
     await client.connect();
     await client.query(readFileSync(join(__dirname, "../../ops/sql/20261123_topups.sql"), "utf8"));
     await client.end();
+    // The table of opened Nuggets is created by the API the first time a member
+    // opens one. On a database nobody has used yet, make it the same way.
+    await (new NuggetsService(topups) as any).ensureAccessTables();
 
     await clear();
     for (const [slug, billingCycle, priceCents] of [[MONTHLY, "monthly", 500000], [ANNUAL, "annual", 5000000], [TOP, "monthly", 900000]] as const) {
