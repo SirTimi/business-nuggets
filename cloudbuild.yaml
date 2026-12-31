@@ -78,7 +78,21 @@ steps:
       - --image=europe-west1-docker.pkg.dev/$PROJECT_ID/business-nuggets/web:$BUILD_ID
       - --region=europe-west1
       - --project=$PROJECT_ID
+      # Deployed beside the revision visitors are on, with an address of its
+      # own. The next step tries it there before any visitor reaches it.
+      - --no-traffic
+      - --tag=candidate
       - --quiet
+
+  # Try the new website revision, then send visitors to it. If it does not
+  # answer, the build fails here and visitors stay on the revision they were on.
+  - id: promote-web
+    name: gcr.io/google.com/cloudsdktool/google-cloud-cli:stable
+    entrypoint: bash
+    args:
+      - backend/ops/promote-web.sh
+    env:
+      - PROJECT_ID=$PROJECT_ID
 
 substitutions:
   _API_URL: https://business-nuggets-api-r2625lsipq-ew.a.run.app

@@ -26,6 +26,11 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/next.config.ts ./next.config.ts
+# next.config.ts names this file (images.loaderFile). The server checks it
+# exists when it starts and stops if it does not, so it has to be here even
+# though its code is already inside .next. scripts/check-runtime-image.mjs
+# starts the site with exactly the paths copied in this stage.
+COPY --from=builder /app/lib/image-loader.ts ./lib/image-loader.ts
 
 EXPOSE 8080
 

@@ -117,3 +117,10 @@ jobs:
 
       - name: Build website
         run: npm run build
+
+      # The production container holds only the paths the Dockerfile copies.
+      # This starts the site from exactly those and asks for a page, so a file
+      # the server needs at start-up but the container lacks fails here, not
+      # on the live site.
+      - name: The site starts with only what the container holds
+        run: node scripts/check-runtime-image.mjs
