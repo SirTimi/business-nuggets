@@ -617,7 +617,9 @@ function LibraryContent() {
     sections: selectedSections,
     challenge: selectedChallenge,
     book: selectedBook,
-    query: urlQuery,
+    // The search the results on screen were fetched with, not the one the
+    // address arrived with: typing in the box changes the first, not the second.
+    query: searchText,
   });
 
   return (

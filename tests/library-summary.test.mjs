@@ -64,3 +64,10 @@ test('sign-in and registration pages carry the site header and footer; consent l
   assert.match(register, /href="\/privacy-policy"/);
   assert.match(register, /At least 8 characters\./);
 });
+
+test('the Library summary describes the search being applied, not the one in the address', () => {
+  const source = fs.readFileSync(new URL('../app/library/page.tsx', import.meta.url), 'utf8');
+  const call = source.slice(source.indexOf('libraryResultContext({'), source.indexOf('});', source.indexOf('libraryResultContext({')));
+  assert.match(call, /query: searchText/);
+  assert.doesNotMatch(call, /query: urlQuery/);
+});
