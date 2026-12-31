@@ -68,6 +68,7 @@ type PaystackChargeResponse = {
     reference?: string;
     paused?: boolean;
     authorization_url?: string;
+    gateway_response?: string;
   };
 };
 
@@ -85,6 +86,19 @@ type PaystackWebhookEvent = {
 
 /** An automatic renewal is charged this long before the plan ends. */
 export const AUTO_RENEW_LEAD_MS = 24 * 60 * 60 * 1000;
+/** The note on an entry made by an automatic renewal. */
+const RENEWAL_NOTE = "Automatic renewal";
+/** Paystack statuses that mean "not finished yet", as opposed to failed. */
+const IN_FLIGHT_STATUSES = ["pending", "processing", "queued", "ongoing"];
+/** How long a renewal charge may stay unanswered before it is closed as failed. */
+const AWAITING_LIMIT_MS = 6 * 60 * 60 * 1000;
+
+export type RenewalOutcome =
+  | { renewed: true; reference: string }
+  /** No charge was made. */
+  | { renewed: false; awaiting?: undefined; reason: string }
+  /** The charge was sent and its result is not known yet. Nothing must be said to the member. */
+  | { renewed: false; awaiting: true; reference: string; reason: string };
 
 @Injectable()
 export class PaymentsService {
@@ -486,13 +500,25 @@ export class PaymentsService {
 
       const user = await db.orm.public.User.where({ id: transaction.userId }).first();
       const label = cardLabel(authorization);
-      await db.orm.public.BillingTransaction.where({ id: transaction.id }).update({
-        autoRenew: true,
-        authorizationCode: authorization!.authorization_code!,
-        // Paystack only accepts the token together with the email it was created under.
-        authorizationEmail: verified.customer?.email || user?.email || null,
-        cardLabel: label,
-      });
+      // Paystack only accepts the token together with the email it was created under.
+      const email = verified.customer?.email || user?.email || "";
+
+      // Saved only while this payment's "renew automatically" tick still
+      // stands. If the member turned it off while the payment was being
+      // confirmed, the tick is gone and nothing is saved: one statement, so
+      // the two cannot cross.
+      const saved = await db.runtime().execute(
+        db.raw.sql`
+          UPDATE "BillingTransaction"
+          SET "authorizationCode" = ${authorization!.authorization_code!},
+              "authorizationEmail" = NULLIF(${email}, ''),
+              "cardLabel" = ${label}
+          WHERE "id" = ${transaction.id} AND "autoRenew" = true
+        `
+          .affectedCount()
+          .build(),
+      );
+      if (!saved.affectedRows) return { enabled: false, cardLabel: null };
       return { enabled: true, cardLabel: label };
     } catch (error) {
       this.logger.error("Could not record the auto-renew choice", error instanceof Error ? error.stack : undefined);
@@ -558,7 +584,12 @@ export class PaymentsService {
    * Returns how it went; never throws. A charge only counts once Paystack's
    * own record of it has been checked, exactly as for a checkout payment.
    */
-  async renewWithSavedCard(userId: number): Promise<{ renewed: true; reference: string } | { renewed: false; reason: string }> {
+  async renewWithSavedCard(userId: number): Promise<RenewalOutcome> {
+    // Once the charge has been sent, a problem no longer means "not charged":
+    // the entry stays pending and settleAwaitingRenewals finds out.
+    let sent: { id: number; reference: string } | null = null;
+    const awaiting = (reason: string): RenewalOutcome => ({ renewed: false, awaiting: true, reference: sent!.reference, reason });
+
     try {
       const source = await this.autoRenewSource(userId);
       if (!source) return { renewed: false, reason: "Auto-renew is off." };
@@ -581,11 +612,12 @@ export class PaymentsService {
         paidAt: null,
         periodMonths: months,
         autoRenew: true,
-        note: "Automatic renewal",
+        note: RENEWAL_NOTE,
       });
       if (!created) return { renewed: false, reason: "The renewal could not be recorded." };
 
       let response: Response;
+      sent = { id: created.id, reference: ours };
       try {
         response = await fetch(`${this.paystackBaseUrl}/transaction/charge_authorization`, {
           method: "POST",
@@ -600,33 +632,86 @@ export class PaymentsService {
           }),
         });
       } catch {
-        await this.failPending(created.id, "Could not reach Paystack");
-        return { renewed: false, reason: "Could not reach Paystack." };
+        // The request may or may not have arrived.
+        return awaiting("Could not reach Paystack.");
       }
 
       const payload = (await response.json().catch(() => null)) as PaystackChargeResponse | null;
+      if (!payload || response.status >= 500) return awaiting("Paystack did not give a clear answer.");
 
       // Paystack may answer under its own reference. Ours follows it, so its
       // webhook and the check below both find this entry.
-      const reference = payload?.data?.reference || ours;
+      const reference = payload.data?.reference || ours;
       if (reference !== ours) {
         await db.orm.public.BillingTransaction.where({ id: created.id }).update({ providerReference: reference });
+        sent = { id: created.id, reference };
       }
 
-      if (!response.ok || !payload?.status || payload.data?.paused || payload.data?.status !== "success") {
+      const status = payload.data?.status ?? "";
+
+      if (payload.status && !payload.data?.paused && IN_FLIGHT_STATUSES.includes(status)) {
+        return awaiting(`Paystack is still working on the charge (${status}).`);
+      }
+
+      if (!response.ok || !payload.status || payload.data?.paused || status !== "success") {
         // "paused": the bank wants the customer present. Nobody is, so this
         // attempt is over and the member is asked to renew by hand.
-        const why = payload?.data?.paused ? "The bank asked for the cardholder" : payload?.message || payload?.data?.status || "The charge was declined";
+        const why = payload.data?.paused ? "The bank asked for the cardholder" : payload.data?.gateway_response || payload.message || status || "The charge was declined";
         await this.failPending(created.id, why);
         return { renewed: false, reason: why };
       }
 
-      await this.verifyAndFulfill(reference, userId);
+      try {
+        await this.verifyAndFulfill(reference, userId);
+      } catch (error) {
+        // Paystack said the card was charged, and checking its record failed.
+        // That is not a declined card: the member must not be told to pay again.
+        this.logger.warn(`Automatic renewal for member ${userId} was charged but is not confirmed yet: ${error instanceof Error ? error.message : error}`);
+        return awaiting("The charge went through and is waiting to be confirmed.");
+      }
       return { renewed: true, reference };
     } catch (error) {
       this.logger.error(`Automatic renewal failed for member ${userId}`, error instanceof Error ? error.stack : undefined);
-      return { renewed: false, reason: error instanceof Error ? error.message : "The renewal failed." };
+      const reason = error instanceof Error ? error.message : "The renewal failed.";
+      return sent ? awaiting(reason) : { renewed: false, reason };
     }
+  }
+
+  /**
+   * Finds out what became of renewal charges that were sent and never clearly
+   * answered. Paid ones are applied (with their receipt); ones Paystack says
+   * failed, or that it still knows nothing about after AWAITING_LIMIT_MS, are
+   * closed as failed. Returns the ones settled, so the member can be told.
+   */
+  async settleAwaitingRenewals(now = Date.now()) {
+    const settled: Array<{ userId: number; outcome: "paid" | "failed" }> = [];
+    const waiting = (await db.orm.public.BillingTransaction.where({ status: "pending", note: RENEWAL_NOTE }).all()).sort((first, second) => first.id - second.id);
+
+    for (const entry of waiting) {
+      const reference = entry.providerReference;
+      if (!reference) continue;
+
+      try {
+        const verified = await this.verifyWithPaystack(reference).catch(() => null);
+
+        if (verified?.status === "success") {
+          await this.verifyAndFulfill(reference, entry.userId);
+          settled.push({ userId: entry.userId, outcome: "paid" });
+          continue;
+        }
+
+        const tooOld = now - Date.parse(entry.createdAt) > AWAITING_LIMIT_MS;
+        const stillWorking = verified ? IN_FLIGHT_STATUSES.includes(verified.status ?? "") : true;
+        if (stillWorking && !tooOld) continue;
+
+        await this.failPending(entry.id, verified ? `Paystack reported ${verified.status || "no success"}` : "Paystack has no record of the charge");
+        settled.push({ userId: entry.userId, outcome: "failed" });
+      } catch (error) {
+        this.logger.error(`Could not settle renewal ${entry.id}`, error instanceof Error ? error.stack : undefined);
+      }
+    }
+
+    return settled;
   }
 
   /** Marks an attempt that did not go through. Never touches an entry that has since been paid. */

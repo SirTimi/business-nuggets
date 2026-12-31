@@ -31,7 +31,11 @@ const renewals = new RenewalsService(payments, notices);
 /** What the stand-in Paystack says about each reference, and how it treats saved-card charges. */
 const paystack = new Map<string, Record<string, unknown>>();
 const charges: Record<string, unknown>[] = [];
-let chargeMode: "success" | "declined" | "paused" | "offline" = "success";
+let chargeMode: "success" | "declined" | "paused" | "offline" | "unconfirmed" | "processing" = "success";
+/** Charges Paystack made but will not confirm yet (chargeMode "unconfirmed" or "processing"), by reference. */
+const held = new Map<string, Record<string, unknown>>();
+/** Runs just before the stand-in answers a verify request. */
+let beforeVerify: ((reference: string) => Promise<void>) | null = null;
 let chargeCount = 0;
 const CARD = { authorization_code: "AUTH_test_secret_token", reusable: true, channel: "card", last4: "4081", brand: "visa", bank: "TEST BANK" };
 
@@ -108,18 +112,30 @@ suite("receipts, renewal notices and automatic renewal (real database)", () => {
         const reference = `PSK-${chargeCount}-${Date.now()}`;
         if (chargeMode === "paused") return answer({ status: true, message: "Please, redirect your customer", data: { paused: true, authorization_url: "https://checkout.example/resume", reference } });
         if (chargeMode === "declined") return answer({ status: true, message: "Charge attempted", data: { status: "failed", reference, gateway_response: "Declined" } });
-        paystack.set(reference, { status: "success", amount: Number(request.amount), currency: request.currency, paid_at: new Date().toISOString(), authorization: CARD, customer: { email: request.email } });
+        const record = { status: "success", amount: Number(request.amount), currency: request.currency, paid_at: new Date().toISOString(), authorization: CARD, customer: { email: request.email } };
+        if (chargeMode === "processing") {
+          held.set(reference, record);
+          paystack.set(reference, { ...record, status: "processing" });
+          return answer({ status: true, message: "Charge attempted", data: { status: "processing", reference } });
+        }
+        if (chargeMode === "unconfirmed") {
+          // Charged, but the record cannot be read back yet.
+          held.set(reference, record);
+          return answer({ status: true, message: "Charge attempted", data: { status: "success", reference, amount: Number(request.amount), currency: request.currency } });
+        }
+        paystack.set(reference, record);
         return answer({ status: true, message: "Charge attempted", data: { status: "success", reference, amount: Number(request.amount), currency: request.currency } });
       }
 
       const reference = decodeURIComponent(address.split("/transaction/verify/")[1] ?? "");
+      if (beforeVerify) await beforeVerify(reference);
       const known = paystack.get(reference);
       return answer(known ? { status: true, data: { reference, ...known } } : { status: false, message: "Transaction reference not found" });
     }) as typeof fetch;
   });
 
   // Each test starts with no members of its own left over: the check looks at every member who is due.
-  beforeEach(async () => { await clearMembers(); sent.length = 0; charges.length = 0; chargeMode = "success"; });
+  beforeEach(async () => { await clearMembers(); sent.length = 0; charges.length = 0; chargeMode = "success"; held.clear(); beforeVerify = null; });
 
   afterAll(async () => {
     global.fetch = realFetch;
@@ -289,7 +305,6 @@ suite("receipts, renewal notices and automatic renewal (real database)", () => {
   it.each([
     ["the card is declined", "declined"],
     ["the bank asks for the cardholder", "paused"],
-    ["Paystack cannot be reached", "offline"],
   ] as const)("when %s: nothing is extended, the member is told once, and the card is not tried again", async (_name, mode) => {
     const user = await member(`fail-${mode}`);
     await buy(user.id, MONTHLY, { autoRenew: true });
@@ -314,6 +329,138 @@ suite("receipts, renewal notices and automatic renewal (real database)", () => {
     await renewals.processDueRenewals(moment9);
     expect(emailsTo(user.email)).toEqual(["sendAutoRenewFailedEmail", "sendPlanEndedEmail"]);
     expect(charges).toHaveLength(1);
+  });
+
+  it("a charge that went through but could not be confirmed is not reported as declined, and is confirmed later", async () => {
+    const user = await member("unconfirmed");
+    await buy(user.id, MONTHLY, { autoRenew: true });
+    sent.length = 0;
+    const endedBefore = Date.parse((await row(user.id)).subscriptionExpiresAt!);
+    const moment = await momentBeforeEnd(user.id, 20 * HOUR);
+
+    chargeMode = "unconfirmed";
+    await renewals.processDueRenewals(moment);
+    chargeMode = "success";
+
+    // Charged once. Nobody is told "you have not been charged"; the entry waits.
+    expect(charges).toHaveLength(1);
+    expect(emailsTo(user.email)).toEqual([]);
+    let list = await entries(user.id);
+    expect(list[list.length - 1]).toMatchObject({ status: "pending", note: "Automatic renewal" });
+    expect(list[list.length - 1].providerReference).toMatch(/^PSK-/);
+    await orm.BillingTransaction.where({ id: list[list.length - 1].id }).update({ createdAt: new Date(moment).toISOString() });
+
+    // Ten minutes on, still no record to read: nothing changes, and the card is not charged again.
+    await renewals.processDueRenewals(moment + 10 * 60_000);
+    expect(charges).toHaveLength(1);
+    expect(emailsTo(user.email)).toEqual([]);
+
+    // Paystack's record becomes readable: the renewal is applied, with its receipt.
+    for (const [reference, record] of held) paystack.set(reference, record);
+    await renewals.processDueRenewals(moment + 20 * 60_000);
+
+    list = await entries(user.id);
+    expect(list[list.length - 1]).toMatchObject({ status: "paid", autoRenew: true, authorizationCode: "AUTH_test_secret_token" });
+    expect(Date.parse((await row(user.id)).subscriptionExpiresAt!)).toBeGreaterThan(endedBefore + 27 * DAY);
+    expect(emailsTo(user.email)).toEqual(["sendPaymentReceiptEmail"]);
+    expect(charges).toHaveLength(1);
+  });
+
+  it("a charge Paystack is still working on waits; if Paystack then says it failed, the member is told once", async () => {
+    const user = await member("processing");
+    await buy(user.id, MONTHLY, { autoRenew: true });
+    sent.length = 0;
+    const before = (await row(user.id)).subscriptionExpiresAt;
+    const moment = await momentBeforeEnd(user.id, 20 * HOUR);
+
+    chargeMode = "processing";
+    await renewals.processDueRenewals(moment);
+    chargeMode = "success";
+    const pending = (await entries(user.id)).pop()!;
+    expect(pending).toMatchObject({ status: "pending" });
+    await orm.BillingTransaction.where({ id: pending.id }).update({ createdAt: new Date(moment).toISOString() });
+    await renewals.processDueRenewals(moment + 10 * 60_000);
+    expect(emailsTo(user.email)).toEqual([]);
+
+    paystack.set(pending.providerReference!, { ...held.get(pending.providerReference!)!, status: "failed" });
+    await renewals.processDueRenewals(moment + 20 * 60_000);
+    await renewals.processDueRenewals(moment + 30 * 60_000);
+
+    expect((await entries(user.id)).pop()).toMatchObject({ status: "failed", autoRenew: false });
+    expect(emailsTo(user.email)).toEqual(["sendAutoRenewFailedEmail"]);
+    expect((await row(user.id)).subscriptionExpiresAt).toBe(before);
+    expect(charges).toHaveLength(1);
+  });
+
+  it("when Paystack cannot be reached for the charge: no word until it is known, then closed as failed after six hours", async () => {
+    const user = await member("offline");
+    await buy(user.id, MONTHLY, { autoRenew: true });
+    sent.length = 0;
+    const before = (await row(user.id)).subscriptionExpiresAt;
+    const moment = await momentBeforeEnd(user.id, 20 * HOUR);
+
+    chargeMode = "offline";
+    await renewals.processDueRenewals(moment);
+    chargeMode = "success";
+    const pending = (await entries(user.id)).pop()!;
+    // It waits under the reference we sent, which is what Paystack would know it by.
+    expect(pending).toMatchObject({ status: "pending" });
+    expect(pending.providerReference).toMatch(/^bnr-/);
+    await orm.BillingTransaction.where({ id: pending.id }).update({ createdAt: new Date(moment).toISOString() });
+
+    await renewals.processDueRenewals(moment + HOUR);
+    expect(emailsTo(user.email)).toEqual([]);
+    expect((await entries(user.id)).pop()).toMatchObject({ status: "pending" });
+
+    // Paystack still has no record of it seven hours later.
+    await renewals.processDueRenewals(moment + 7 * HOUR);
+    await renewals.processDueRenewals(moment + 8 * HOUR);
+    expect((await entries(user.id)).pop()).toMatchObject({ status: "failed", note: expect.stringContaining("no record") });
+    expect(emailsTo(user.email)).toEqual(["sendAutoRenewFailedEmail"]);
+    expect((await row(user.id)).subscriptionExpiresAt).toBe(before);
+    expect(charges).toHaveLength(1);
+  });
+
+  it("turning auto-renew off while the payment is being confirmed keeps it off", async () => {
+    const user = await member("crossing");
+    const started = await payments.initializePayment(user.id, MONTHLY, true);
+    paystack.set(started.reference, { status: "success", amount: 500000, currency: "NGN", paid_at: new Date().toISOString(), authorization: CARD, customer: { email: user.email } });
+
+    // The member turns it off after the confirmation has read the payment and
+    // while Paystack is being asked.
+    let crossed = false;
+    beforeVerify = async (reference) => {
+      if (reference !== started.reference || crossed) return;
+      crossed = true;
+      expect(await payments.cancelAutoRenew(user.id)).toMatchObject({ enabled: false, changed: true });
+    };
+    const result = (await payments.verifyPaymentForUser(user.id, started.reference)) as any;
+    beforeVerify = null;
+
+    expect(crossed).toBe(true);
+    expect(result.autoRenew).toMatchObject({ enabled: false, cardLabel: null });
+    expect((await entries(user.id))[0]).toMatchObject({ status: "paid", autoRenew: false, authorizationCode: null, authorizationEmail: null, cardLabel: null });
+    expect(await payments.getAutoRenew(user.id)).toEqual({ enabled: false });
+    // The payment itself still counts.
+    expect((await row(user.id)).subscriptionStatus).toBe("active");
+  });
+
+  it("every member who is due is reached, however many there are", async () => {
+    const users = [];
+    for (let index = 0; index < 7; index += 1) {
+      const user = await member(`many-${index}`);
+      await buy(user.id, MONTHLY);
+      users.push(user);
+    }
+    sent.length = 0;
+    const moment = await momentBeforeEnd(users[0].id, 6 * DAY);
+
+    // Three at a time. The first members stay in the window after their reminder.
+    await renewals.processDueRenewals(moment, 3);
+    for (const user of users) expect(emailsTo(user.email)).toEqual(["sendRenewalReminderEmail"]);
+
+    await renewals.processDueRenewals(moment, 3);
+    for (const user of users) expect(emailsTo(user.email)).toEqual(["sendRenewalReminderEmail"]);
   });
 
   it("a plan taken off sale is not charged", async () => {
