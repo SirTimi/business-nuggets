@@ -30,6 +30,11 @@ model User {
   // refresh job recomputes members whose time has come. Null: nothing is due.
   subscriptionRecheckAt TimestamptzString?
 
+  // The last renewal notice (or automatic charge) made for this member, as
+  // "<expiry>|<stage>". Each stage happens once per expiry date, even with
+  // several copies of the API running.
+  renewalNoticeKey String?
+
   adminRole   String?
   twoFactorEnabled Boolean @default(false)
   twoFactorSecret  String?
@@ -365,6 +370,16 @@ model BillingTransaction {
 
   // Why an admin granted, revoked or refunded this entry.
   note              String?
+
+  // Automatic renewal. The member ticks "renew automatically" at checkout;
+  // if the card can be charged again, Paystack's token for it is kept here
+  // with the email it was created under (it only works with that email) and
+  // a label such as "Visa ending 4081" to show the member. The token is
+  // never sent to a browser. Turning auto-renew off clears all three.
+  autoRenew          Boolean @default(false)
+  authorizationCode  String?
+  authorizationEmail String?
+  cardLabel          String?
 
   createdAt         TimestamptzString @default(now())
   updatedAt         temporal.updatedAtString()

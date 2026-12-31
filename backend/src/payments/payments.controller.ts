@@ -37,6 +37,7 @@ export class PaymentsController {
     return this.paymentsService.initializePayment(
       req.user.sub,
       body.planSlug,
+      body.autoRenew === true,
     );
   }
 
@@ -53,6 +54,19 @@ export class PaymentsController {
       req.user.sub,
       reference,
     );
+  }
+
+  // Automatic renewal: what the membership page shows, and switching it off.
+  @Get("auto-renew")
+  @UseGuards(JwtAuthGuard)
+  getAutoRenew(@Request() req: any) {
+    return this.paymentsService.getAutoRenew(req.user.sub);
+  }
+
+  @Post("auto-renew/cancel")
+  @UseGuards(JwtAuthGuard)
+  cancelAutoRenew(@Request() req: any) {
+    return this.paymentsService.cancelAutoRenew(req.user.sub);
   }
 
   @Post("webhook")

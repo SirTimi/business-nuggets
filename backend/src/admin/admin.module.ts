@@ -62,6 +62,7 @@ import {
   AdminRequestValidationInterceptor,
 } from "./admin-request-validation.interceptor";
 import { EmailModule } from "../email/email.module";
+import { PaymentsModule } from "../payments/payments.module";
 
 @Module({
   imports: [
@@ -81,6 +82,8 @@ import { EmailModule } from "../email/email.module";
     RolesAccessModule,
     AppSettingsModule,
     EmailModule,
+    // For the renewals check started by DueJobsInterceptor.
+    PaymentsModule,
   ],
 
   controllers: [

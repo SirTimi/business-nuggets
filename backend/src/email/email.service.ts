@@ -16,6 +16,13 @@ import {
   smtpTestEmailTemplate,
   twoFactorEnabledEmailTemplate,
   welcomeEmailTemplate,
+  paymentReceiptEmailTemplate,
+  renewalReminderEmailTemplate,
+  planEndedEmailTemplate,
+  autoRenewNoticeEmailTemplate,
+  autoRenewFailedEmailTemplate,
+  type ReceiptDetails,
+  type RenewalNotice,
 } from "./email.templates";
 
 type SmtpError = Error & {
@@ -379,5 +386,27 @@ export class EmailService {
       to,
       smtpTestEmailTemplate(),
     );
+  }
+
+  /* Payments and renewals. Each returns normally when SMTP is not set up. */
+
+  async sendPaymentReceiptEmail(to: string, details: ReceiptDetails) {
+    return this.sendEmail(to, paymentReceiptEmailTemplate(details));
+  }
+
+  async sendRenewalReminderEmail(to: string, notice: RenewalNotice, daysLeft: 7 | 1) {
+    return this.sendEmail(to, renewalReminderEmailTemplate(notice, daysLeft));
+  }
+
+  async sendPlanEndedEmail(to: string, notice: RenewalNotice & { graceEndsOn: string }) {
+    return this.sendEmail(to, planEndedEmailTemplate(notice));
+  }
+
+  async sendAutoRenewNoticeEmail(to: string, notice: RenewalNotice & { amount: string; cardLabel: string; manageUrl: string }) {
+    return this.sendEmail(to, autoRenewNoticeEmailTemplate(notice));
+  }
+
+  async sendAutoRenewFailedEmail(to: string, notice: RenewalNotice & { cardLabel: string }) {
+    return this.sendEmail(to, autoRenewFailedEmailTemplate(notice));
   }
 }

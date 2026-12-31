@@ -43,6 +43,8 @@ export default function PremiumCheckout({
 
   const [payingSlug, setPayingSlug] =
     useState<string | null>(null);
+  // "Renew automatically" at checkout. Never on by default.
+  const [autoRenew, setAutoRenew] = useState(false);
 
   const [error, setError] =
     useState("");
@@ -137,6 +139,7 @@ export default function PremiumCheckout({
           },
           body: JSON.stringify({
             planSlug,
+            autoRenew,
           }),
         },
       );
@@ -236,6 +239,22 @@ export default function PremiumCheckout({
               </button>
             ))}
           </div>
+          {/* Off unless the member ticks it: a card is only kept and charged again when they ask for that. */}
+          <label className="mb-5 flex max-w-[820px] cursor-pointer items-start gap-3 rounded-md border border-white/10 bg-[#080808] p-4">
+            <input
+              type="checkbox"
+              checked={autoRenew}
+              onChange={(event) => setAutoRenew(event.target.checked)}
+              className="mt-1 h-4 w-4 shrink-0 accent-[#E28906]"
+            />
+            <span className="text-[14px] leading-6 text-white/60">
+              <span className="font-semibold text-white">Renew automatically.</span>{" "}
+              Your card is charged the day before your plan ends, at the plan&apos;s price on that day. We email you
+              7 days before each charge, and you can turn this off at any time on this page. Cards only; other
+              payment methods renew by hand.
+            </span>
+          </label>
+
           <div className="grid gap-5 md:grid-cols-2">
           {plans.filter(plan => plan.billingCycle === billingView).map((plan) => {
             const isCurrentPlan =

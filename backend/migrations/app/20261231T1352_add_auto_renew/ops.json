@@ -1,0 +1,212 @@
+[
+  {
+    "id": "column.public.BillingTransaction.authorizationCode",
+    "label": "Add column \"authorizationCode\" to \"BillingTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "authorizationCode",
+        "table": "BillingTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"authorizationCode\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "authorizationCode"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"authorizationCode\"",
+        "sql": "ALTER TABLE \"public\".\"BillingTransaction\" ADD COLUMN \"authorizationCode\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"authorizationCode\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "authorizationCode"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.BillingTransaction.authorizationEmail",
+    "label": "Add column \"authorizationEmail\" to \"BillingTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "authorizationEmail",
+        "table": "BillingTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"authorizationEmail\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "authorizationEmail"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"authorizationEmail\"",
+        "sql": "ALTER TABLE \"public\".\"BillingTransaction\" ADD COLUMN \"authorizationEmail\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"authorizationEmail\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "authorizationEmail"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.BillingTransaction.autoRenew",
+    "label": "Add column \"autoRenew\" to \"BillingTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "autoRenew",
+        "table": "BillingTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"autoRenew\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "autoRenew"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"autoRenew\"",
+        "sql": "ALTER TABLE \"public\".\"BillingTransaction\" ADD COLUMN \"autoRenew\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"autoRenew\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "autoRenew"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.BillingTransaction.cardLabel",
+    "label": "Add column \"cardLabel\" to \"BillingTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cardLabel",
+        "table": "BillingTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cardLabel\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "cardLabel"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cardLabel\"",
+        "sql": "ALTER TABLE \"public\".\"BillingTransaction\" ADD COLUMN \"cardLabel\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cardLabel\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BillingTransaction",
+          "cardLabel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.renewalNoticeKey",
+    "label": "Add column \"renewalNoticeKey\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "renewalNoticeKey",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"renewalNoticeKey\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "renewalNoticeKey"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"renewalNoticeKey\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"renewalNoticeKey\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"renewalNoticeKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "renewalNoticeKey"
+        ]
+      }
+    ]
+  }
+]

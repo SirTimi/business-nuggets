@@ -310,8 +310,11 @@ export class SubscriptionsService {
                 transaction.userId,
             );
 
+          // The saved card's token and the email it is tied to stay on the server.
+          const { authorizationCode: _token, authorizationEmail: _tokenEmail, ...shown } = transaction;
+
           return {
-            ...transaction,
+            ...shown,
 
             currency:
               this.normalizeCurrencyCode(

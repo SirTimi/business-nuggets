@@ -490,6 +490,34 @@
                   "kind": "scalar"
                 }
               },
+              "authorizationCode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "authorizationEmail": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "autoRenew": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "cardLabel": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -580,6 +608,18 @@
               "fields": {
                 "amountCents": {
                   "column": "amountCents"
+                },
+                "authorizationCode": {
+                  "column": "authorizationCode"
+                },
+                "authorizationEmail": {
+                  "column": "authorizationEmail"
+                },
+                "autoRenew": {
+                  "column": "autoRenew"
+                },
+                "cardLabel": {
+                  "column": "cardLabel"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -2891,6 +2931,13 @@
                   "kind": "scalar"
                 }
               },
+              "renewalNoticeKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "role": {
                 "nullable": false,
                 "type": {
@@ -3142,6 +3189,9 @@
                 },
                 "passwordHash": {
                   "column": "passwordHash"
+                },
+                "renewalNoticeKey": {
+                  "column": "renewalNoticeKey"
                 },
                 "role": {
                   "column": "role"
@@ -3799,6 +3849,30 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "authorizationCode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "authorizationEmail": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "autoRenew": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "cardLabel": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
@@ -5984,6 +6058,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "renewalNoticeKey": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "role": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -6360,7 +6439,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2af9c24eb8e09231ccf887c2b5a28447de95b3c80923604a324ccbb38e18c225"
+    "storageHash": "47b598d19caeea9007d7991a89413918115ee822c967f6a3421dd132fe0d1636"
   },
   "execution": {
     "executionHash": "c3b6675d6b718f99391cba12df45076eaa712c6a00461fe8648f8471ed534615",

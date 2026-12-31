@@ -19,6 +19,7 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 import PremiumCheckout from "@/components/PremiumCheckout";
 import TopUpBundles from "@/components/TopUpBundles";
+import AutoRenewStatus from "@/components/AutoRenewStatus";
 
 import { getPublishedNuggets } from "@/lib/nuggets-api";
 
@@ -191,6 +192,8 @@ export default function MembershipPage() {
                     )}
                   </div>
                 )}
+
+                {(isPremium || inGrace) && <AutoRenewStatus />}
 
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
