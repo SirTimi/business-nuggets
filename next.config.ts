@@ -64,6 +64,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Do not tell every visitor which framework serves the site.
+  poweredByHeader: false,
   // Media Library URLs may use the API proxy, Cloudinary, or external storage.
   // Let browsers load them directly without the optimizer hostname restriction.
   // Images are not passed through the Next.js optimiser. Cover artwork is
