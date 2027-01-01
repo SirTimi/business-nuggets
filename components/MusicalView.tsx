@@ -69,7 +69,8 @@ export default function MusicalView({
         <div className="grid gap-10 lg:grid-cols-[340px_minmax(0,1fr)]">
           {/* MUSICAL COVER */}
           <section>
-            <div className="relative aspect-square overflow-hidden rounded-xl border border-white/10">
+            {/* Capped below the two-column layout, and smaller again on a phone: a full-width square pushed the title and Play off the screen. */}
+            <div className="relative mx-auto aspect-square w-full max-w-[220px] overflow-hidden rounded-xl border border-white/10 sm:max-w-[340px]">
               <Image
                 src={coverImage}
                 alt={nugget.title}

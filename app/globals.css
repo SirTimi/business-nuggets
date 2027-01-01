@@ -663,3 +663,20 @@ select,
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+/*
+ * Browser autofill paints a filled-in field pale blue with dark text. On the
+ * dark sign-in and account forms that turned the field into a light slab and
+ * hid the show-password icon sitting on it. Keep the field dark and the text
+ * light. (A background colour cannot be set on an autofilled field; an inset
+ * shadow is the way to paint it.)
+ */
+input[class~="bg-[#080808]"]:-webkit-autofill,
+input[class~="bg-[#080808]"]:-webkit-autofill:hover,
+input[class~="bg-[#080808]"]:-webkit-autofill:focus,
+input[class~="bg-[#080808]"]:autofill {
+  -webkit-text-fill-color: #FAF9F6;
+  -webkit-box-shadow: 0 0 0 1000px #080808 inset;
+  box-shadow: 0 0 0 1000px #080808 inset;
+  caret-color: #FAF9F6;
+}

@@ -17,6 +17,7 @@ import {
 
 import {
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Circle,
@@ -41,7 +42,7 @@ import {
   type NuggetPage,
 } from "@/lib/nuggets-api";
 import { libraryListFilter, libraryResultContext } from "@/lib/library-filter";
-import { libraryPageNumbers } from "@/lib/library-pagination";
+import { isNeighbourPage, libraryPageNumbers } from "@/lib/library-pagination";
 import { displayTopicName } from "@/lib/topic-display";
 import { nuggetHasAudio } from "@/lib/nugget-card";
 
@@ -192,6 +193,9 @@ function LibraryContent() {
 
   const [premiumAccess, setPremiumAccess] = useState(false);
   const upgradeDialog = useRef<HTMLDialogElement>(null);
+  // Below the desktop layout the filters sit above the results. Left open, thirty checkboxes
+  // pushed the first Nugget most of a screen down, so there they start folded away.
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [clockNow, setClockNow] = useState(0);
@@ -476,6 +480,8 @@ function LibraryContent() {
   );
 
   const pageRequiresPremium = safePage > 2 && !premiumAccess;
+  const activeFilterCount = selectedCategories.length + selectedTopics.length + selectedSections.length +
+    (selectedChallenge ? 1 : 0) + (selectedBook ? 1 : 0);
 
   const paginatedNuggets = pageRequiresPremium ? [] : listing?.nuggets ?? [];
 
@@ -688,6 +694,20 @@ function LibraryContent() {
             <div className="grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
               {/* FILTERS */}
               <aside>
+                <button
+                  type="button"
+                  aria-expanded={filtersOpen}
+                  aria-controls="library-filters"
+                  onClick={() => setFiltersOpen(open => !open)}
+                  className="flex min-h-11 w-full items-center justify-between rounded-md border border-black/20 px-4 text-[14px] font-semibold text-[#211E19] lg:hidden"
+                >
+                  <span>
+                    Filters{activeFilterCount > 0 ? ` (${activeFilterCount} on)` : ""}
+                  </span>
+                  <ChevronDown size={16} aria-hidden="true" className={filtersOpen ? "rotate-180 transition" : "transition"} />
+                </button>
+
+                <div id="library-filters" className={`${filtersOpen ? "mt-6" : "hidden"} lg:mt-0 lg:block`}>
                 <FilterGroup
                   title="Business Categories"
                   items={catalog.categories.map(category => ({ label: category.name, value: category.slug, count: category.nuggetCount, topicCount: catalog.topics.filter(topic => topic.categoryId === category.id).length }))}
@@ -758,6 +778,7 @@ function LibraryContent() {
                     Clear filters
                   </Link>
                 )}
+                </div>
               </aside>
 
               {/* RESULTS */}
@@ -903,7 +924,10 @@ function LibraryContent() {
                           aria-label={`Page ${item}${item > 2 && !premiumAccess ? ": Premium required" : ""}`}
                           aria-current={safePage === item ? "page" : undefined}
                           onClick={() => updateParam("page", String(item))}
-                          className={`flex h-9 w-9 items-center justify-center rounded-md border text-[13px] ${
+                          className={`h-9 w-9 items-center justify-center rounded-md border text-[13px] ${
+                            // On a phone the strip is first, current and last, so the arrows still fit beside it.
+                            isNeighbourPage(item, totalPages, safePage) ? "hidden min-[480px]:flex" : "flex"
+                          } ${
                             safePage === item
                               ? "border-[#E28906] bg-[#E28906] font-semibold text-[#080808]"
                               : "border-black/20 text-[#211E19]"
@@ -962,7 +986,7 @@ function LibraryContent() {
               scripture foundations.
             </p>
 
-            <div role="region" aria-label="Topics Index cards" tabIndex={0} className={`mt-8 ${cardStyles.grid}`}>
+            <div role="region" aria-label="Topics Index cards" className={`mt-8 ${cardStyles.grid}`}>
               {topicCards.map(
                 (topic) => (
                   <Link
@@ -1055,7 +1079,7 @@ function LibraryContent() {
               practical application.
             </p>
 
-            <div role="region" aria-label="Challenges Index cards" tabIndex={0} className={`mt-8 ${cardStyles.grid} ${cardStyles.challenges}`}>
+            <div role="region" aria-label="Challenges Index cards" className={`mt-8 ${cardStyles.grid} ${cardStyles.challenges}`}>
               {visibleChallengeCards.map(
                 (item, index) => (
                   <Link
@@ -1520,7 +1544,7 @@ function NuggetCard({
       <div className="flex min-h-[210px] flex-col p-5">
         <div className="flex items-center justify-between gap-3">
           <span className="min-w-0 flex-1 truncate text-[13px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
-            {displayTopicName(nugget.tag || nugget.topic)}
+            {displayTopicName(nugget.topic || nugget.tag)}
           </span>
 
           <NuggetAudioDuration
@@ -1758,11 +1782,11 @@ function LibraryUpgradePrompt({ onReturn, dialog = false }: {
         Unlock more Nuggets
       </h2>
       <p className="mt-4 text-[15px] leading-7 text-white/60">
-        Enjoy the first three Nugget previews. Sign up for Premium to open more Nuggets and read full teachings.
+        This part of the Library is for paid members. A paid plan gives you a monthly allowance of Nuggets to open, each with its full teaching.
       </p>
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
         <Link href="/membership" className="bn-button rounded-lg bg-[#E28906] px-5 py-3 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906]">
-          Sign up for Premium
+          See plans
         </Link>
         <button type="button" autoFocus={dialog} onClick={onReturn} className="bn-button rounded-lg border border-white/15 px-5 py-3 text-[13px] text-white/70 transition hover:border-[#E28906] hover:text-[#E28906]">
           {dialog ? "Keep browsing" : "Back to page 2"}

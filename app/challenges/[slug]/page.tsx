@@ -176,7 +176,7 @@ export default async function ChallengeDetailPage({
           </div>
 
           {sortedSolutions.length > 0 ? (
-            <div id="challenge-nuggets" role="region" aria-label="Challenge Nuggets" tabIndex={0} className={`mt-7 scroll-mt-24 ${cardStyles.grid} ${cardStyles.nuggets} ${cardStyles.fourColumns}`}>
+            <div id="challenge-nuggets" role="region" aria-label="Challenge Nuggets" className={`mt-7 scroll-mt-24 ${cardStyles.grid} ${cardStyles.nuggets} ${cardStyles.fourColumns}`}>
               {pageNuggets.map((nugget) => (
                 <Link
                   key={nugget.slug}

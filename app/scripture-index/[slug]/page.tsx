@@ -11,7 +11,7 @@ import {
 import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 
-import { BIBLE_BOOKS } from "@/lib/bible-books";
+import { BIBLE_BOOKS, bibleGroupForBook } from "@/lib/bible-books";
 import { getNuggetSummary, getPublishedNuggets } from "@/lib/nuggets-api";
 import { getServerVisitorHeaders } from "@/lib/server-member-token";
 import { slugify } from "@/lib/nuggets";
@@ -195,7 +195,7 @@ export default async function ScriptureIndexDetailPage({
             <div className="mt-7 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
               <div className="max-w-[800px]">
                 <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[#E28906]">
-                  Scripture Index Detail
+                  {bibleGroupForBook(book) ?? "Scripture Index"}
                 </p>
 
                 <h1 className="bn-hero-title mt-3 font-serif text-[40px] leading-tight text-[#FAF9F6]">

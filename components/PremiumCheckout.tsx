@@ -12,6 +12,7 @@ import {
 
 import { loginFor } from "@/lib/auth-return";
 import { API_URL } from "@/lib/api";
+import { annualSaving } from "@/lib/plan-saving";
 
 type SubscriptionPlan = {
   id: number;
@@ -260,6 +261,7 @@ export default function PremiumCheckout({
             const isCurrentPlan =
               isPremium &&
               currentPlan === plan.slug;
+            const saved = annualSaving(plan, plans);
 
             return (
               <article
@@ -296,6 +298,12 @@ export default function PremiumCheckout({
                     )}
                   </p>
                 </div>
+
+                {saved.saving > 0 && (
+                  <p className="mt-3 inline-block rounded-sm bg-[#E28906]/15 px-3 py-1.5 text-[13px] font-semibold text-[#E28906]">
+                    Save {formatMoney(saved.saving, plan.currency)} a year: {formatMoney(plan.priceCents, plan.currency)} instead of {formatMoney(saved.monthlyYear, plan.currency)} paid monthly
+                  </p>
+                )}
 
                 <p className="mt-5 text-sm text-[#E28906]">{typeof plan.maxNuggets === "number" ? plan.maxNuggets + " Nuggets per month" : "Monthly allowance"}</p>
 

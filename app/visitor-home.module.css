@@ -26,3 +26,20 @@
    room instead. */
 .card p.cardExcerpt { flex: 0 0 auto; }
 .card .cardfoot { margin-top: auto; }
+
+/* A short screen (a phone on its side, a small laptop window): a header that stays put should not take a sixth of it. */
+@media (max-height: 620px) {
+  .header { height: 60px; }
+  .navlinks { top: 60px; }
+}
+
+/*
+ * Tablet width. The hero kept its desktop height while the scripture card was
+ * hidden, which left a band of empty dark space under the "Scripture-rooted"
+ * line. The card now sits under the copy and the hero is as tall as its content.
+ */
+@media (min-width: 601px) and (max-width: 900px) {
+  .hero, .heroInner { min-height: 0; }
+  .heroInner { padding-top: 72px; padding-bottom: 64px; gap: 40px; }
+  .verseCard { display: block; margin: 0; width: min(560px, 100%); }
+}
