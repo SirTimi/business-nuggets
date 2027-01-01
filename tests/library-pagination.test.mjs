@@ -11,35 +11,59 @@ const js = ts.transpileModule(source, {
 }).outputText;
 const exports = {};
 new Function("exports", "require", js)(exports, require);
-const { libraryPageNumbers } = exports;
+const { libraryPageNumbers, isNeighbourPage } = exports;
 
-test("page one shows 1–15, an ellipsis, and the last two pages", () => {
-  assert.deepEqual(libraryPageNumbers(80, 1), [
-    ...Array.from({ length: 15 }, (_, index) => index + 1), "ellipsis", 79, 80,
-  ]);
+const E = "ellipsis";
+
+test("first page, last page, the current page and one each side", () => {
+  assert.deepEqual(libraryPageNumbers(80, 40), [1, E, 39, 40, 41, E, 80]);
 });
-test("next-page navigation reveals the next previously hidden page", () => {
-  assert.deepEqual(libraryPageNumbers(80, 2), [
-    ...Array.from({ length: 15 }, (_, index) => index + 2), "ellipsis", 79, 80,
-  ]);
-  assert.deepEqual(libraryPageNumbers(80, 16).slice(0, 4), [16, 17, 18, 19]);
+test("near the start and the end the strip keeps its length", () => {
+  assert.deepEqual(libraryPageNumbers(80, 1), [1, 2, 3, 4, E, 80]);
+  assert.deepEqual(libraryPageNumbers(80, 2), [1, 2, 3, 4, E, 80]);
+  assert.deepEqual(libraryPageNumbers(80, 3), [1, 2, 3, 4, E, 80]);
+  assert.deepEqual(libraryPageNumbers(80, 4), [1, 2, 3, 4, 5, E, 80]);
+  assert.deepEqual(libraryPageNumbers(80, 5), [1, E, 4, 5, 6, E, 80]);
+  assert.deepEqual(libraryPageNumbers(80, 77), [1, E, 76, 77, 78, 79, 80]);
+  assert.deepEqual(libraryPageNumbers(80, 80), [1, E, 77, 78, 79, 80]);
 });
-test("near the end, pages do not overlap or repeat and current page remains visible", () => {
-  for (const page of [62, 63, 64, 79, 80]) {
-    const visible = libraryPageNumbers(80, page);
-    const numbers = visible.filter(value => typeof value === "number");
-    assert.ok(numbers.includes(page));
-    assert.equal(numbers.length, new Set(numbers).size);
-    assert.equal(visible.at(-1), 80);
-    assert.equal(visible.at(-2), 79);
+test("never more than seven entries, so the arrows stay on the same row", () => {
+  for (const total of [8, 9, 17, 40, 80, 500]) {
+    for (let page = 1; page <= total; page += 1) {
+      const visible = libraryPageNumbers(total, page);
+      const numbers = visible.filter(value => typeof value === "number");
+      assert.ok(visible.length <= 7, `${total}/${page}: ${visible.length} entries`);
+      assert.ok(numbers.includes(page), `${total}/${page}: current page shown`);
+      assert.equal(numbers.length, new Set(numbers).size);
+      assert.deepEqual(numbers, [...numbers].sort((a, b) => a - b));
+      assert.equal(visible[0], 1);
+      assert.equal(visible.at(-1), total);
+    }
+  }
+});
+test("a single hidden page is shown rather than replaced by an ellipsis", () => {
+  for (const total of [8, 9, 40]) {
+    for (let page = 1; page <= total; page += 1) {
+      const visible = libraryPageNumbers(total, page);
+      visible.forEach((value, index) => {
+        if (value !== E) return;
+        assert.ok(visible[index + 1] - visible[index - 1] > 2, `${total}/${page}: ellipsis hides one page`);
+      });
+    }
   }
 });
 test("small result sets show all pages with no ellipsis", () => {
   assert.deepEqual(libraryPageNumbers(6, 1), [1, 2, 3, 4, 5, 6]);
-  assert.deepEqual(libraryPageNumbers(17, 8), Array.from({ length: 17 }, (_, index) => index + 1));
+  assert.deepEqual(libraryPageNumbers(7, 4), [1, 2, 3, 4, 5, 6, 7]);
   assert.deepEqual(libraryPageNumbers(1, 1), [1]);
 });
 test("current page input is clamped to valid bounds", () => {
   assert.deepEqual(libraryPageNumbers(80, -9), libraryPageNumbers(80, 1));
   assert.ok(libraryPageNumbers(80, 999).includes(80));
+});
+test("narrow screens drop the neighbours, never the first, last or current page", () => {
+  assert.equal(isNeighbourPage(39, 80, 40), true);
+  assert.equal(isNeighbourPage(40, 80, 40), false);
+  assert.equal(isNeighbourPage(1, 80, 40), false);
+  assert.equal(isNeighbourPage(80, 80, 40), false);
 });

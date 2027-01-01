@@ -1,6 +1,6 @@
 "use client";
 
-import { displayTopicName } from "@/lib/topic-display";
+import { groupTopicsByDisplayName } from "@/lib/topic-display";
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -64,11 +64,12 @@ export default function BusinessCategoryPreferences({
   }, []);
 
 
-  function toggleCategory(category: string) {
+  // One chip per name a reader sees; choosing it covers every coded form of that topic.
+  function toggleCategory(names: string[]) {
     setSelectedCategories((current) =>
-      current.includes(category)
-        ? current.filter((item) => item !== category)
-        : [...current, category],
+      names.some((name) => current.includes(name))
+        ? current.filter((item) => !names.includes(item))
+        : [...current, ...names],
     );
     setMessage("");
     setError(false);
@@ -136,19 +137,20 @@ export default function BusinessCategoryPreferences({
       <div
         className={
           variant === "cards"
-            ? "grid max-h-[360px] gap-3 overflow-y-auto pr-1 sm:grid-cols-2"
-            : "flex max-h-[260px] flex-wrap gap-2.5 overflow-y-auto pr-1"
+            ? "grid gap-3 sm:grid-cols-2"
+            : "flex flex-wrap gap-2.5"
         }
       >
-        {categories.map((category) => {
-          const selected = selectedCategories.includes(category);
+        {groupTopicsByDisplayName(categories).map(({ label, names }) => {
+          const selected = names.some((name) => selectedCategories.includes(name));
 
           if (variant === "cards") {
             return (
               <button
-                key={category}
+                key={label}
                 type="button"
-                onClick={() => toggleCategory(category)}
+                aria-pressed={selected}
+                onClick={() => toggleCategory(names)}
                 className={`flex items-center justify-between rounded-lg border p-4 text-left transition ${
                   selected
                     ? "border-[#E28906]/60 bg-[#E28906]/15"
@@ -156,7 +158,7 @@ export default function BusinessCategoryPreferences({
                 }`}
               >
                 <span className="pr-3 text-[13px] text-white/75">
-                  {displayTopicName(category)}
+                  {label}
                 </span>
 
                 <span
@@ -174,16 +176,17 @@ export default function BusinessCategoryPreferences({
 
           return (
             <button
-              key={category}
+              key={label}
               type="button"
-              onClick={() => toggleCategory(category)}
+              aria-pressed={selected}
+                onClick={() => toggleCategory(names)}
               className={`rounded-full border px-4 py-2 text-[12px] transition ${
                 selected
                   ? "border-[#E28906] bg-[#E28906]/15 text-[#E28906]"
                   : "border-white/10 text-white/45 hover:border-white/20 hover:text-white/70"
               }`}
             >
-              {displayTopicName(category)}
+              {label}
             </button>
           );
         })}

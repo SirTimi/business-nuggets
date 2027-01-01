@@ -174,7 +174,7 @@ export default function Navbar() {
     <>
       <div className="h-1 bg-[linear-gradient(90deg,#E28906,#E28906,#E28906)]" />
 
-      <header className="sticky top-0 z-50 h-[89px] border-b border-[rgba(226,137,6,.19)] bg-[#12130f] text-[#f9f5ed] max-[600px]:h-[76px]">
+      <header className="sticky top-0 z-50 h-[89px] border-b border-[rgba(226,137,6,.19)] bg-[#12130f] text-[#f9f5ed] max-[600px]:h-[76px] [@media(max-height:620px)]:h-[60px]">
         <div className="mx-auto flex h-full w-[calc(100%-38px)] max-w-[1190px] items-center justify-between gap-3 lg:w-[calc(100%-64px)]">
           <Link
             href={homeHref}

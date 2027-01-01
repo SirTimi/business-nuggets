@@ -284,7 +284,7 @@ export default async function TopicDetailPage({
 
             {displayedNuggets.length > 0 ? (
               <>
-              <div id="topic-nuggets" role="region" aria-label="Topic Nuggets" tabIndex={0} className={`mt-7 scroll-mt-24 ${cardStyles.grid} ${cardStyles.nuggets}`}>
+              <div id="topic-nuggets" role="region" aria-label="Topic Nuggets" className={`mt-7 scroll-mt-24 ${cardStyles.grid} ${cardStyles.nuggets}`}>
                 {pageNuggets.map((nugget) => (
                   <Link
                     key={nugget.slug}
@@ -310,7 +310,7 @@ export default async function TopicDetailPage({
                     <div className="flex min-h-0 flex-1 flex-col p-5">
                       <div className="flex items-center justify-between gap-3">
                         <span className="min-w-0 line-clamp-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#E28906]">
-                          {displayTopicName(nugget.tag)}
+                          {displayTopicName(nugget.topic || nugget.tag)}
                         </span>
 
                         {nuggetHasAudio(nugget) && (
