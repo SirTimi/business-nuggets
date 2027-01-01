@@ -154,7 +154,7 @@ export default function FollowTopicButton({
           : "Follow Topic"}
       </button>
 
-      <p aria-live="polite" className="min-h-[18px] max-w-[260px] text-[12px] leading-[18px] text-white/55">
+      <p aria-live="polite" className="min-h-[18px] max-w-[260px] text-[13px] leading-[18px] text-white/55">
         {note === "saved" && (
           <>
             Saved to your account.{" "}

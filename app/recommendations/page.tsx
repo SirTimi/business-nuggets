@@ -229,7 +229,7 @@ export default function RecommendationsPage() {
                         </div>
 
                         <div className="min-w-0 flex-1 p-5 sm:p-6">
-                          <h3 className="font-serif text-[20px] leading-snug text-white/95">
+                          <h3 className="bn-nugget-card-title font-serif text-white/95">
                             {nugget.title}
                           </h3>
 

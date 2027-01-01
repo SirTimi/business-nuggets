@@ -383,7 +383,7 @@ p[class~="text-[14px]"] {
   [class~="text-[7px]"],
   [class~="text-[8px]"],
   [class~="text-[9px]"] {
-    font-size: 12px !important;
+    font-size: 13px !important;
     line-height: 18px !important;
   }
 
@@ -575,11 +575,6 @@ p[class~="text-[14px]"] {
     line-height: 1.25 !important;
   }
 
-  .visitor-home .visitor-nugget-card h3 {
-    font-size: 25px !important;
-    line-height: 30px !important;
-  }
-
   .bn-topic-content :is(h2, h3, h4),
   .bn-challenge-content :is(h2, h3, h4),
   .bn-collection-content :is(h2, h3, h4),
@@ -617,7 +612,7 @@ p[class~="text-[14px]"] {
   }
 
   .bn-member-library :where(span, small, time) {
-    font-size: 12px !important;
+    font-size: 13px !important;
     line-height: 1.5 !important;
   }
 
@@ -640,6 +635,21 @@ p[class~="text-[14px]"] {
 
   [data-button-icon="small"] {
     font-size: 18px !important;
+  }
+
+  /*
+   * A Nugget's title on a card is one size wherever the card appears: the landing
+   * page, the Library, the workspace, topic, challenge and scripture pages, saved
+   * Nuggets, history and search. The same title used to be 25, 22, 20, 18 or 14 px
+   * depending on the page.
+   *
+   * It lives in this layer because the heading rules above do, and an !important
+   * rule inside a layer outranks one outside it. The class is repeated so it
+   * outranks those rules without editing each of them.
+   */
+  .bn-nugget-card-title.bn-nugget-card-title.bn-nugget-card-title.bn-nugget-card-title {
+    font-size: 20px !important;
+    line-height: 1.3 !important;
   }
 }
 

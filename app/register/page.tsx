@@ -95,7 +95,7 @@ export default function RegisterPage() {
               />
             </Link>
 
-            <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#E28906]">
+            <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-[#E28906]">
               Business Nuggets
             </p>
 

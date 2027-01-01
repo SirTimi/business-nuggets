@@ -363,11 +363,11 @@ export default function GlobalAudioPlayerProvider({ children }: { children: Reac
               <Image src={track.coverImage || "/media-placeholder.svg"} alt="" fill sizes="44px" className="object-cover" />
             </Link>
             <Link href={track.href} className="min-w-0 flex-1">
-              <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-[#E28906]">
+              <span className="block text-[13px] font-semibold uppercase tracking-[0.14em] text-[#E28906]">
                 {track.kind === "nugget" ? "Nugget audio" : "Music"}
               </span>
-              <span className="mt-0.5 block truncate text-[12px] font-semibold">{track.title}</span>
-              <span className="mt-0.5 block truncate text-[10px] text-white/45">{track.subtitle}</span>
+              <span className="mt-0.5 block truncate text-[13px] font-semibold">{track.title}</span>
+              <span className="mt-0.5 block truncate text-[13px] text-white/45">{track.subtitle}</span>
             </Link>
 
             <Link href={track.href} aria-label="Open full audio player" className="flex h-8 w-7 shrink-0 items-center justify-center text-white/45 transition hover:text-white">
@@ -389,11 +389,11 @@ export default function GlobalAudioPlayerProvider({ children }: { children: Reac
             </button>
           </div>
           <div className="flex items-center gap-2 px-3 pb-2.5">
-            <span className="text-[9px] tabular-nums text-white/40">{formatTime(currentTime)}</span>
+            <span className="text-[13px] tabular-nums text-white/40">{formatTime(currentTime)}</span>
             <input aria-label="Audio progress" type="range" min={0} max={duration || 1} value={Math.min(currentTime, duration || 1)} disabled={!duration} onChange={event => seekTo(Number(event.target.value))} className="h-1 min-w-0 flex-1 cursor-pointer accent-[#E28906]" />
-            <span className="text-[9px] tabular-nums text-white/40">{formatTime(duration)}</span>
+            <span className="text-[13px] tabular-nums text-white/40">{formatTime(duration)}</span>
           </div>
-          {error && <p role="status" className="px-3 pb-2 text-[10px] text-[#E28906]">{error}</p>}
+          {error && <p role="status" className="px-3 pb-2 text-[13px] text-[#E28906]">{error}</p>}
         </section>
       )}
     </GlobalAudioPlayerContext.Provider>

@@ -37,7 +37,7 @@ export default async function AuthorsPage() {
 
         <Link
           href="/"
-          className="text-[10px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+          className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
         >
           ← Home
         </Link>
@@ -73,13 +73,13 @@ export default async function AuthorsPage() {
                   }
                 </h2>
 
-                <p className="mt-4 text-[8px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                <p className="mt-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                   {
                     author.roleLabel
                   }
                 </p>
 
-                <p className="mt-4 text-[11px] leading-6 text-white/40">
+                <p className="mt-4 text-[13px] leading-6 text-white/40">
                   {
                     author.description
                   }
@@ -123,14 +123,14 @@ export default async function AuthorsPage() {
                               }
                             </h3>
 
-                            <p className="mt-1 text-[8px] leading-4 text-white/30">
+                            <p className="mt-1 text-[13px] leading-4 text-white/30">
                               {
                                 work.subtitle
                               }
                             </p>
                           </div>
 
-                          <span className="hidden shrink-0 text-[8px] text-[#E28906] sm:block">
+                          <span className="hidden shrink-0 text-[13px] text-[#E28906] sm:block">
                             {
                               work.type
                             }{" "}
@@ -143,7 +143,7 @@ export default async function AuthorsPage() {
 
                 <Link
                   href={`/authors/${author.slug}`}
-                  className="bn-button mt-5 inline-flex min-h-9 items-center gap-2 rounded-md bg-[#E28906] px-4 text-[9px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
+                  className="bn-button mt-5 inline-flex min-h-9 items-center gap-2 rounded-md bg-[#E28906] px-4 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
                 >
                   View{" "}
                   {author.name}
@@ -163,7 +163,7 @@ export default async function AuthorsPage() {
             Understanding the Credits
           </h2>
 
-          <p className="mt-4 max-w-[950px] text-[11px] leading-6 text-white/40">
+          <p className="mt-4 max-w-[950px] text-[13px] leading-6 text-white/40">
             Production, narration
             and musical
             collaboration are
@@ -181,7 +181,7 @@ export default async function AuthorsPage() {
           <div className="mt-5 flex flex-wrap gap-5">
             <Link
               href="/musicals"
-              className="text-[9px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+              className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
             >
               Explore Wisdom
               Musicals →
@@ -193,7 +193,7 @@ export default async function AuthorsPage() {
 
             <Link
               href="/philosophy"
-              className="text-[9px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+              className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
             >
               Our Philosophy →
             </Link>

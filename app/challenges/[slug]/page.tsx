@@ -193,7 +193,7 @@ export default async function ChallengeDetailPage({
                     />
 
                     {nugget.isGold && (
-                      <span className="absolute right-3 top-3 rounded border border-[#E28906]/50 bg-[#080808]/90 px-2.5 py-1.5 text-[12px] font-semibold text-[#E28906]">
+                      <span className="absolute right-3 top-3 rounded border border-[#E28906]/50 bg-[#080808]/90 px-2.5 py-1.5 text-[13px] font-semibold text-[#E28906]">
                         GOLD
                       </span>
                     )}
@@ -201,7 +201,7 @@ export default async function ChallengeDetailPage({
 
                   <div className="flex min-h-0 flex-1 flex-col p-5">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="min-w-0 line-clamp-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#E28906]">
+                      <span className="min-w-0 line-clamp-1 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#E28906]">
                         {displayTopicName(nugget.tag || nugget.topic)}
                       </span>
 
@@ -213,7 +213,7 @@ export default async function ChallengeDetailPage({
                       )}
                     </div>
 
-                    <h3 className="bn-topic-card-title mt-3 line-clamp-2 break-words font-serif">
+                    <h3 className="bn-nugget-card-title mt-3 line-clamp-2 break-words font-serif">
                       {nugget.title}
                     </h3>
 
@@ -270,7 +270,7 @@ export default async function ChallengeDetailPage({
                       {item.title}
                     </span>
 
-                    <span className="rounded-full bg-white/[0.06] px-2 py-1 text-[11px] text-white/35">
+                    <span className="rounded-full bg-white/[0.06] px-2 py-1 text-[13px] text-white/35">
                       {item.count}
                     </span>
 

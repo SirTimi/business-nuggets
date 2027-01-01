@@ -92,7 +92,7 @@ export default function VisitorHomeLibrary({ nuggets }: { nuggets: HomeNugget[] 
                 <span className={styles.cardnum}>{String(nugget.number).padStart(2, "0")}</span>
               </div>
 
-              <h3><Link href={`/nugget/${nugget.slug}`}>{nugget.title}</Link></h3>
+              <h3 className="bn-nugget-card-title"><Link href={`/nugget/${nugget.slug}`}>{nugget.title}</Link></h3>
               <p className={styles.cardExcerpt}>{nuggetExcerpt(nugget.keyPrinciple || nugget.marketplaceApplication)}</p>
 
               <div className={styles.cardfoot}>

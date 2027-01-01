@@ -274,7 +274,7 @@ export default function SavedNuggetsPage() {
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Search saved Nuggets..."
-                  className="h-11 w-full rounded-md border border-white/10 bg-[#111111] pl-11 pr-4 text-[12px] text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/50"
+                  className="h-11 w-full rounded-md border border-white/10 bg-[#111111] pl-11 pr-4 text-[13px] text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/50"
                 />
               </div>
             </div>
@@ -290,7 +290,7 @@ export default function SavedNuggetsPage() {
                         key={tab.value}
                         type="button"
                         onClick={() => setActiveFilter(tab.value)}
-                        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[10px] font-medium transition ${
+                        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium transition ${
                           active
                             ? "bg-[#E28906] text-[#080808]"
                             : "border border-white/10 bg-[#111111] text-white/45 hover:border-[#E28906]/40 hover:text-[#E28906]"
@@ -298,7 +298,7 @@ export default function SavedNuggetsPage() {
                       >
                         <span>{tab.label}</span>
                         <span
-                          className={`rounded-full px-1.5 py-0.5 text-[8px] ${
+                          className={`rounded-full px-1.5 py-0.5 text-[13px] ${
                             active
                               ? "bg-black/10 text-[#080808]/70"
                               : "bg-white/[0.06] text-white/35"
@@ -314,14 +314,14 @@ export default function SavedNuggetsPage() {
             )}
 
             {loading && (
-              <div className="py-16 text-center text-[12px] text-white/30">
+              <div className="py-16 text-center text-[13px] text-white/30">
                 Loading saved Nuggets...
               </div>
             )}
 
             {!loading && error && (
               <div className="mt-8 rounded-lg border border-red-500/20 bg-red-500/[0.04] p-4">
-                <p className="text-[12px] text-red-400">{error}</p>
+                <p className="text-[13px] text-red-400">{error}</p>
               </div>
             )}
 
@@ -343,30 +343,30 @@ export default function SavedNuggetsPage() {
 
                     <div className="p-4">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                        <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                           {displayTopicName(nugget.topic || nugget.tag)}
                         </span>
 
-                        <div className="flex items-center gap-1 text-[9px] text-white/25">
+                        <div className="flex items-center gap-1 text-[13px] text-white/25">
                           <Clock3 size={11} />
                           <span>{nugget.duration}</span>
                         </div>
                       </div>
 
                       <Link href={`/nugget/${nugget.slug}`}>
-                        <h2 className="mt-3 line-clamp-2 font-serif text-[18px] leading-6 text-white/90 transition group-hover:text-[#E28906]">
+                        <h2 className="bn-nugget-card-title mt-3 line-clamp-2 font-serif text-white/90 transition group-hover:text-[#E28906]">
                           {nugget.title}
                         </h2>
                       </Link>
 
-                      <p className="mt-2 text-[10px] italic text-white/30">
+                      <p className="mt-2 text-[13px] italic text-white/30">
                         {nugget.scriptureRef}
                       </p>
 
                       <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
                         <Link
                           href={`/nugget/${nugget.slug}`}
-                          className="text-[10px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+                          className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
                         >
                           {nuggetCardLabel(nugget)}
                         </Link>
@@ -378,7 +378,7 @@ export default function SavedNuggetsPage() {
                               setFolderMenuFor(nugget.id);
                               setFolderMessage("");
                             }}
-                            className="rounded-md border border-white/10 px-2.5 py-1.5 text-[9px] text-white/50 transition hover:border-[#E28906]/40 hover:text-[#E28906]"
+                            className="rounded-md border border-white/10 px-2.5 py-1.5 text-[13px] text-white/50 transition hover:border-[#E28906]/40 hover:text-[#E28906]"
                           >
                             Add to Folder
                           </button>
@@ -408,7 +408,7 @@ export default function SavedNuggetsPage() {
                   <h2 className="mt-4 font-serif text-[20px]">
                     No matching Nuggets
                   </h2>
-                  <p className="mt-2 text-[11px] text-white/30">
+                  <p className="mt-2 text-[13px] text-white/30">
                     Try another search or classification.
                   </p>
                 </div>
@@ -420,12 +420,12 @@ export default function SavedNuggetsPage() {
                 <h2 className="mt-4 font-serif text-[20px]">
                   No saved Nuggets yet
                 </h2>
-                <p className="mt-2 text-[11px] text-white/30">
+                <p className="mt-2 text-[13px] text-white/30">
                   Save Nuggets from the Library and their classifications will appear here automatically.
                 </p>
                 <Link
                   href="/library"
-                  className="bn-button mt-5 inline-flex rounded-md bg-[#E28906] px-5 py-2.5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
+                  className="bn-button mt-5 inline-flex rounded-md bg-[#E28906] px-5 py-2.5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
                 >
                   Browse Library
                 </Link>
@@ -447,7 +447,7 @@ export default function SavedNuggetsPage() {
 
               <Link
                 href="/library/saved-nuggets/create-folder"
-                className="bn-button flex w-fit items-center gap-2 rounded-md bg-[#E28906] px-5 py-2.5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
+                className="bn-button flex w-fit items-center gap-2 rounded-md bg-[#E28906] px-5 py-2.5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
               >
                 <FolderPlus size={15} />
                 Create Folder
@@ -460,12 +460,12 @@ export default function SavedNuggetsPage() {
                 <h3 className="mt-4 font-serif text-[20px]">
                   No custom folders yet
                 </h3>
-                <p className="mt-2 max-w-md text-[11px] leading-6 text-white/35">
+                <p className="mt-2 max-w-md text-[13px] leading-6 text-white/35">
                   Create folders to group saved Nuggets around specific business topics.
                 </p>
                 <Link
                   href="/library/saved-nuggets/create-folder"
-                  className="mt-5 text-[11px] font-medium text-[#E28906]"
+                  className="mt-5 text-[13px] font-medium text-[#E28906]"
                 >
                   Create your first folder →
                 </Link>
@@ -483,27 +483,27 @@ export default function SavedNuggetsPage() {
                         <FolderOpen size={16} />
                       </div>
 
-                      <span className="text-[9px] uppercase tracking-[0.08em] text-white/20">
+                      <span className="text-[13px] uppercase tracking-[0.08em] text-white/20">
                         {folder.items?.length ?? 0}{" "}
                         {(folder.items?.length ?? 0) === 1 ? "Nugget" : "Nuggets"}
                       </span>
                     </div>
 
-                    <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                    <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                       Saved Folder
                     </p>
 
-                    <h3 className="mt-2 font-serif text-[18px] text-white/90 transition group-hover:text-[#E28906]">
+                    <h3 className="bn-nugget-card-title mt-2 font-serif text-white/90 transition group-hover:text-[#E28906]">
                       {folder.name}
                     </h3>
 
                     {folder.description && (
-                      <p className="mt-2 line-clamp-2 text-[11px] leading-5 text-white/35">
+                      <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-white/35">
                         {folder.description}
                       </p>
                     )}
 
-                    <span className="mt-5 inline-block text-[10px] font-medium text-[#E28906]">
+                    <span className="mt-5 inline-block text-[13px] font-medium text-[#E28906]">
                       Open Folder →
                     </span>
                   </Link>
@@ -526,13 +526,13 @@ export default function SavedNuggetsPage() {
             <div className="w-full max-w-[460px] rounded-[10px] border border-white/10 bg-[#111111] p-6 shadow-2xl">
               <div className="flex items-start justify-between gap-5">
                 <div>
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                  <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                     Saved Nuggets
                   </p>
                   <h2 className="mt-2 font-serif text-[24px]">
                     Add to Folder
                   </h2>
-                  <p className="mt-2 text-[11px] leading-5 text-white/35">
+                  <p className="mt-2 text-[13px] leading-5 text-white/35">
                     Choose one of your saved folders for this Nugget.
                   </p>
                 </div>
@@ -552,7 +552,7 @@ export default function SavedNuggetsPage() {
 
               {folderMessage && (
                 <div className="mt-4 rounded-md border border-[#E28906]/25 bg-[#E28906]/[0.06] px-4 py-3">
-                  <p className="text-[11px] text-[#E28906]">
+                  <p className="text-[13px] text-[#E28906]">
                     {folderMessage}
                   </p>
                 </div>
@@ -565,7 +565,7 @@ export default function SavedNuggetsPage() {
                     <h3 className="mt-3 font-serif text-[17px]">
                       No saved folders
                     </h3>
-                    <p className="mt-2 text-[10px] leading-5 text-white/35">
+                    <p className="mt-2 text-[13px] leading-5 text-white/35">
                       Create a folder before organising your saved Nuggets.
                     </p>
                   </div>
@@ -594,21 +594,21 @@ export default function SavedNuggetsPage() {
                           <p className="truncate font-serif text-[15px] text-white/85">
                             {folder.name}
                           </p>
-                          <p className="mt-1 text-[10px] text-white/30">
+                          <p className="mt-1 text-[13px] text-white/30">
                             {folder.items?.length ?? 0}{" "}
                             {(folder.items?.length ?? 0) === 1
                               ? "Nugget"
                               : "Nuggets"}
                           </p>
                           {folder.description && (
-                            <p className="mt-1 line-clamp-1 text-[9px] text-white/25">
+                            <p className="mt-1 line-clamp-1 text-[13px] text-white/25">
                               {folder.description}
                             </p>
                           )}
                         </div>
 
                         <span
-                          className={`shrink-0 text-[10px] font-medium ${
+                          className={`shrink-0 text-[13px] font-medium ${
                             alreadyAdded
                               ? "text-[#E28906]/60"
                               : "text-[#E28906]"
@@ -629,7 +629,7 @@ export default function SavedNuggetsPage() {
               <div className="mt-6 border-t border-white/[0.07] pt-5">
                 <Link
                   href="/library/saved-nuggets/create-folder"
-                  className="bn-button flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-[#E28906] px-4 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
+                  className="bn-button flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-[#E28906] px-4 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
                 >
                   <FolderPlus size={14} />
                   Create New Folder
@@ -641,7 +641,7 @@ export default function SavedNuggetsPage() {
                     setFolderMenuFor(null);
                     setFolderMessage("");
                   }}
-                  className="mt-2 w-full px-4 py-2 text-[10px] text-white/35 transition hover:text-white"
+                  className="mt-2 w-full px-4 py-2 text-[13px] text-white/35 transition hover:text-white"
                 >
                   Cancel
                 </button>

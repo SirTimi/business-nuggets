@@ -213,7 +213,7 @@ export default async function ScriptureIndexDetailPage({
                   {bookNuggets.length}
                 </p>
 
-                <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/45">
+                <p className="mt-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-white/45">
                   Associated{" "}
                   {bookNuggets.length ===
                   1
@@ -261,13 +261,13 @@ export default async function ScriptureIndexDetailPage({
 
                       {/* CONTENT */}
                       <div className="flex min-w-0 flex-1 flex-col justify-center p-5">
-                        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#E28906]">
+                        <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#E28906]">
                           {
                             nugget.scriptureRef
                           }
                         </p>
 
-                        <h3 className="mt-2 font-serif text-[18px] leading-[1.2]">
+                        <h3 className="bn-nugget-card-title mt-2 font-serif">
                           {
                             nugget.title
                           }
@@ -364,7 +364,7 @@ export default async function ScriptureIndexDetailPage({
 
                       <Link
                         href={`/nugget/${nugget.slug}`}
-                        className="bn-button w-fit rounded border border-[#E28906]/50 px-3 py-1.5 text-[12px] font-medium text-[#E28906] transition hover:bg-[#E28906] hover:text-[#080808]"
+                        className="bn-button w-fit rounded border border-[#E28906]/50 px-3 py-1.5 text-[13px] font-medium text-[#E28906] transition hover:bg-[#E28906] hover:text-[#080808]"
                       >
                         {nuggetCardLabel(nugget)}
                       </Link>
@@ -413,7 +413,7 @@ export default async function ScriptureIndexDetailPage({
                         item.title
                       }
 
-                      <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] text-white/35">
+                      <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[13px] text-white/35">
                         {
                           item.count
                         }

@@ -186,7 +186,7 @@ export default async function CollectionDetailPage({
                     />
 
                     {unit.isGold && (
-                      <span className="absolute right-1 top-1 rounded border border-[#E28906]/50 bg-[#080808]/90 px-1.5 py-0.5 text-[9px] font-bold text-[#E28906]">
+                      <span className="absolute right-1 top-1 rounded border border-[#E28906]/50 bg-[#080808]/90 px-1.5 py-0.5 text-[13px] font-bold text-[#E28906]">
                         GOLD
                       </span>
                     )}

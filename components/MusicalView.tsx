@@ -82,7 +82,7 @@ export default function MusicalView({
             </div>
 
             <div className="mt-6 text-center">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#E28906]">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[#E28906]">
                 Wisdom Cinematic Musical
               </p>
 
@@ -157,7 +157,7 @@ export default function MusicalView({
           <section>
             <div className="flex flex-col gap-5 rounded-xl border border-[#E28906]/45 bg-[#111111] p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                   Parent Scripture Study
                 </p>
 
@@ -169,7 +169,7 @@ export default function MusicalView({
 
               <Link
                 href={`/nugget/${nugget.slug}`}
-                className="bn-button w-fit rounded-md bg-[#E28906]/20 px-4 py-2 text-[12px] font-medium text-[#E28906]"
+                className="bn-button w-fit rounded-md bg-[#E28906]/20 px-4 py-2 text-[13px] font-medium text-[#E28906]"
               >
                 Read Exposition
               </Link>
@@ -205,7 +205,7 @@ export default function MusicalView({
                         <p className="truncate font-serif text-[15px] text-[#FAF9F6]">
                           {item.musicalTitle || item.title}
                         </p>
-                        <p className="mt-1 truncate text-[12px] text-white/50">
+                        <p className="mt-1 truncate text-[13px] text-white/50">
                           {item.scriptureRef}
                         </p>
                       </div>

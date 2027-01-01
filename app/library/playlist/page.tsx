@@ -134,7 +134,7 @@ export default function PlaylistsPage() {
 
           <Link
             href="/library/playlist/create"
-            className="bn-button flex w-fit items-center gap-2 rounded-md bg-[#E28906] px-4 py-2.5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
+            className="bn-button flex w-fit items-center gap-2 rounded-md bg-[#E28906] px-4 py-2.5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
           >
             <Plus size={14} />
 
@@ -161,7 +161,7 @@ export default function PlaylistsPage() {
 
         {!loading &&
           error && (
-            <div className="mt-10 rounded-lg border border-red-500/20 bg-red-500/[0.04] p-4 text-[12px] text-red-300">
+            <div className="mt-10 rounded-lg border border-red-500/20 bg-red-500/[0.04] p-4 text-[13px] text-red-300">
               {error}
             </div>
           )}
@@ -184,7 +184,7 @@ export default function PlaylistsPage() {
                 No playlists yet
               </h2>
 
-              <p className="mt-2 max-w-md text-[11px] leading-6 text-white/40">
+              <p className="mt-2 max-w-md text-[13px] leading-6 text-white/40">
                 Create a playlist
                 to organise Business
                 Nuggets into focused
@@ -193,7 +193,7 @@ export default function PlaylistsPage() {
 
               <Link
                 href="/library/playlist/create"
-                className="bn-button mt-5 flex items-center gap-2 rounded-md bg-[#E28906] px-4 py-2.5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
+                className="bn-button mt-5 flex items-center gap-2 rounded-md bg-[#E28906] px-4 py-2.5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
               >
                 <Plus
                   size={14}
@@ -351,7 +351,7 @@ function PlaylistCard({
             {playlist.name}
           </h2>
 
-          <p className="mt-1 text-[10px] text-white/35">
+          <p className="mt-1 text-[13px] text-white/35">
             {
               playlist.items
                 .length
@@ -376,13 +376,13 @@ function PlaylistCard({
         </div>
       </div>
 
-      <p className="mt-5 line-clamp-2 text-[11px] leading-5 text-white/40">
+      <p className="mt-5 line-clamp-2 text-[13px] leading-5 text-white/40">
         {description}
       </p>
 
       <Link
         href={`/library/playlist/${playlist.id}`}
-        className="mt-auto flex items-center justify-between pt-5 text-[11px] font-medium text-[#E28906]"
+        className="mt-auto flex items-center justify-between pt-5 text-[13px] font-medium text-[#E28906]"
       >
         <span>
           Open Playlist

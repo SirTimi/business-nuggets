@@ -97,7 +97,7 @@ export default function MembershipPage() {
         <main className="mx-auto w-full max-w-[1280px] flex-1 px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
           <Link
             href={user ? "/workspace" : "/library"}
-            className="text-[12px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+            className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
           >
             {user ? "← My Wisdom Workspace" : "← Library"}
           </Link>
@@ -159,7 +159,7 @@ export default function MembershipPage() {
                 </h2>
 
                 <div className="mt-4">
-                  <span className="inline-flex items-center gap-2 rounded-sm bg-[#E28906]/15 px-3 py-2 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
+                  <span className="inline-flex items-center gap-2 rounded-sm bg-[#E28906]/15 px-3 py-2 text-[13px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
                     <Crown size={14} />
                     {inGrace ? "Paid Reading • 3-day Grace Period" : isPremium
                       ? "BNB Premium • Current Membership"
@@ -282,7 +282,7 @@ export default function MembershipPage() {
                               {nugget.title}
                             </h3>
 
-                            <span className="rounded-sm bg-[#E28906]/15 px-2 py-1 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
+                            <span className="rounded-sm bg-[#E28906]/15 px-2 py-1 text-[13px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
                               Gold
                             </span>
                           </div>

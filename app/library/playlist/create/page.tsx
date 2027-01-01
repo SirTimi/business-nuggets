@@ -144,7 +144,7 @@ export default function CreatePlaylistPage() {
 
             <Link
               href="/library/playlist"
-              className="mt-4 inline-block text-[11px] text-[#E28906] transition hover:text-[#E28906]"
+              className="mt-4 inline-block text-[13px] text-[#E28906] transition hover:text-[#E28906]"
             >
               ← My Playlists
             </Link>
@@ -154,7 +154,7 @@ export default function CreatePlaylistPage() {
             <div className="mt-7">
               <label
                 htmlFor="playlist-name"
-                className="mb-2 block text-[10px] font-semibold text-white/55"
+                className="mb-2 block text-[13px] font-semibold text-white/55"
               >
                 Playlist Name
               </label>
@@ -172,7 +172,7 @@ export default function CreatePlaylistPage() {
                 }}
                 placeholder="e.g. Wisdom for Strategic Decisions"
                 maxLength={100}
-                className="h-11 w-full rounded-md border border-white/10 bg-[#19191D] px-4 text-[12px] text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/60"
+                className="h-11 w-full rounded-md border border-white/10 bg-[#19191D] px-4 text-[13px] text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/60"
               />
             </div>
 
@@ -181,7 +181,7 @@ export default function CreatePlaylistPage() {
             <div className="mt-5">
               <label
                 htmlFor="playlist-description"
-                className="mb-2 block text-[10px] font-semibold text-white/55"
+                className="mb-2 block text-[13px] font-semibold text-white/55"
               >
                 Description
               </label>
@@ -197,14 +197,14 @@ export default function CreatePlaylistPage() {
                 placeholder="Describe the focus of your playlist..."
                 rows={5}
                 maxLength={300}
-                className="w-full resize-none rounded-md border border-white/10 bg-[#19191D] px-4 py-3 text-[12px] leading-6 text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/60"
+                className="w-full resize-none rounded-md border border-white/10 bg-[#19191D] px-4 py-3 text-[13px] leading-6 text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/60"
               />
             </div>
 
             {/* PRIVACY */}
 
             <div className="mt-6 space-y-3">
-              <p className="text-[10px] font-semibold text-white/55">
+              <p className="text-[13px] font-semibold text-white/55">
                 Privacy
               </p>
 
@@ -248,11 +248,11 @@ export default function CreatePlaylistPage() {
                 />
 
                 <div>
-                  <p className="text-[12px] font-medium text-white/85">
+                  <p className="text-[13px] font-medium text-white/85">
                     Private
                   </p>
 
-                  <p className="mt-1 text-[10px] leading-5 text-white/35">
+                  <p className="mt-1 text-[13px] leading-5 text-white/35">
                     Keep this playlist in
                     your personal workspace.
                   </p>
@@ -299,11 +299,11 @@ export default function CreatePlaylistPage() {
                 />
 
                 <div>
-                  <p className="text-[12px] font-medium text-white/85">
+                  <p className="text-[13px] font-medium text-white/85">
                     Shared
                   </p>
 
-                  <p className="mt-1 text-[10px] leading-5 text-white/35">
+                  <p className="mt-1 text-[13px] leading-5 text-white/35">
                     Anyone with the link can view this playlist.
                   </p>
                 </div>
@@ -314,7 +314,7 @@ export default function CreatePlaylistPage() {
 
             {error && (
               <div className="mt-5 rounded-md border border-red-500/20 bg-red-500/[0.05] px-4 py-3">
-                <p className="text-[11px] text-red-400">
+                <p className="text-[13px] text-red-400">
                   {error}
                 </p>
               </div>
@@ -325,7 +325,7 @@ export default function CreatePlaylistPage() {
             <div className="mt-7 flex flex-col-reverse gap-3 border-t border-white/[0.07] pt-5 sm:flex-row sm:justify-end">
               <Link
                 href="/library/playlist"
-                className="bn-button inline-flex min-h-10 items-center justify-center rounded-md border border-white/10 px-4 text-[11px] text-white/55 transition hover:border-white/20 hover:text-white"
+                className="bn-button inline-flex min-h-10 items-center justify-center rounded-md border border-white/10 px-4 text-[13px] text-white/55 transition hover:border-white/20 hover:text-white"
               >
                 Cancel - My Playlists
               </Link>
@@ -339,7 +339,7 @@ export default function CreatePlaylistPage() {
                   creating ||
                   !name.trim()
                 }
-                className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#E28906] px-5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#E28906] px-5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {creating
                   ? "Creating..."

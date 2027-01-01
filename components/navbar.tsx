@@ -243,7 +243,7 @@ export default function Navbar() {
                 >
                   <span>Notifications</span>
                   {unreadNotifications > 0 && (
-                    <span className="bg-[#E28906] px-2 py-0.5 text-[9px] font-bold text-[#17140e]">
+                    <span className="bg-[#E28906] px-2 py-0.5 text-[13px] font-bold text-[#17140e]">
                       {unreadNotifications > 9 ? "9+" : unreadNotifications}
                     </span>
                   )}
@@ -259,9 +259,9 @@ export default function Navbar() {
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-semibold text-[#f9f5ed]">{displayName}</p>
                       {displayEmail && (
-                        <p className="mt-1 truncate text-[11px] text-[#b4b2ab]">{displayEmail}</p>
+                        <p className="mt-1 truncate text-[13px] text-[#b4b2ab]">{displayEmail}</p>
                       )}
-                      <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-[#E28906]">
+                      <p className="mt-1 text-[13px] uppercase tracking-[0.12em] text-[#E28906]">
                         Workspace
                       </p>
                     </div>
@@ -322,7 +322,7 @@ export default function Navbar() {
                 >
                   <Bell size={18} strokeWidth={1.6} />
                   {unreadNotifications > 0 && (
-                    <span className="absolute -right-1.5 -top-1.5 flex min-h-[17px] min-w-[17px] items-center justify-center bg-[#E28906] px-1 text-[8px] font-bold text-[#17140e]">
+                    <span className="absolute -right-1.5 -top-1.5 flex min-h-[17px] min-w-[17px] items-center justify-center bg-[#E28906] px-1 text-[13px] font-bold text-[#17140e]">
                       {unreadNotifications > 9 ? "9+" : unreadNotifications}
                     </span>
                   )}
@@ -362,7 +362,7 @@ export default function Navbar() {
                       <div className="border-b border-[rgba(226,137,6,.19)] px-4 py-4">
                         <p className="truncate text-[13px] font-semibold text-[#f9f5ed]">{displayName}</p>
                         {displayEmail && (
-                          <p className="mt-1 truncate text-[11px] text-[#b4b2ab]">{displayEmail}</p>
+                          <p className="mt-1 truncate text-[13px] text-[#b4b2ab]">{displayEmail}</p>
                         )}
                       </div>
 
@@ -370,7 +370,7 @@ export default function Navbar() {
                         <Link
                           href="/membership"
                           onClick={() => setProfileOpen(false)}
-                          className="block px-3 py-2.5 text-[12px] text-[#b8b5aa] transition hover:bg-[#28251e] hover:text-[#E28906]"
+                          className="block px-3 py-2.5 text-[13px] text-[#b8b5aa] transition hover:bg-[#28251e] hover:text-[#E28906]"
                         >
                           My Plan
                         </Link>
@@ -378,7 +378,7 @@ export default function Navbar() {
                         <Link
                           href="/library/account"
                           onClick={() => setProfileOpen(false)}
-                          className="block px-3 py-2.5 text-[12px] text-[#b8b5aa] transition hover:bg-[#28251e] hover:text-[#E28906]"
+                          className="block px-3 py-2.5 text-[13px] text-[#b8b5aa] transition hover:bg-[#28251e] hover:text-[#E28906]"
                         >
                           Account Settings
                         </Link>
@@ -386,7 +386,7 @@ export default function Navbar() {
                         <button
                           type="button"
                           onClick={handleLogout}
-                          className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-[12px] text-[#d78484] transition hover:bg-[#28251e] hover:text-[#f0aaaa]"
+                          className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-[13px] text-[#d78484] transition hover:bg-[#28251e] hover:text-[#f0aaaa]"
                         >
                           <LogOut size={15} strokeWidth={1.7} />
                           Logout

@@ -164,7 +164,7 @@ export default function CreateStudyNotePage() {
 
           <Link
             href="/library/personal-notes"
-            className="text-[11px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+            className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
           >
             ← My Journal &amp; Notes
           </Link>
@@ -197,11 +197,11 @@ export default function CreateStudyNotePage() {
               {/* LINKED NUGGET */}
 
               {loadingNugget ? (
-                <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                   Loading linked Nugget...
                 </p>
               ) : linkedNugget ? (
-                <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                   Linked Nugget
                   {linkedNugget.number
                     ? ` #${linkedNugget.number}`
@@ -211,7 +211,7 @@ export default function CreateStudyNotePage() {
                     : ""}
                 </p>
               ) : (
-                <p className="mt-3 text-[10px] uppercase tracking-[0.08em] text-white/25">
+                <p className="mt-3 text-[13px] uppercase tracking-[0.08em] text-white/25">
                   Personal Study Note
                 </p>
               )}
@@ -221,7 +221,7 @@ export default function CreateStudyNotePage() {
               <div className="mt-6">
                 <label
                   htmlFor="note-title"
-                  className="mb-2 block text-[10px] font-semibold text-white"
+                  className="mb-2 block text-[13px] font-semibold text-white"
                 >
                   Note Title
                 </label>
@@ -237,7 +237,7 @@ export default function CreateStudyNotePage() {
                   }
                   placeholder="e.g. Negotiation Integrity Principle"
                   maxLength={120}
-                  className="h-11 w-full rounded-md border border-white/10 bg-[#19191D] px-4 text-[12px] text-white outline-none placeholder:text-[#B4B2AB] focus:border-[#E28906]/60"
+                  className="h-11 w-full rounded-md border border-white/10 bg-[#19191D] px-4 text-[13px] text-white outline-none placeholder:text-[#B4B2AB] focus:border-[#E28906]/60"
                 />
               </div>
 
@@ -246,7 +246,7 @@ export default function CreateStudyNotePage() {
               <div className="mt-5">
                 <label
                   htmlFor="note-reflection"
-                  className="mb-2 block text-[10px] font-semibold text-white"
+                  className="mb-2 block text-[13px] font-semibold text-white"
                 >
                   My Reflection
                 </label>
@@ -262,11 +262,11 @@ export default function CreateStudyNotePage() {
                   placeholder="What does this principle mean for your business? Capture the decision, conversation or practical step you want to revisit..."
                   rows={8}
                   maxLength={10000}
-                  className="w-full resize-none rounded-md border border-white/10 bg-[#19191D] px-4 py-3 text-[12px] leading-6 text-white outline-none placeholder:text-[#B4B2AB] focus:border-[#E28906]/60"
+                  className="w-full resize-none rounded-md border border-white/10 bg-[#19191D] px-4 py-3 text-[13px] leading-6 text-white outline-none placeholder:text-[#B4B2AB] focus:border-[#E28906]/60"
                 />
               </div>
 
-              <p className="mt-3 text-[10px] text-white/25">
+              <p className="mt-3 text-[13px] text-white/25">
                 Personal study note • Not
                 shared with the community
               </p>
@@ -275,7 +275,7 @@ export default function CreateStudyNotePage() {
 
               {error && (
                 <div className="mt-5 rounded-md border border-red-500/20 bg-red-500/[0.05] px-4 py-3">
-                  <p className="text-[11px] text-red-400">
+                  <p className="text-[13px] text-red-400">
                     {error}
                   </p>
                 </div>
@@ -286,7 +286,7 @@ export default function CreateStudyNotePage() {
               <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <Link
                   href="/library/personal-notes"
-                  className="bn-button inline-flex min-h-10 items-center justify-center rounded-md border border-white/10 px-4 text-[11px] text-white/55 transition hover:border-white/20 hover:text-white"
+                  className="bn-button inline-flex min-h-10 items-center justify-center rounded-md border border-white/10 px-4 text-[13px] text-white/55 transition hover:border-white/20 hover:text-white"
                 >
                   Cancel - My Notes
                 </Link>
@@ -298,7 +298,7 @@ export default function CreateStudyNotePage() {
                     saving || loadingNugget ||
                     !content.trim()
                   }
-                  className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#E28906] px-5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#E28906] px-5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {saving
                     ? "Saving..."
@@ -322,7 +322,7 @@ export default function CreateStudyNotePage() {
                         <FormattedNuggetText text={linkedNugget.scriptureText} />
                       </blockquote>
                     ) : (
-                      <p className="mt-5 text-[12px] leading-6 text-white/45">
+                      <p className="mt-5 text-[13px] leading-6 text-white/45">
                         This note is linked to{" "}
                         {
                           linkedNugget.title
@@ -332,14 +332,14 @@ export default function CreateStudyNotePage() {
                     )}
 
                     {linkedNugget.scriptureRef && (
-                      <p className="mt-4 text-[11px] font-medium text-[#E28906]">
+                      <p className="mt-4 text-[13px] font-medium text-[#E28906]">
                         {
                           linkedNugget.scriptureRef
                         }
                       </p>
                     )}
 
-                    <p className="mt-5 text-[11px] leading-5 text-white/35">
+                    <p className="mt-5 text-[13px] leading-5 text-white/35">
                       {
                         linkedNugget.title
                       }
@@ -347,14 +347,14 @@ export default function CreateStudyNotePage() {
 
                     <Link
                       href={`/nugget/${linkedNugget.slug}`}
-                      className="mt-5 inline-block text-[11px] text-[#E28906] transition hover:text-[#E28906]"
+                      className="mt-5 inline-block text-[13px] text-[#E28906] transition hover:text-[#E28906]"
                     >
                       Return to Commentary →
                     </Link>
                   </>
                 ) : (
                   <>
-                    <p className="mt-5 text-[12px] leading-6 text-white/40">
+                    <p className="mt-5 text-[13px] leading-6 text-white/40">
                       This is a personal
                       journal entry and is not
                       currently linked to a
@@ -364,7 +364,7 @@ export default function CreateStudyNotePage() {
 
                     <Link
                       href="/library"
-                      className="mt-5 inline-block text-[11px] text-[#E28906]"
+                      className="mt-5 inline-block text-[13px] text-[#E28906]"
                     >
                       Explore Nuggets →
                     </Link>
@@ -372,7 +372,7 @@ export default function CreateStudyNotePage() {
                 )}
               </section>
 
-              <p className="mt-4 text-[10px] leading-5 text-white/25">
+              <p className="mt-4 text-[13px] leading-5 text-white/25">
                 Reflection prompt: Where
                 could your agreements make
                 responsibilities more

@@ -173,14 +173,14 @@ export default function PaymentCallbackContent() {
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link
               href="/library"
-              className="bn-button inline-flex min-h-11 items-center justify-center rounded-md bg-[#E28906] px-5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
+              className="bn-button inline-flex min-h-11 items-center justify-center rounded-md bg-[#E28906] px-5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
             >
               {isTopUp ? "Use My Nuggets" : "Open Full Library"}
             </Link>
 
             <Link
               href="/membership"
-              className="bn-button inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 px-5 text-[11px] text-white/60 transition hover:border-[#E28906]/40 hover:text-white"
+              className="bn-button inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 px-5 text-[13px] text-white/60 transition hover:border-[#E28906]/40 hover:text-white"
             >
               Membership
             </Link>
@@ -191,14 +191,14 @@ export default function PaymentCallbackContent() {
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link
               href="/membership"
-              className="bn-button inline-flex min-h-11 items-center justify-center rounded-md bg-[#E28906] px-5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
+              className="bn-button inline-flex min-h-11 items-center justify-center rounded-md bg-[#E28906] px-5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
             >
               Return to Membership
             </Link>
 
             <Link
               href="/login"
-              className="bn-button inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 px-5 text-[11px] text-white/60 transition hover:border-[#E28906]/40 hover:text-white"
+              className="bn-button inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 px-5 text-[13px] text-white/60 transition hover:border-[#E28906]/40 hover:text-white"
             >
               Log In
             </Link>

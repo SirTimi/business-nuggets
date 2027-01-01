@@ -731,7 +731,7 @@ function LibraryContent() {
                         return (
                           <label
                             key={section}
-                            className="flex cursor-pointer items-start gap-2 text-[13px] leading-5 text-[#211E19]"
+                            className="flex cursor-pointer items-start gap-2 text-[16px] leading-6 text-[#211E19]"
                           >
                             <input
                               type="checkbox"
@@ -1093,7 +1093,7 @@ function LibraryContent() {
                         : "border-white/10"
                     }`}
                   >
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                    <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                       {
                         item.count
                       }{" "}
@@ -1357,7 +1357,7 @@ function LibraryContent() {
                     </div>
 
                     <div className="flex flex-col justify-center">
-                      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                      <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                         Featured Pathway
                       </p>
 
@@ -1552,7 +1552,7 @@ function NuggetCard({
           />
         </div>
 
-        <h3 className="mt-3 font-serif text-[20px]! leading-[1.25]">
+        <h3 className="bn-nugget-card-title mt-3 font-serif">
           {nugget.title}
         </h3>
 
@@ -1561,7 +1561,7 @@ function NuggetCard({
         </p>
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
-          <span className="text-[12px] font-medium text-[#E28906]">
+          <span className="text-[13px] font-medium text-[#E28906]">
             {premiumLocked || nugget.accessReason === "PREMIUM_REQUIRED"
               ? "Premium required"
               : accountRequired
@@ -1582,15 +1582,15 @@ function NuggetCard({
           </span>
 
           {premiumLocked ? (
-            <span className="rounded border border-[#E28906]/40 bg-[#E28906]/10 px-2 py-1 text-[10px] font-semibold text-[#E28906]">PREMIUM</span>
+            <span className="rounded border border-[#E28906]/40 bg-[#E28906]/10 px-2 py-1 text-[13px] font-semibold text-[#E28906]">PREMIUM</span>
           ) : accountRequired ? (
-            <span className="rounded border border-[#E28906]/40 bg-[#E28906]/10 px-2 py-1 text-[10px] font-semibold text-[#E28906]">FREE ACCOUNT</span>
+            <span className="rounded border border-[#E28906]/40 bg-[#E28906]/10 px-2 py-1 text-[13px] font-semibold text-[#E28906]">FREE ACCOUNT</span>
           ) : nugget.accessLocked || batchExpired ? (
-            <span className="rounded border border-white/15 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold text-white/45">
+            <span className="rounded border border-white/15 bg-white/[0.04] px-2 py-1 text-[13px] font-semibold text-white/45">
               {batchExpired ? "EXPIRED" : nugget.accessAvailable ? "UNOPENED" : "LOCKED"}
             </span>
           ) : nugget.isGold ? (
-            <span className="rounded border border-[#E28906]/40 bg-[#E28906]/10 px-2 py-1 text-[12px] font-semibold text-[#E28906]">
+            <span className="rounded border border-[#E28906]/40 bg-[#E28906]/10 px-2 py-1 text-[13px] font-semibold text-[#E28906]">
               GOLD
             </span>
           ) : (
@@ -1659,7 +1659,7 @@ function NuggetAudioDuration({
   if (!src) return null;
 
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-2 py-1 text-[11px] text-white/60">
+    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-2 py-1 text-[13px] text-white/60">
       <Headphones size={13} className="shrink-0" />
       {minutes !== null ? `Audio · ${minutes} min` : failed ? "Audio · —" : "Audio · …"}
     </span>
@@ -1745,7 +1745,7 @@ function FilterGroup({
           return (
             <label
               key={item.label}
-              className="flex cursor-pointer items-center gap-2 text-[13px] leading-5 text-[#211E19]"
+              className="flex cursor-pointer items-center gap-2 text-[16px] leading-6 text-[#211E19]"
             >
               <input
                 type="checkbox"

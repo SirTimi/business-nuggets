@@ -77,7 +77,7 @@ export default function PlanSummary() {
 
   return (
     <div>
-      <span className="inline-flex items-center gap-2 rounded-sm bg-[#E28906]/15 px-3 py-2 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
+      <span className="inline-flex items-center gap-2 rounded-sm bg-[#E28906]/15 px-3 py-2 text-[13px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
         <Crown size={14} aria-hidden="true" />
         {label}
       </span>

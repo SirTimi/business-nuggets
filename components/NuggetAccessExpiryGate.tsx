@@ -51,7 +51,7 @@ export default function NuggetAccessExpiryGate({
     return (
       <main className="bn-cream-page flex min-h-screen items-center justify-center bg-[#F5F0E8] px-5 py-20 text-center text-[#211E19]">
         <section className="max-w-[560px] rounded-2xl border border-[#E28906]/35 bg-[#111111] p-8 sm:p-10">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#E28906]">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#E28906]">
             Access period ended
           </p>
           <h1 className="mt-4 font-serif text-[32px] text-[#FAF9F6]">
@@ -76,7 +76,7 @@ export default function NuggetAccessExpiryGate({
 
   return (
     <>
-      <div className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-[#E28906]/25 bg-[#111111] px-4 py-2.5 text-[12px] text-white/70">
+      <div className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-[#E28906]/25 bg-[#111111] px-4 py-2.5 text-[13px] text-white/70">
         <span className="uppercase tracking-[0.08em] text-[#E28906]">{banner.label}</span>
         {banner.kind === "plan-date" ? (
           <span className="text-[14px] font-semibold text-[#FAF9F6]">{banner.date}</span>

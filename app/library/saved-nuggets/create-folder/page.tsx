@@ -328,7 +328,7 @@ export default function CreateSavedFolderPage() {
 
           <Link
             href="/library/saved-nuggets"
-            className="text-[11px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+            className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
           >
             ← Saved Nuggets
           </Link>
@@ -361,7 +361,7 @@ export default function CreateSavedFolderPage() {
               <div className="mt-6">
                 <label
                   htmlFor="folder-name"
-                  className="mb-2 block text-[10px] font-semibold text-white/55"
+                  className="mb-2 block text-[13px] font-semibold text-white/55"
                 >
                   Folder Name
                 </label>
@@ -389,14 +389,14 @@ export default function CreateSavedFolderPage() {
                   maxLength={
                     100
                   }
-                  className="h-11 w-full rounded-md border border-white/10 bg-[#19191D] px-4 text-[12px] text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/60"
+                  className="h-11 w-full rounded-md border border-white/10 bg-[#19191D] px-4 text-[13px] text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/60"
                 />
               </div>
 
               <div className="mt-5">
                 <label
                   htmlFor="folder-description"
-                  className="mb-2 block text-[10px] font-semibold text-white/55"
+                  className="mb-2 block text-[13px] font-semibold text-white/55"
                 >
                   Description
                 </label>
@@ -420,11 +420,11 @@ export default function CreateSavedFolderPage() {
                     300
                   }
                   placeholder="What would you like to study together?"
-                  className="w-full resize-none rounded-md border border-white/10 bg-[#19191D] px-4 py-3 text-[12px] leading-6 text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/60"
+                  className="w-full resize-none rounded-md border border-white/10 bg-[#19191D] px-4 py-3 text-[13px] leading-6 text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/60"
                 />
               </div>
 
-              <p className="mt-4 text-[10px] leading-5 text-white/25">
+              <p className="mt-4 text-[13px] leading-5 text-white/25">
                 Folders organize
                 your saved Nuggets.
                 They do not change
@@ -438,12 +438,12 @@ export default function CreateSavedFolderPage() {
 
             <section>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                   Select Saved
                   Content
                 </p>
 
-                <p className="text-[10px] uppercase tracking-[0.06em] text-[#E28906]">
+                <p className="text-[13px] uppercase tracking-[0.06em] text-[#E28906]">
                   {
                     selectedIds.length
                   }{" "}
@@ -452,7 +452,7 @@ export default function CreateSavedFolderPage() {
               </div>
 
               {loading && (
-                <p className="mt-5 text-[12px] text-white/35">
+                <p className="mt-5 text-[13px] text-white/35">
                   Loading saved
                   Nuggets...
                 </p>
@@ -474,7 +474,7 @@ export default function CreateSavedFolderPage() {
                       Nuggets yet
                     </h3>
 
-                    <p className="mt-2 text-[11px] text-white/35">
+                    <p className="mt-2 text-[13px] text-white/35">
                       Save some
                       Nuggets before
                       creating a
@@ -483,7 +483,7 @@ export default function CreateSavedFolderPage() {
 
                     <Link
                       href="/library"
-                      className="mt-4 inline-block text-[11px] text-[#E28906]"
+                      className="mt-4 inline-block text-[13px] text-[#E28906]"
                     >
                       Browse Library →
                     </Link>
@@ -551,7 +551,7 @@ export default function CreateSavedFolderPage() {
                                 }
                               </h3>
 
-                              <p className="mt-1 text-[10px] text-white/30">
+                              <p className="mt-1 text-[13px] text-white/30">
                                 {
                                   nugget.scriptureRef
                                 }
@@ -569,7 +569,7 @@ export default function CreateSavedFolderPage() {
 
               {error && (
                 <div className="mt-5 rounded-md border border-red-500/20 bg-red-500/[0.05] px-4 py-3">
-                  <p className="text-[11px] text-red-400">
+                  <p className="text-[13px] text-red-400">
                     {error}
                   </p>
                 </div>
@@ -580,7 +580,7 @@ export default function CreateSavedFolderPage() {
               <div className="mt-6 flex flex-col-reverse gap-3 border-t border-white/[0.07] pt-5 sm:flex-row sm:justify-end">
                 <Link
                   href="/library/saved-nuggets"
-                  className="bn-button inline-flex min-h-10 items-center justify-center rounded-md border border-white/10 px-4 text-[11px] text-white/55 transition hover:border-white/20 hover:text-white"
+                  className="bn-button inline-flex min-h-10 items-center justify-center rounded-md border border-white/10 px-4 text-[13px] text-white/55 transition hover:border-white/20 hover:text-white"
                 >
                   Cancel - Saved
                   Nuggets
@@ -597,7 +597,7 @@ export default function CreateSavedFolderPage() {
                     selectedIds.length ===
                       0
                   }
-                  className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#E28906] px-5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#E28906] px-5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {creating
                     ? "Creating..."

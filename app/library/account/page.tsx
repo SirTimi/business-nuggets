@@ -701,7 +701,7 @@ export default function AccountSettingsPage() {
         <main className={`${styles.settings} mx-auto w-full max-w-[1280px] px-5 py-10 sm:px-8 lg:px-10 lg:py-12`}>
           <Link
             href="/home"
-            className="text-[11px] font-medium text-[#79500A] transition hover:text-[#79500A]"
+            className="text-[13px] font-medium text-[#79500A] transition hover:text-[#79500A]"
           >
             ← My Wisdom Workspace
           </Link>
@@ -763,7 +763,7 @@ export default function AccountSettingsPage() {
                       key={item}
                       type="button"
                       onClick={() => handleNavigation(item)}
-                      className={`relative block w-full px-3 py-3 text-left text-[12px] transition ${
+                      className={`relative block w-full px-3 py-3 text-left text-[13px] transition ${
                         selected
                           ? "text-[#79500A] font-semibold"
                           : item === "Delete Account"
@@ -831,7 +831,7 @@ export default function AccountSettingsPage() {
                         <select
                           value={audioSpeed}
                           onChange={(event) => setAudioSpeed(event.target.value)}
-                          className="rounded-md border border-white/10 bg-[#19191D] px-3 py-2 text-[12px] text-white outline-none"
+                          className="rounded-md border border-white/10 bg-[#19191D] px-3 py-2 text-[13px] text-white outline-none"
                         >
                           <option>0.75x</option>
                           <option>1.0x (Normal)</option>
@@ -895,7 +895,7 @@ export default function AccountSettingsPage() {
                     description="Manage the business categories and challenges you currently follow."
                   >
                     {followingLoading ? (
-                      <p className="text-[12px] text-white/40">
+                      <p className="text-[13px] text-white/40">
                         Loading followed categories...
                       </p>
                     ) : followedTopicList.length === 0 ? (
@@ -913,7 +913,7 @@ export default function AccountSettingsPage() {
                           >
                             <div>
                               <p className="text-[13px] text-white/75">{topic}</p>
-                              <p className="mt-1 text-[11px] text-white/30">
+                              <p className="mt-1 text-[13px] text-white/30">
                                 Followed category
                               </p>
                             </div>
@@ -921,7 +921,7 @@ export default function AccountSettingsPage() {
                               type="button"
                               disabled={unfollowingTopic === topic}
                               onClick={() => void handleUnfollowTopic(topic)}
-                              className="rounded-md border border-white/10 px-4 py-2 text-[11px] text-white/55 hover:border-red-400/40 hover:text-red-400 disabled:opacity-50"
+                              className="rounded-md border border-white/10 px-4 py-2 text-[13px] text-white/55 hover:border-red-400/40 hover:text-red-400 disabled:opacity-50"
                             >
                               {unfollowingTopic === topic
                                 ? "Unfollowing..."
@@ -946,7 +946,7 @@ export default function AccountSettingsPage() {
                           >
                             <div>
                               <p className="text-[13px] text-white/75">{challenge}</p>
-                              <p className="mt-1 text-[11px] text-white/30">
+                              <p className="mt-1 text-[13px] text-white/30">
                                 Followed challenge
                               </p>
                             </div>
@@ -954,7 +954,7 @@ export default function AccountSettingsPage() {
                               type="button"
                               disabled={unfollowingChallenge === challenge}
                               onClick={() => void handleUnfollowChallenge(challenge)}
-                              className="rounded-md border border-white/10 px-4 py-2 text-[11px] text-white/55 hover:border-red-400/40 hover:text-red-400 disabled:opacity-50"
+                              className="rounded-md border border-white/10 px-4 py-2 text-[13px] text-white/55 hover:border-red-400/40 hover:text-red-400 disabled:opacity-50"
                             >
                               {unfollowingChallenge === challenge
                                 ? "Unfollowing..."
@@ -981,7 +981,7 @@ export default function AccountSettingsPage() {
                         <select
                           value={audioSpeed}
                           onChange={(event) => setAudioSpeed(event.target.value)}
-                          className="rounded-md border border-white/10 bg-[#19191D] px-3 py-2 text-[12px] text-white"
+                          className="rounded-md border border-white/10 bg-[#19191D] px-3 py-2 text-[13px] text-white"
                         >
                           <option>0.75x</option>
                           <option>1.0x (Normal)</option>
@@ -1056,7 +1056,7 @@ export default function AccountSettingsPage() {
                   >
                     <div className="overflow-x-auto">
                       <div className="min-w-[620px]">
-                        <div className="grid grid-cols-[1fr_120px_120px] gap-3 px-3 pb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                        <div className="grid grid-cols-[1fr_120px_120px] gap-3 px-3 pb-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                           <span>Update Type</span>
                           <span>Email</span>
                           <span>In-App</span>
@@ -1111,7 +1111,7 @@ export default function AccountSettingsPage() {
                         />
                       </div>
                     </div>
-                    <p className="mt-5 text-[11px] leading-5 text-white/30">
+                    <p className="mt-5 text-[13px] leading-5 text-white/30">
                       Important security or service communications may still be required
                       for your account.
                     </p>
@@ -1157,7 +1157,7 @@ export default function AccountSettingsPage() {
                         onChange={setNewPassword}
                         placeholder="Create a unique password"
                       />
-                      <p className="-mt-3 text-[11px] leading-5 text-white/30">
+                      <p className="-mt-3 text-[13px] leading-5 text-white/30">
                         Use a long password with letters, numbers and symbols. Do not
                         reuse another account&apos;s password.
                       </p>
@@ -1169,7 +1169,7 @@ export default function AccountSettingsPage() {
                         onChange={setConfirmPassword}
                         placeholder="Re-enter your new password"
                       />
-                      <Link href="/forgot-password" className="text-[11px] text-[#E28906]">
+                      <Link href="/forgot-password" className="text-[13px] text-[#E28906]">
                         Forgot Password? → Request Reset Link
                       </Link>
                     </div>
@@ -1177,10 +1177,10 @@ export default function AccountSettingsPage() {
 
                   <SettingsCard title="Two-Factor Authentication">
                     <div className="rounded-md border border-[#E28906]/20 bg-[#E28906]/15 p-4">
-                      <p className="text-[11px] font-semibold text-[#E28906]">
+                      <p className="text-[13px] font-semibold text-[#E28906]">
                         Not enabled — upcoming status
                       </p>
-                      <p className="mt-2 text-[11px] leading-5 text-white/40">
+                      <p className="mt-2 text-[13px] leading-5 text-white/40">
                         An additional verification step helps protect your account if your
                         password is compromised.
                       </p>
@@ -1188,7 +1188,7 @@ export default function AccountSettingsPage() {
                     <button
                       disabled
                       type="button"
-                      className="mt-5 rounded-md border border-white/10 px-4 py-2.5 text-[11px] text-white/30"
+                      className="mt-5 rounded-md border border-white/10 px-4 py-2.5 text-[13px] text-white/30"
                     >
                       Set Up Two-Factor Authentication
                     </button>
@@ -1233,7 +1233,7 @@ export default function AccountSettingsPage() {
                       action="Current Device"
                       highlighted
                     />
-                    <p className="mt-5 text-[11px] leading-5 text-white/35">
+                    <p className="mt-5 text-[13px] leading-5 text-white/35">
                       Session history for other devices will appear here when
                       multi-session tracking is added to the backend.
                     </p>
@@ -1241,10 +1241,10 @@ export default function AccountSettingsPage() {
 
                   <SettingsCard title="Review Before Signing Out">
                     <div className="rounded-md border border-[#E28906]/20 bg-[#E28906]/15 p-4">
-                      <p className="text-[11px] font-medium text-[#E28906]">
+                      <p className="text-[13px] font-medium text-[#E28906]">
                         Sign out this browser?
                       </p>
-                      <p className="mt-2 text-[11px] leading-5 text-white/40">
+                      <p className="mt-2 text-[13px] leading-5 text-white/40">
                         This ends your current session on this device.
                       </p>
                     </div>
@@ -1252,7 +1252,7 @@ export default function AccountSettingsPage() {
                       <button
                         type="button"
                         onClick={() => void handleSignOut()}
-                        className="rounded-md bg-[#E28906] px-4 py-2.5 text-[11px] font-semibold text-[#080808]"
+                        className="rounded-md bg-[#E28906] px-4 py-2.5 text-[13px] font-semibold text-[#080808]"
                       >
                         Sign Out Current Device
                       </button>
@@ -1342,7 +1342,7 @@ export default function AccountSettingsPage() {
                     </div>
 
                     <div className="mt-6">
-                      <label className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.06em] text-white/40">
+                      <label className="mb-2 block text-[13px] font-semibold uppercase tracking-[0.06em] text-white/40">
                         Export Format
                       </label>
                       <select
@@ -1350,14 +1350,14 @@ export default function AccountSettingsPage() {
                         onChange={(event) =>
                           setExportFormat(event.target.value as "json" | "csv")
                         }
-                        className="h-11 w-full rounded-md border border-white/10 bg-[#19191D] px-4 text-[12px] text-white outline-none"
+                        className="h-11 w-full rounded-md border border-white/10 bg-[#19191D] px-4 text-[13px] text-white outline-none"
                       >
                         <option value="json">JSON - Structured Archive</option>
                         <option value="csv">CSV - Tabular Export</option>
                       </select>
                     </div>
 
-                    <p className="mt-3 text-[10px] text-white/30">
+                    <p className="mt-3 text-[13px] text-white/30">
                       {selectedExportCount} workspace categories selected.
                     </p>
 
@@ -1384,24 +1384,24 @@ export default function AccountSettingsPage() {
                 <div className="space-y-6">
                   <SettingsCard title="Delete Account">
                     <div className="rounded-md border border-red-500/50 bg-red-500/[0.06] p-5">
-                      <p className="text-[11px] font-semibold text-red-400">
+                      <p className="text-[13px] font-semibold text-red-400">
                         Permanent loss of your workspace
                       </p>
-                      <p className="mt-3 text-[11px] leading-5 text-white/40">
+                      <p className="mt-3 text-[13px] leading-5 text-white/40">
                         Deleting your account removes access to your personal notes,
                         playlists, saved Nuggets, followed categories and listening
                         history.
                       </p>
                     </div>
 
-                    <p className="mt-5 text-[11px] leading-5 text-white/40">
+                    <p className="mt-5 text-[13px] leading-5 text-white/40">
                       Export your data first if you want to keep a copy before continuing.
                     </p>
 
                     <button
                       type="button"
                       onClick={() => handleNavigation("Data Export")}
-                      className="mt-4 rounded-md border border-white/10 px-4 py-2.5 text-[11px] text-white/65"
+                      className="mt-4 rounded-md border border-white/10 px-4 py-2.5 text-[13px] text-white/65"
                     >
                       Export My Data First →
                     </button>
@@ -1455,7 +1455,7 @@ export default function AccountSettingsPage() {
                         onChange={(event) => setConfirmDelete(event.target.checked)}
                         className="accent-red-500"
                       />
-                      <span className="text-[11px] text-white/55">
+                      <span className="text-[13px] text-white/55">
                         I understand I will lose my notes, playlists and history.
                       </span>
                     </label>
@@ -1477,7 +1477,7 @@ export default function AccountSettingsPage() {
                           !deletePassword ||
                           !confirmDelete
                         }
-                        className="rounded-md bg-red-500 px-5 py-2.5 text-[11px] font-semibold text-white transition hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-35"
+                        className="rounded-md bg-red-500 px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-35"
                       >
                         {deleteLoading ? "Deleting..." : "Permanently Delete Account"}
                       </button>
@@ -1496,7 +1496,7 @@ export default function AccountSettingsPage() {
                       <p className="text-[13px] text-white/75">
                         Sign out of this browser
                       </p>
-                      <p className="mt-1 text-[11px] leading-5 text-white/35">
+                      <p className="mt-1 text-[13px] leading-5 text-white/35">
                         You&apos;ll need to sign in again to access your workspace, saved
                         Nuggets, playlists and notes.
                       </p>
@@ -1523,7 +1523,7 @@ export default function AccountSettingsPage() {
 }
 
 const inputClass =
-  "h-11 w-full rounded-md border border-white/10 bg-[#19191D] px-4 text-[12px] text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/60";
+  "h-11 w-full rounded-md border border-white/10 bg-[#19191D] px-4 text-[13px] text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/60";
 
 function SettingsCard({
   title,
@@ -1540,7 +1540,7 @@ function SettingsCard({
         {title}
       </h2>
       {description && (
-        <p className="mt-2 max-w-[760px] text-[11px] leading-5 text-white/35">
+        <p className="mt-2 max-w-[760px] text-[13px] leading-5 text-white/35">
           {description}
         </p>
       )}
@@ -1552,7 +1552,7 @@ function SettingsCard({
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.06em] text-white/40">
+      <span className="mb-2 block text-[13px] font-semibold uppercase tracking-[0.06em] text-white/40">
         {label}
       </span>
       {children}
@@ -1573,7 +1573,7 @@ function PreferenceRow({
     <div className="flex min-w-0 flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] py-4 last:border-b-0">
       <div className="min-w-0 flex-1 basis-[150px]">
         <p className="text-[13px] text-white/75">{title}</p>
-        <p className="mt-1 text-[11px] leading-5 text-white/35">{description}</p>
+        <p className="mt-1 text-[13px] leading-5 text-white/35">{description}</p>
       </div>
       <div className="ml-auto max-w-full shrink-0">{control}</div>
     </div>
@@ -1662,8 +1662,8 @@ function NotificationRow({
   return (
     <div className="grid grid-cols-[1fr_120px_120px] gap-3 border-t border-white/[0.06] px-3 py-4 first:border-t-0">
       <div>
-        <p className="text-[12px] font-medium text-white/75">{title}</p>
-        <p className="mt-1 text-[10px] text-white/30">{description}</p>
+        <p className="text-[13px] font-medium text-white/75">{title}</p>
+        <p className="mt-1 text-[13px] text-white/30">{description}</p>
       </div>
       <ChannelToggle enabled={email} onClick={onEmail} />
       <ChannelToggle enabled={inApp} onClick={onInApp} />
@@ -1683,7 +1683,7 @@ function ChannelToggle({
       type="button"
       onClick={onClick}
       aria-pressed={enabled}
-      className={`flex h-10 min-w-0 items-center gap-2 rounded-md border px-3 text-[10px] transition ${
+      className={`flex h-10 min-w-0 items-center gap-2 rounded-md border px-3 text-[13px] transition ${
         enabled
           ? "border-[#E28906]/45 bg-[#E28906]/15 text-[#E28906]"
           : "border-white/10 bg-[#19191D] text-white/35"
@@ -1726,10 +1726,10 @@ function DeviceRow({
         <Laptop size={17} className="mt-0.5 text-[#E28906]" />
         <div>
           <p className="text-[13px] text-white/75">{title}</p>
-          <p className="mt-1 text-[11px] text-white/35">{description}</p>
+          <p className="mt-1 text-[13px] text-white/35">{description}</p>
         </div>
       </div>
-      <span className="text-[10px] font-medium text-[#E28906]">{action}</span>
+      <span className="text-[13px] font-medium text-[#E28906]">{action}</span>
     </div>
   );
 }
@@ -1760,8 +1760,8 @@ function ExportOption({
         className="accent-[#E28906]"
       />
       <span>
-        <span className="block text-[12px] text-white/75">{title}</span>
-        <span className="mt-1 block text-[10px] text-white/35">{description}</span>
+        <span className="block text-[13px] text-white/75">{title}</span>
+        <span className="mt-1 block text-[13px] text-white/35">{description}</span>
       </span>
     </label>
   );
@@ -1782,7 +1782,7 @@ function EmptyState({
         {icon}
       </div>
       <h3 className="mt-4 font-serif text-[18px] text-white/75">{title}</h3>
-      <p className="mx-auto mt-2 max-w-[420px] text-[11px] leading-5 text-white/35">
+      <p className="mx-auto mt-2 max-w-[420px] text-[13px] leading-5 text-white/35">
         {text}
       </p>
     </div>
@@ -1797,7 +1797,7 @@ function StatusMessage({
   error?: boolean;
 }) {
   return (
-    <p className={`text-[12px] ${error ? "text-red-400" : "text-[#E28906]"}`}>
+    <p className={`text-[13px] ${error ? "text-red-400" : "text-[#E28906]"}`}>
       {text}
     </p>
   );
@@ -1817,7 +1817,7 @@ function PrimaryButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="rounded-md bg-[#E28906] px-5 py-2.5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
+      className="rounded-md bg-[#E28906] px-5 py-2.5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
     >
       {children}
     </button>
@@ -1838,7 +1838,7 @@ function SecondaryButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="rounded-md border border-white/10 px-4 py-2.5 text-[11px] text-white/60 transition hover:border-white/20 hover:text-white disabled:opacity-40"
+      className="rounded-md border border-white/10 px-4 py-2.5 text-[13px] text-white/60 transition hover:border-white/20 hover:text-white disabled:opacity-40"
     >
       {children}
     </button>

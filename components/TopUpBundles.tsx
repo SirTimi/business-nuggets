@@ -85,7 +85,7 @@ export default function TopUpBundles() {
     <section id="topups" className="bn-dark-surface mt-8 rounded-xl border border-white/15 bg-[#111111] p-5 sm:p-7 text-[#FAF9F6]">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#E28906]">Additional Nuggets</p>
+          <p className="text-[13px] font-semibold uppercase tracking-widest text-[#E28906]">Additional Nuggets</p>
           <h2 className="mt-2 font-serif text-3xl text-white">Nugget Top-up Bundles</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">
             Buy extra Nugget selections when your monthly allowance runs out. Each Top-up credit expires 3 months after purchase. Unused credits carry over when you renew or upgrade; you need an active paid plan to spend them.
@@ -93,12 +93,12 @@ export default function TopUpBundles() {
         </div>
         {wallet && (
           <div className="rounded-lg border border-[#E28906]/30 bg-[#E28906]/5 px-5 py-3 text-center">
-            <p className="text-xs text-white/55">Unused Top-up Credits</p>
+            <p className="text-[13px] text-white/55">Unused Top-up Credits</p>
             <p className="mt-1 font-serif text-3xl text-[#E28906]">{wallet.balance}</p>
-            <p className="text-xs text-white/40">Valid for 3 months from purchase</p>
-            {wallet.nextExpiryAt && <p className="mt-1 text-xs text-white/45">Next expiry: {new Date(wallet.nextExpiryAt).toLocaleDateString()}</p>}
-            {wallet.expired > 0 && <p className="mt-1 text-xs text-white/40">{wallet.expired} unused credits expired</p>}
-            {wallet.invalidated > 0 && <p className="mt-1 text-xs text-white/40">{wallet.invalidated} unused credits withdrawn</p>}
+            <p className="text-[13px] text-white/40">Valid for 3 months from purchase</p>
+            {wallet.nextExpiryAt && <p className="mt-1 text-[13px] text-white/45">Next expiry: {new Date(wallet.nextExpiryAt).toLocaleDateString()}</p>}
+            {wallet.expired > 0 && <p className="mt-1 text-[13px] text-white/40">{wallet.expired} unused credits expired</p>}
+            {wallet.invalidated > 0 && <p className="mt-1 text-[13px] text-white/40">{wallet.invalidated} unused credits withdrawn</p>}
           </div>
         )}
       </div>
@@ -112,7 +112,7 @@ export default function TopUpBundles() {
             <div className="h-full rounded-full bg-[#E28906]"
               style={{width: Math.min(100, Math.round(100 * allowance.used / Math.max(1, allowance.maxNuggets))) + "%"}} />
           </div>
-          <p className="mt-2 text-xs text-white/45">
+          <p className="mt-2 text-[13px] text-white/45">
             Remaining monthly selections: {allowance.remaining ?? "—"}
             {allowance.expiresAt ? " · Resets " + new Date(allowance.expiresAt).toLocaleDateString() : ""}
           </p>
@@ -138,7 +138,7 @@ export default function TopUpBundles() {
             <p className="mt-4 font-serif text-4xl text-[#E28906]">+{bundle.credits}</p>
             <p className="mt-1 text-sm text-white/50">Extra Nugget selections</p>
             <p className="mt-3 whitespace-nowrap text-[clamp(18px,2.5vw,24px)] tabular-nums text-white">{formatMoney(bundle.priceCents, bundle.currency)}</p>
-            <p className="mt-2 text-xs leading-5 text-white/45">
+            <p className="mt-2 text-[13px] leading-5 text-white/45">
               Credits expire 3 months after purchase.
             </p>
             <button type="button" onClick={() => void buy(bundle.slug)}

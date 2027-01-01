@@ -89,7 +89,7 @@ export default async function KingdomPrinciplesPage() {
                   className="text-[#E28906]"
                 />
 
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E28906]">
+                <span className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#E28906]">
                   Biblical Business Foundations
                 </span>
               </div>
@@ -137,7 +137,7 @@ export default async function KingdomPrinciplesPage() {
           <div className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E28906]">
+                <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#E28906]">
                   Core Frameworks
                 </p>
 
@@ -177,14 +177,14 @@ export default async function KingdomPrinciplesPage() {
                           />
                         </div>
 
-                        <span className="text-xs text-[#8A8781]">
+                        <span className="text-[13px] text-[#8A8781]">
                           {principle.count} Nugget
                           {principle.count === 1 ? "" : "s"}
                         </span>
                       </div>
 
                       <div className="mt-auto pt-14">
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E28906]">
+                        <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#E28906]">
                           {principle.label}
                         </p>
 
@@ -217,7 +217,7 @@ export default async function KingdomPrinciplesPage() {
         <section className="border-b border-white/10 bg-[#0B0B0B]">
           <div className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <div className="mx-auto max-w-3xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E28906]">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#E28906]">
                 Learn. Reflect. Apply.
               </p>
 
@@ -290,7 +290,7 @@ export default async function KingdomPrinciplesPage() {
               </div>
 
               <div className="p-7 sm:p-10 lg:p-14">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E28906]">
+                <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#E28906]">
                   Start with Scripture
                 </p>
 
@@ -323,7 +323,7 @@ export default async function KingdomPrinciplesPage() {
               <div className="pointer-events-none absolute left-1/2 top-0 h-40 w-96 -translate-x-1/2 bg-[#E28906]/10 blur-[90px]" />
 
               <div className="relative mx-auto max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E28906]">
+                <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#E28906]">
                   Continue the Journey
                 </p>
 
