@@ -1,5 +1,7 @@
 import LibraryEmptyPage from "@/components/LibraryEmptyPage";
 
+export const metadata = { title: "Following" };
+
 export default function FollowingPage() {
   return (
     <LibraryEmptyPage

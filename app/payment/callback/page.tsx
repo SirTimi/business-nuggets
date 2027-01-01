@@ -9,6 +9,8 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 import PaymentCallbackContent from "@/components/PaymentCallbackContent";
 
+export const metadata = { title: "Payment" };
+
 export default function PaymentCallbackPage() {
   return (
     <div className="flex min-h-screen flex-col bn-cream-page bg-[#F5F0E8] text-[#211E19]">

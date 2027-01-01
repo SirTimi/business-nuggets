@@ -2,6 +2,8 @@ import Link from "next/link";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 
+export const metadata = { title: "Page not found" };
+
 export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col bn-cream-page bg-[#F5F0E8] text-[#211E19]">

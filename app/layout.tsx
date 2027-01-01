@@ -32,7 +32,9 @@ const newsreader = Newsreader({
 export async function generateMetadata(): Promise<Metadata> {
   const branding = await loadSiteBranding();
   return {
-    title: "Business Nuggets",
+    // Each page names itself; this adds the site name after it. A page that sets no
+    // title of its own gets the default.
+    title: { default: "Business Nuggets | Biblical wisdom for business", template: "%s | Business Nuggets" },
     description: "Biblical business wisdom for the marketplace.",
     ...(branding.faviconUrl && { icons: { icon: branding.faviconUrl } }),
     ...(branding.socialImageUrl && { openGraph: { images: [branding.socialImageUrl] }, twitter: { card: "summary_large_image", images: [branding.socialImageUrl] } }),

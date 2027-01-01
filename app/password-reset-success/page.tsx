@@ -3,6 +3,8 @@ import { ShieldCheck } from "lucide-react";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 
+export const metadata = { title: "Password reset" };
+
 export default function PasswordResetSuccessPage() {
   return (
     <div className="flex min-h-screen flex-col bn-cream-page bg-[#F5F0E8] text-[#211E19]">

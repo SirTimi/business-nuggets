@@ -14,6 +14,8 @@ import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-memb
 
 import type { Nugget } from "@/types/nugget";
 
+export const metadata = { title: "Musicals" };
+
 type MusicalNugget = Nugget & {
   musicalTitle?: string | null;
   musicalImage?: string | null;

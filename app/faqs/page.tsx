@@ -6,6 +6,8 @@ import PageNotice from "@/components/PageNotice";
 import { SitePageBlock, SiteSectionExtras } from "@/components/SitePageBlock";
 import { getSitePage } from "@/lib/site-pages";
 
+export const metadata = { title: "FAQs" };
+
 export const dynamic = "force-dynamic";
 
 export default async function FAQsPage() {
