@@ -4,6 +4,8 @@ import PageNotice from "@/components/PageNotice";
 import { SitePageBlock, SiteSectionExtras } from "@/components/SitePageBlock";
 import { getSitePage } from "@/lib/site-pages";
 
+export const metadata = { title: "About Us" };
+
 export const dynamic = "force-dynamic";
 export default async function PhilosophyPage() {
   const document = await getSitePage("about");

@@ -5,6 +5,8 @@ import { SitePageBlock, SiteSectionExtras } from "@/components/SitePageBlock";
 import { API_URL } from "@/lib/api";
 import { getSitePage } from "@/lib/site-pages";
 
+export const metadata = { title: "Contact" };
+
 export const dynamic = "force-dynamic";
 async function getSupportEmail(): Promise<string | null> {
   try {

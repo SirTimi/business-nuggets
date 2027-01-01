@@ -22,6 +22,17 @@ import type { Nugget } from "@/types/nugget";
 import CardPager from "@/components/CardPager";
 import { cardPage } from "@/lib/card-pages";
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  try {
+    const topic = (await getTopicCatalog()).topics.find(item => item.slug === slug);
+    if (topic) return { title: displayTopicName(topic.name), description: `Business Nuggets on ${displayTopicName(topic.name)}, each rooted in Scripture.` };
+  } catch {
+    // The page itself reports a catalogue that cannot be loaded; the tab falls back to a plain name.
+  }
+  return { title: "Topic" };
+}
+
 export default async function TopicDetailPage({
   params,
   searchParams,

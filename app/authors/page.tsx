@@ -15,6 +15,8 @@ import {
 import { getSitePage } from "@/lib/site-pages";
 import { SitePageBlock, SiteSectionExtras } from "@/components/SitePageBlock";
 
+export const metadata = { title: "Authors" };
+
 export default async function AuthorsPage() {
   const page = await getSitePage("authors");
   const authors = page.sections.map(section => {

@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { nuggetMetadata } from "@/lib/nugget-metadata";
 
 import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
@@ -25,6 +26,11 @@ type AudioNugget = Nugget & {
   commentaryAudioUrl?: string | null;
   audioImage?: string | null;
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  // This page asks the API for the Nugget whoever is visiting, so naming the tab from it costs nothing more.
+  return nuggetMetadata((await params).id);
+}
 
 export default async function AudioPlayerPage({
   params,
