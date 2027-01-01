@@ -25,6 +25,10 @@ import {
   type RenewalNotice,
 } from "./email.templates";
 
+import {
+  sendWithRetries,
+} from "./delivery-retry";
+
 type SmtpError = Error & {
   code?: string;
   command?: string;
@@ -266,20 +270,37 @@ export class EmailService {
       const transporter =
         this.getTransporter();
 
-      await transporter.sendMail({
-        from:
-          this.getFromAddress(),
-        to,
-        replyTo:
-          process.env.SMTP_REPLY_TO ||
-          undefined,
-        subject:
-          template.subject,
-        text:
-          template.text,
-        html:
-          template.html,
-      });
+      // One attempt lost the first live receipt to a single connection timeout.
+      // A failure that certainly handed nothing over is tried twice more.
+      await sendWithRetries(
+        () =>
+          transporter.sendMail({
+            from:
+              this.getFromAddress(),
+            to,
+            replyTo:
+              process.env.SMTP_REPLY_TO ||
+              undefined,
+            subject:
+              template.subject,
+            text:
+              template.text,
+            html:
+              template.html,
+          }),
+        {
+          onRetry: (error, attempt) =>
+            console.warn(
+              `Email attempt ${attempt} failed for ${template.subject}; trying again: ${(error as SmtpError)?.code ?? ""} ${(error as Error)?.message ?? ""}`,
+            ),
+        },
+      );
+
+      // Logged without the recipient. Failures were always logged; without this line
+      // there was no way to tell one failure in twenty from one in two.
+      console.log(
+        `Email sent: ${template.subject}`,
+      );
 
       return {
         message:
