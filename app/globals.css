@@ -685,11 +685,15 @@ input[class~="bg-[#080808]"]:autofill {
  * Long-form reading text: the teaching on a Nugget, the About and FAQ pages, the
  * legal pages. It was 14 to 15 px across the full column, about 110 to 126
  * characters a line; a line is comfortable to read at 60 to 75. One class so the
- * setting is made once: 18 px, generous leading, and a column capped by
- * character count rather than by pixels.
+ * setting is made once: 18 px, generous leading, and a capped column.
+ *
+ * The cap is in em, not ch. "68ch" reads as 68 characters but is 68 times the
+ * width of the digit 0, and DM Sans has wide digits: measured on the live site,
+ * 68ch came to 837 px and held about 104 characters a line. Running text in DM
+ * Sans averages 0.447em a character, so 31em holds about 69.
  */
 .bn-prose {
   font-size: 18px !important;
   line-height: 1.65 !important;
-  max-width: 68ch;
+  max-width: 31em;
 }

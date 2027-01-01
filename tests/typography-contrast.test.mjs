@@ -54,9 +54,12 @@ test('light information pages and the Reader use the darker amber for labels', (
   assert.doesNotMatch(read('app/not-found.tsx'), /text-amber-300/);
 });
 
-test('long-form text is set once, at 18px in a 68-character column, and used on every reading page', () => {
+test('long-form text is set once, at 18px in a column of about 69 characters, and used on every reading page', () => {
   const css = read('app/globals.css');
-  assert.match(css, /\.bn-prose \{\s*font-size: 18px !important;\s*line-height: 1\.65 !important;\s*max-width: 68ch;\s*\}/);
+  assert.match(css, /\.bn-prose \{\s*font-size: 18px !important;\s*line-height: 1\.65 !important;\s*max-width: 31em;\s*\}/);
+  // 0.447em is the average character width measured in DM Sans on the live site.
+  const charactersPerLine = 31 / 0.447;
+  assert.ok(charactersPerLine >= 60 && charactersPerLine <= 75, `about ${Math.round(charactersPerLine)} characters a line`);
   for (const file of ['app/nugget/[id]/page.tsx', 'app/nugget/[id]/reader/page.tsx', 'components/LegalPage.tsx',
     'components/SitePageBlock.tsx', 'components/InformationLayout.tsx', 'app/faqs/page.tsx', 'app/philosophy/page.tsx']) {
     assert.match(read(file), /bn-prose/, file);
