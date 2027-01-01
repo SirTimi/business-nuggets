@@ -118,7 +118,7 @@ export default function BusinessCategoryPreferences({
 
   if (loading) {
     return (
-      <p className="text-[12px] text-white/40">
+      <p className="text-[13px] text-white/40">
         Loading current business categories...
       </p>
     );
@@ -126,7 +126,7 @@ export default function BusinessCategoryPreferences({
 
   if (categories.length === 0) {
     return (
-      <p className="text-[12px] text-white/40">
+      <p className="text-[13px] text-white/40">
         No current published business categories are available yet.
       </p>
     );
@@ -180,7 +180,7 @@ export default function BusinessCategoryPreferences({
               type="button"
               aria-pressed={selected}
                 onClick={() => toggleCategory(names)}
-              className={`rounded-full border px-4 py-2 text-[12px] transition ${
+              className={`rounded-full border px-4 py-2 text-[13px] transition ${
                 selected
                   ? "border-[#E28906] bg-[#E28906]/15 text-[#E28906]"
                   : "border-white/10 text-white/45 hover:border-white/20 hover:text-white/70"
@@ -193,7 +193,7 @@ export default function BusinessCategoryPreferences({
       </div>
 
       {message && (
-        <p className={`mt-4 text-[12px] ${error ? "text-red-400" : "text-[#E28906]"}`}>
+        <p className={`mt-4 text-[13px] ${error ? "text-red-400" : "text-[#E28906]"}`}>
           {message}
         </p>
       )}
@@ -204,7 +204,7 @@ export default function BusinessCategoryPreferences({
             type="button"
             onClick={saveCategories}
             disabled={saving}
-            className="rounded-md bg-[#E28906] px-5 py-2.5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-md bg-[#E28906] px-5 py-2.5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {saving ? "Saving..." : "Save Categories"}
           </button>

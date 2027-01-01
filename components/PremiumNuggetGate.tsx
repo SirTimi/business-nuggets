@@ -60,14 +60,14 @@ export default function PremiumNuggetGate({
 
       <main className="flex flex-1 items-center justify-center px-5 py-12 sm:px-8 lg:px-10">
         <section className="w-full max-w-[620px] rounded-2xl border border-[#E28906]/35 bg-[#111111] p-6 text-center sm:p-9">
-          <span className="inline-flex rounded-full border border-[#E28906]/50 bg-[#E28906]/10 px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#E28906]">
+          <span className="inline-flex rounded-full border border-[#E28906]/50 bg-[#E28906]/10 px-3 py-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#E28906]">
             {badge}
           </span>
 
           {nugget ? (
             <>
               {topic && (
-                <p className="mt-6 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                   {topic}
                 </p>
               )}

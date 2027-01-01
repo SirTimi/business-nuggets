@@ -171,14 +171,14 @@ export default async function MusicalsPage({
                 />
 
                 {featured.isGold && (
-                  <span className="absolute right-3 top-3 rounded border border-[#E28906]/50 bg-[#080808]/90 px-2.5 py-1.5 text-[12px] font-semibold text-[#E28906]">
+                  <span className="absolute right-3 top-3 rounded border border-[#E28906]/50 bg-[#080808]/90 px-2.5 py-1.5 text-[13px] font-semibold text-[#E28906]">
                     GOLD
                   </span>
                 )}
               </div>
 
               <div>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#E28906]">
+                <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[#E28906]">
                   Featured Suite · {featured.scriptureRef}
                 </p>
 
@@ -296,7 +296,7 @@ export default async function MusicalsPage({
                     />
 
                     {nugget.isGold && (
-                      <span className="absolute right-1.5 top-1.5 rounded border border-[#E28906]/50 bg-[#080808]/90 px-1.5 py-0.5 text-[9px] font-bold text-[#E28906]">
+                      <span className="absolute right-1.5 top-1.5 rounded border border-[#E28906]/50 bg-[#080808]/90 px-1.5 py-0.5 text-[13px] font-bold text-[#E28906]">
                         GOLD
                       </span>
                     )}

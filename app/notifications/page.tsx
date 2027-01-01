@@ -245,7 +245,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={() => void markAllAsRead()}
               disabled={unreadCount === 0 || markingAll}
-              className="inline-flex w-fit items-center gap-2 rounded-md border border-white/10 px-4 py-2.5 text-[11px] text-white/60 transition hover:border-white/20 hover:text-white disabled:cursor-default disabled:opacity-40"
+              className="inline-flex w-fit items-center gap-2 rounded-md border border-white/10 px-4 py-2.5 text-[13px] text-white/60 transition hover:border-white/20 hover:text-white disabled:cursor-default disabled:opacity-40"
             >
               <Check size={14} />
               {markingAll
@@ -257,14 +257,14 @@ export default function NotificationsPage() {
           </div>
 
           {error && (
-            <div className="mt-6 rounded-md border border-red-500/20 bg-red-500/[0.05] px-4 py-3 text-[11px] text-red-300">
+            <div className="mt-6 rounded-md border border-red-500/20 bg-red-500/[0.05] px-4 py-3 text-[13px] text-red-300">
               {error}
             </div>
           )}
 
           <section className="mt-8 rounded-[10px] border border-white/10 bg-[#111111] p-4 sm:p-6">
             {loading ? (
-              <p className="py-10 text-center text-[12px] text-white/35">
+              <p className="py-10 text-center text-[13px] text-white/35">
                 Loading notifications...
               </p>
             ) : notifications.length === 0 ? (
@@ -275,7 +275,7 @@ export default function NotificationsPage() {
                 <h2 className="mt-4 font-serif text-[18px] text-white/85">
                   You&apos;re all caught up
                 </h2>
-                <p className="mt-2 max-w-md text-[11px] leading-5 text-white/35">
+                <p className="mt-2 max-w-md text-[13px] leading-5 text-white/35">
                   New Business Nuggets updates and account notifications will appear here.
                 </p>
               </div>
@@ -313,7 +313,7 @@ function NotificationGroupView({
 }) {
   return (
     <section>
-      <h2 className="mb-4 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#E28906]">
+      <h2 className="mb-4 text-[13px] font-semibold uppercase tracking-[0.1em] text-[#E28906]">
         {title}
       </h2>
 
@@ -358,10 +358,10 @@ function NotificationCard({
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[9px] font-semibold uppercase tracking-[0.06em] text-[#E28906]">
+          <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#E28906]">
             {formatType(notification.type)}
           </span>
-          <span className="text-[9px] text-white/25">
+          <span className="text-[13px] text-white/25">
             • {formatRelativeTime(notification.createdAt)}
           </span>
         </div>
@@ -370,7 +370,7 @@ function NotificationCard({
           {notification.title}
         </h3>
 
-        <p className="mt-1 max-w-[850px] text-[10px] leading-5 text-white/35">
+        <p className="mt-1 max-w-[850px] text-[13px] leading-5 text-white/35">
           {notification.message}
         </p>
       </div>
@@ -378,7 +378,7 @@ function NotificationCard({
       <button
         type="button"
         onClick={onView}
-        className="shrink-0 self-start rounded-md border border-white/10 px-4 py-2 text-[10px] text-white/55 transition hover:border-[#E28906]/40 hover:text-[#E28906] sm:self-center"
+        className="shrink-0 self-start rounded-md border border-white/10 px-4 py-2 text-[13px] text-white/55 transition hover:border-[#E28906]/40 hover:text-[#E28906] sm:self-center"
       >
         View
       </button>

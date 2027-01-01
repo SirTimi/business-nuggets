@@ -24,7 +24,7 @@ export default function PasswordResetSuccessPage() {
             Your password reset is complete. Return to Sign In to access your workspace with your new password.
           </p>
 
-          <p className="mt-6 text-[12px] font-semibold uppercase tracking-[0.1em] text-[#E28906]">
+          <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.1em] text-[#E28906]">
             Confirmation state
           </p>
 

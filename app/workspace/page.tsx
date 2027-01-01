@@ -220,7 +220,7 @@ export default function WorkspacePage() {
                         {user?.email || ""}
                       </p>
 
-                      <span className="mt-3 inline-flex rounded-sm bg-[#E28906]/15 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
+                      <span className="mt-3 inline-flex rounded-sm bg-[#E28906]/15 px-2.5 py-1 text-[13px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
                         BNB Member
                       </span>
                     </div>
@@ -237,14 +237,14 @@ export default function WorkspacePage() {
                 <div className="flex flex-wrap gap-3">
                   <Link
                     href="/membership"
-                    className="bn-button inline-flex min-h-10 items-center justify-center rounded-md border border-white/10 bg-[#080808] px-4 text-[10px] font-medium text-white/70 transition hover:border-[#E28906]/30 hover:text-white"
+                    className="bn-button inline-flex min-h-10 items-center justify-center rounded-md border border-white/10 bg-[#080808] px-4 text-[13px] font-medium text-white/70 transition hover:border-[#E28906]/30 hover:text-white"
                   >
                     Membership Details →
                   </Link>
 
                   <Link
                     href="/library/account"
-                    className="bn-button inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-[#E28906] px-5 text-[10px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
+                    className="bn-button inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-[#E28906] px-5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
                   >
                     <Settings size={13} />
                     Settings →
@@ -272,7 +272,7 @@ export default function WorkspacePage() {
             <button
               type="button"
               onClick={signOut}
-              className="inline-flex w-fit items-center gap-2 rounded-md border border-white/10 px-4 py-2.5 text-[10px] text-white/60 transition hover:border-red-500/30 hover:text-red-400"
+              className="inline-flex w-fit items-center gap-2 rounded-md border border-white/10 px-4 py-2.5 text-[13px] text-white/60 transition hover:border-red-500/30 hover:text-red-400"
             >
               <LogOut size={13} />
               Sign Out
@@ -309,7 +309,7 @@ function WorkspaceCard({ card }: { card: WorkspaceCard }) {
         <Icon size={16} className="text-[#E28906]" />
 
         {card.count !== undefined && (
-          <span className="rounded-full border border-white/[0.07] px-2 py-1 text-[8px] text-white/30">
+          <span className="rounded-full border border-white/[0.07] px-2 py-1 text-[13px] text-white/30">
             {card.count}
           </span>
         )}

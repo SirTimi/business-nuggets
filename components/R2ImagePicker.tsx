@@ -71,7 +71,7 @@ export default function R2ImagePicker({
             {/* Native img avoids Next.js optimizer requesting a private R2 hostname. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={file.reference} alt="" loading="lazy" className="aspect-square w-full bg-black object-contain" />
-            <span className="block break-words p-2 text-xs text-white/75">{file.name}</span>
+            <span className="block break-words p-2 text-[13px] text-white/75">{file.name}</span>
           </button>)}
         </div>
         {!loading && !visibleFiles.length && <p className="mt-3 text-sm text-white/45">No matching images in the loaded files.</p>}

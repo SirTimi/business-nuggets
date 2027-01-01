@@ -107,7 +107,7 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
                 {title}
               </p>
 
-              <p className="mt-1 truncate text-[11px] text-[#6D655B]">
+              <p className="mt-1 truncate text-[13px] text-[#6D655B]">
                 {subtitle}
               </p>
             </div>
@@ -169,7 +169,7 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
             </div>
 
             <div className="mt-2 flex w-full max-w-[520px] items-center gap-3">
-              <span className="text-[10px] text-[#6D655B]">
+              <span className="text-[13px] text-[#6D655B]">
                 {audioTime(currentTime)}
               </span>
 
@@ -178,7 +178,7 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
                 <input aria-label="Audio progress" type="range" min={0} max={duration || 1} value={currentTime} disabled={!duration || !isCurrentTrack} onChange={event => seekTo(Number(event.target.value))} className="absolute inset-x-0 -top-2 h-5 w-full cursor-pointer opacity-0" />
               </div>
 
-              <span className="text-[10px] text-[#6D655B]">
+              <span className="text-[13px] text-[#6D655B]">
                 {audioTime(duration)}
               </span>
             </div>
@@ -209,8 +209,8 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
           </div>
         </div>
         {audioError
-          ? <p role="status" className="mx-auto max-w-[1180px] px-5 pb-2 text-[12px] text-[#9A4B00] sm:px-8 lg:px-10">{audioError}</p>
-          : musicOnly && <p className="mx-auto max-w-[1180px] px-5 pb-2 text-[12px] text-[#5F584E] sm:px-8 lg:px-10">Music. The spoken commentary for this Nugget has not been recorded yet.</p>}
+          ? <p role="status" className="mx-auto max-w-[1180px] px-5 pb-2 text-[13px] text-[#9A4B00] sm:px-8 lg:px-10">{audioError}</p>
+          : musicOnly && <p className="mx-auto max-w-[1180px] px-5 pb-2 text-[13px] text-[#5F584E] sm:px-8 lg:px-10">Music. The spoken commentary for this Nugget has not been recorded yet.</p>}
       </div>
   );
 }

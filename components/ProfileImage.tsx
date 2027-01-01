@@ -327,7 +327,7 @@ export function ProfileImageEditor() {
             onClick={() =>
               inputRef.current?.click()
             }
-            className="bn-button inline-flex min-h-9 items-center gap-2 rounded-md border border-[#E28906]/50 px-3 text-[10px] font-semibold text-[#E28906] transition hover:bg-[#E28906]/10 disabled:cursor-not-allowed disabled:opacity-50"
+            className="bn-button inline-flex min-h-9 items-center gap-2 rounded-md border border-[#E28906]/50 px-3 text-[13px] font-semibold text-[#E28906] transition hover:bg-[#E28906]/10 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Camera size={13} />
             {saving
@@ -342,7 +342,7 @@ export function ProfileImageEditor() {
               type="button"
               disabled={saving}
               onClick={removeImage}
-              className="bn-button inline-flex min-h-9 items-center gap-2 rounded-md border border-white/10 px-3 text-[10px] text-white/55 transition hover:border-red-500/30 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50"
+              className="bn-button inline-flex min-h-9 items-center gap-2 rounded-md border border-white/10 px-3 text-[13px] text-white/55 transition hover:border-red-500/30 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Trash2 size={13} />
               Remove Photo
@@ -362,12 +362,12 @@ export function ProfileImageEditor() {
           }
         />
 
-        <p className="mt-2 text-[11px] text-white/30">
+        <p className="mt-2 text-[13px] text-white/30">
           JPG, PNG or WEBP · Maximum 5 MB
         </p>
 
         {message && (
-          <p className="mt-2 text-[11px] text-white/55">
+          <p className="mt-2 text-[13px] text-white/55">
             {message}
           </p>
         )}

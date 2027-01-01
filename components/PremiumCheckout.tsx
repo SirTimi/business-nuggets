@@ -280,7 +280,7 @@ export default function PremiumCheckout({
                       </h3>
 
                       {isCurrentPlan && (
-                        <span className="rounded-full bg-[#E28906]/15 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
+                        <span className="rounded-full bg-[#E28906]/15 px-2.5 py-1 text-[13px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
                           Current Plan
                         </span>
                       )}

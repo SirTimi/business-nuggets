@@ -293,7 +293,7 @@ export default function HistoryPage() {
                               </span>
                             </div>
 
-                            <h3 className="mt-3 font-serif text-[20px] leading-tight text-white">
+                            <h3 className="bn-nugget-card-title mt-3 font-serif text-white">
                               {item.nugget.title}
                             </h3>
 
@@ -375,7 +375,7 @@ export default function HistoryPage() {
                         </span>
                       </div>
 
-                      <h3 className="mt-4 font-serif text-[20px] leading-tight text-white/90">
+                      <h3 className="bn-nugget-card-title mt-4 font-serif text-white/90">
                         {item.nugget.title}
                       </h3>
 

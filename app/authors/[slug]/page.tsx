@@ -60,7 +60,7 @@ export default async function AuthorDetailsPage({
 
         <Link
           href="/authors"
-          className="inline-flex items-center gap-2 text-[10px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+          className="inline-flex items-center gap-2 text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
         >
           <ArrowLeft
             size={12}
@@ -73,7 +73,7 @@ export default async function AuthorDetailsPage({
         {/* AUTHOR HEADER */}
 
         <section className="mt-7 rounded-[10px] border border-white/10 bg-[#111111] p-5 sm:p-7">
-          <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
             {
               author.roleLabel
             }
@@ -83,7 +83,7 @@ export default async function AuthorDetailsPage({
             {author.name}
           </h1>
 
-          <p className="mt-5 max-w-[850px] text-[12px] leading-6 text-white/40">
+          <p className="mt-5 max-w-[850px] text-[13px] leading-6 text-white/40">
             {
               author.description
             }
@@ -94,7 +94,7 @@ export default async function AuthorDetailsPage({
 
         <section className="mt-6 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
           <article className="rounded-[10px] border border-white/10 bg-[#111111] p-5 sm:p-6">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
               About the Creator
             </p>
 
@@ -102,17 +102,17 @@ export default async function AuthorDetailsPage({
               Creative Contribution
             </h2>
 
-            <p className="mt-4 text-[11px] leading-6 text-white/40">
+            <p className="mt-4 text-[13px] leading-6 text-white/40">
               {author.bio}
             </p>
           </article>
 
           <aside className="rounded-[10px] border border-[#E28906]/30 bg-[#E28906]/[0.08] p-5 sm:p-6">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
               Credit Note
             </p>
 
-            <p className="mt-4 text-[11px] leading-6 text-white/45">
+            <p className="mt-4 text-[13px] leading-6 text-white/45">
               Credits on Business
               Nuggets identify the
               contribution attached
@@ -133,7 +133,7 @@ export default async function AuthorDetailsPage({
             Credited Works
           </h2>
 
-          <p className="mt-3 text-[11px] leading-6 text-white/35">
+          <p className="mt-3 text-[13px] leading-6 text-white/35">
             Explore the works where
             {` ${author.name} `}
             is credited.
@@ -164,14 +164,14 @@ export default async function AuthorDetailsPage({
                       }
                     </h3>
 
-                    <p className="mt-1 text-[9px] leading-4 text-white/30">
+                    <p className="mt-1 text-[13px] leading-4 text-white/30">
                       {
                         work.subtitle
                       }
                     </p>
                   </div>
 
-                  <span className="hidden shrink-0 text-[9px] font-medium text-[#E28906] sm:block">
+                  <span className="hidden shrink-0 text-[13px] font-medium text-[#E28906] sm:block">
                     {
                       work.type
                     }{" "}
@@ -189,21 +189,21 @@ export default async function AuthorDetailsPage({
           <div className="flex flex-wrap gap-5">
             <Link
               href="/authors"
-              className="text-[9px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+              className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
             >
               Browse All Authors →
             </Link>
 
             <Link
               href="/musicals"
-              className="text-[9px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+              className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
             >
               Explore Musicals →
             </Link>
 
             <Link
               href="/philosophy"
-              className="text-[9px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+              className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
             >
               Our Philosophy →
             </Link>

@@ -11,9 +11,9 @@
   font-family: var(--font-newsreader), serif;
   font-size: 14px;
 }
-.copy { font-size: 12px; line-height: 1.8; }
-.links { font-size: 12px; }
-.bottom { font-size: 11px; }
+.copy { font-size: 13px; line-height: 1.8; }
+.links { font-size: 13px; }
+.bottom { font-size: 13px; }
 @media (max-width: 600px) {
-  .brandName { font-size: 11px; }
+  .brandName { font-size: 13px; }
 }

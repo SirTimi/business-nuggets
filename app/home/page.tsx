@@ -152,7 +152,7 @@ export default async function HomePage() {
                           {displayTopicName(nugget.tag || nugget.topic || "Business Nugget")}
                         </p>
 
-                        <h3 className="mt-1 font-serif text-[20px] text-white/90">
+                        <h3 className="bn-nugget-card-title mt-1 font-serif text-white/90">
                           {nugget.title}
                         </h3>
 

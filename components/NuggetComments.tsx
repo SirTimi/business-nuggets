@@ -203,7 +203,7 @@ export default function NuggetComments({ nuggetId, slug }: Props) {
               className="mt-2 w-full resize-y rounded-lg border border-black/15 bg-white p-3 text-[14px] leading-6 text-[#211E19] outline-none placeholder:text-[#8A8378] focus:border-[#E28906] disabled:opacity-60"
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[12px] leading-5 text-[#6B645A]">
+              <p className="text-[13px] leading-5 text-[#6B645A]">
                 Comments appear once a moderator has approved them.
                 {remaining <= 200 && <span className="ml-1 font-semibold text-[#79500A]">{remaining} characters left.</span>}
               </p>
@@ -237,7 +237,7 @@ export default function NuggetComments({ nuggetId, slug }: Props) {
         <ul className="mt-5 space-y-3" aria-label="Your comments awaiting review">
           {pending.map((comment) => (
             <li key={comment.id} className="rounded-xl border border-dashed border-[#E28906]/60 bg-[#E28906]/[0.06] p-4">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#79500A]">Your comment · awaiting review</p>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#79500A]">Your comment · awaiting review</p>
               <p className="mt-2 whitespace-pre-line break-words text-[14px] leading-7 text-[#4F4941]">{comment.body}</p>
             </li>
           ))}
@@ -261,20 +261,20 @@ export default function NuggetComments({ nuggetId, slug }: Props) {
               <li key={comment.id} className="py-5 first:pt-0">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <p className="text-[14px] font-semibold text-[#211E19]">{comment.authorName}</p>
-                  {date && <time dateTime={comment.createdAt} className="text-[12px] text-[#6B645A]">{date}</time>}
+                  {date && <time dateTime={comment.createdAt} className="text-[13px] text-[#6B645A]">{date}</time>}
                 </div>
 
                 <p className="mt-2 whitespace-pre-line break-words text-[14px] leading-7 text-[#4F4941]">{comment.body}</p>
 
                 {comment.adminReply && (
                   <div className="mt-3 rounded-lg border-l-2 border-[#E28906] bg-[#E28906]/[0.07] px-4 py-3">
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#79500A]">Reply from Business Nuggets</p>
+                    <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#79500A]">Reply from Business Nuggets</p>
                     <p className="mt-1 whitespace-pre-line break-words text-[14px] leading-7 text-[#4F4941]">{comment.adminReply}</p>
                   </div>
                 )}
 
                 {authenticated && (
-                  <div className="mt-2 min-h-[20px] text-[12px]">
+                  <div className="mt-2 min-h-[20px] text-[13px]">
                     {note ? (
                       <p role="status" className="text-[#6B645A]">{note}</p>
                     ) : confirming === comment.id ? (

@@ -385,7 +385,7 @@ export default function AudioMediaInput({
                   {file.key}
                 </span>
 
-                <span className="shrink-0 text-xs text-white/40">
+                <span className="shrink-0 text-[13px] text-white/40">
                   {formatSize(file.size)}
                 </span>
               </button>

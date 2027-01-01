@@ -114,8 +114,8 @@ export default function AudioBar({
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/60 to-black/80" />
         <div className="flex min-w-0 items-center gap-1.5 @min-[220px]:gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[10px] font-semibold text-[#E28906] @min-[160px]:text-[12px]">{label}</p>
-            <p className="truncate font-serif text-[11px] text-[#FAF9F6] @min-[160px]:text-[13px]">{title}</p>
+            <p className="truncate text-[13px] font-semibold text-[#E28906] @min-[160px]:text-[13px]">{label}</p>
+            <p className="truncate font-serif text-[13px] text-[#FAF9F6] @min-[160px]:text-[13px]">{title}</p>
           </div>
           <Link href={`/nugget/${slug}/${kind === "music" ? "musical" : "audio"}`} aria-label={`Open full ${label} player`} className="flex h-8 w-6 shrink-0 items-center justify-center text-white/65 hover:text-white @min-[220px]:w-8">
             <Maximize2 size={13} />
@@ -142,11 +142,11 @@ export default function AudioBar({
           </button>
         </div>
         <div className="mt-1.5 flex min-w-0 items-center gap-1.5 @min-[160px]:gap-2">
-          <span className="shrink-0 text-[9px] tabular-nums text-[#b4b2ab]">{formatTime(currentTime)}</span>
+          <span className="shrink-0 text-[13px] tabular-nums text-[#b4b2ab]">{formatTime(currentTime)}</span>
           <input aria-label={`${label} progress`} type="range" min={0} max={duration || 1} value={Math.min(currentTime, duration || 1)} disabled={!duration || !isCurrent} onChange={event => player.seekTo(Number(event.target.value))} className="h-2 min-w-0 flex-1 cursor-pointer accent-[#E28906]" />
-          <span className="shrink-0 text-[9px] tabular-nums text-[#b4b2ab]">{formatTime(duration)}</span>
+          <span className="shrink-0 text-[13px] tabular-nums text-[#b4b2ab]">{formatTime(duration)}</span>
         </div>
-        {(audioError || !audioSrc) && <p role="status" className="mt-1 break-words text-[10px] text-[#E28906]">{audioError || `No ${label.toLowerCase()} has been attached yet.`}</p>}
+        {(audioError || !audioSrc) && <p role="status" className="mt-1 break-words text-[13px] text-[#E28906]">{audioError || `No ${label.toLowerCase()} has been attached yet.`}</p>}
       </div>
     );
   }
@@ -159,9 +159,9 @@ export default function AudioBar({
             <Image src={coverImage} alt="" fill sizes="44px" className="object-cover" />
           </div>
           <div className="min-w-0">
-            {trackKind && <p className="text-[12px] font-semibold text-[#E28906]">{label}</p>}
+            {trackKind && <p className="text-[13px] font-semibold text-[#E28906]">{label}</p>}
             <p className="truncate font-serif text-[13px] text-[#FAF9F6]">{title}</p>
-            <p className="mt-1 truncate text-[11px] text-white/35">{subtitle}</p>
+            <p className="mt-1 truncate text-[13px] text-white/35">{subtitle}</p>
           </div>
         </div>
 
@@ -185,12 +185,12 @@ export default function AudioBar({
           </div>
 
           <div className="mt-2 flex w-full max-w-[520px] items-center gap-3">
-            <span className="text-[10px] text-white/30">{formatTime(currentTime)}</span>
+            <span className="text-[13px] text-white/30">{formatTime(currentTime)}</span>
             <div className="relative h-[3px] flex-1 rounded-full bg-white/10">
               <div className="h-full rounded-full bg-[#E28906]" style={{ width: `${duration ? currentTime / duration * 100 : 0}%` }} />
               <input aria-label="Audio progress" type="range" min={0} max={duration || 1} value={Math.min(currentTime, duration || 1)} disabled={!duration || !isCurrent} onChange={event => player.seekTo(Number(event.target.value))} className="absolute inset-x-0 -top-2 h-5 w-full cursor-pointer opacity-0" />
             </div>
-            <span className="text-[10px] text-white/30">{formatTime(duration)}</span>
+            <span className="text-[13px] text-white/30">{formatTime(duration)}</span>
           </div>
         </div>
 
@@ -207,7 +207,7 @@ export default function AudioBar({
           </Link>
         </div>
       </div>
-      {(audioError || !audioSrc) && <p role="status" className="mx-auto max-w-[1440px] px-4 pb-2 text-[12px] text-[#E28906] sm:px-6 lg:px-10">{audioError || `No ${label.toLowerCase()} has been attached yet.`}</p>}
+      {(audioError || !audioSrc) && <p role="status" className="mx-auto max-w-[1440px] px-4 pb-2 text-[13px] text-[#E28906] sm:px-6 lg:px-10">{audioError || `No ${label.toLowerCase()} has been attached yet.`}</p>}
     </div>
   );
 }

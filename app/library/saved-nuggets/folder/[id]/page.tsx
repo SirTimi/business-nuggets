@@ -407,13 +407,13 @@ export default function SavedFolderDetailPage() {
         <main className="bn-member-library mx-auto w-full max-w-[1280px] flex-1 px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
           <Link
             href="/library/saved-nuggets"
-            className="text-[11px] font-medium text-[#E28906] transition hover:text-[#E28906]"
+            className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
           >
             ← Saved Nuggets
           </Link>
 
           {loading && (
-            <p className="mt-10 text-[12px] text-white/35">
+            <p className="mt-10 text-[13px] text-white/35">
               Loading folder...
             </p>
           )}
@@ -422,7 +422,7 @@ export default function SavedFolderDetailPage() {
             error &&
             !folder && (
               <div className="mt-8 rounded-md border border-red-500/20 bg-red-500/[0.05] p-4">
-                <p className="text-[12px] text-red-400">
+                <p className="text-[13px] text-red-400">
                   {error}
                 </p>
               </div>
@@ -435,7 +435,7 @@ export default function SavedFolderDetailPage() {
 
                 <section className="mt-5 flex flex-col gap-6 border-b border-white/[0.07] pb-8 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                    <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                       Saved Folder
                     </p>
 
@@ -453,7 +453,7 @@ export default function SavedFolderDetailPage() {
                       </p>
                     )}
 
-                    <p className="mt-3 text-[10px] text-white/25">
+                    <p className="mt-3 text-[13px] text-white/25">
                       {
                         folder.items
                           .length
@@ -472,7 +472,7 @@ export default function SavedFolderDetailPage() {
                         true,
                       )
                     }
-                    className="inline-flex w-fit items-center gap-2 rounded-md border border-red-500/20 px-4 py-2.5 text-[11px] text-red-400 transition hover:bg-red-500/[0.05]"
+                    className="inline-flex w-fit items-center gap-2 rounded-md border border-red-500/20 px-4 py-2.5 text-[13px] text-red-400 transition hover:bg-red-500/[0.05]"
                   >
                     <Trash2
                       size={14}
@@ -486,7 +486,7 @@ export default function SavedFolderDetailPage() {
 
                 {error && (
                   <div className="mt-5 rounded-md border border-red-500/20 bg-red-500/[0.05] px-4 py-3">
-                    <p className="text-[11px] text-red-400">
+                    <p className="text-[13px] text-red-400">
                       {error}
                     </p>
                   </div>
@@ -507,7 +507,7 @@ export default function SavedFolderDetailPage() {
                       empty
                     </h2>
 
-                    <p className="mt-2 text-[11px] leading-6 text-white/35">
+                    <p className="mt-2 text-[13px] leading-6 text-white/35">
                       Add saved
                       Nuggets to this
                       folder from your
@@ -517,7 +517,7 @@ export default function SavedFolderDetailPage() {
 
                     <Link
                       href="/library/saved-nuggets"
-                      className="bn-button mt-5 rounded-md bg-[#E28906] px-5 py-2.5 text-[11px] font-semibold text-[#080808]"
+                      className="bn-button mt-5 rounded-md bg-[#E28906] px-5 py-2.5 text-[13px] font-semibold text-[#080808]"
                     >
                       Back to Saved
                       Nuggets
@@ -555,21 +555,21 @@ export default function SavedFolderDetailPage() {
                             </Link>
 
                             <div className="p-4">
-                              <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                              <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                                 {displayTopicName(nugget.tag)}
                               </p>
 
                               <Link
                                 href={`/nugget/${nugget.slug}`}
                               >
-                                <h2 className="mt-3 line-clamp-2 font-serif text-[18px] leading-6 text-white/90 transition group-hover:text-[#E28906]">
+                                <h2 className="bn-nugget-card-title mt-3 line-clamp-2 font-serif text-white/90 transition group-hover:text-[#E28906]">
                                   {
                                     nugget.title
                                   }
                                 </h2>
                               </Link>
 
-                              <p className="mt-2 text-[10px] italic text-white/30">
+                              <p className="mt-2 text-[13px] italic text-white/30">
                                 {
                                   nugget.scriptureRef
                                 }
@@ -578,7 +578,7 @@ export default function SavedFolderDetailPage() {
                               <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
                                 <Link
                                   href={`/nugget/${nugget.slug}`}
-                                  className="text-[10px] font-medium text-[#E28906]"
+                                  className="text-[13px] font-medium text-[#E28906]"
                                 >
                                   Listen &amp;
                                   Read →
@@ -596,7 +596,7 @@ export default function SavedFolderDetailPage() {
                                     nugget.id
                                   }
                                   aria-label={`Remove ${nugget.title} from folder`}
-                                  className="inline-flex items-center gap-1 text-[10px] text-white/30 transition hover:text-red-400 disabled:opacity-40"
+                                  className="inline-flex items-center gap-1 text-[13px] text-white/30 transition hover:text-red-400 disabled:opacity-40"
                                 >
                                   <Trash2
                                     size={
@@ -634,7 +634,7 @@ export default function SavedFolderDetailPage() {
                   Folder?
                 </h2>
 
-                <p className="mt-3 text-[12px] leading-6 text-white/40">
+                <p className="mt-3 text-[13px] leading-6 text-white/40">
                   This will delete{" "}
                   <span className="text-white/75">
                     {
@@ -658,7 +658,7 @@ export default function SavedFolderDetailPage() {
                         false,
                       )
                     }
-                    className="rounded-md border border-white/10 px-4 py-2.5 text-[11px] text-white/55"
+                    className="rounded-md border border-white/10 px-4 py-2.5 text-[13px] text-white/55"
                   >
                     Cancel
                   </button>
@@ -671,7 +671,7 @@ export default function SavedFolderDetailPage() {
                     onClick={
                       deleteFolder
                     }
-                    className="rounded-md bg-red-500 px-4 py-2.5 text-[11px] font-semibold text-white disabled:opacity-40"
+                    className="rounded-md bg-red-500 px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-40"
                   >
                     {deleting
                       ? "Deleting..."

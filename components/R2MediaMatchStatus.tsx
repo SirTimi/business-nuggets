@@ -12,7 +12,7 @@ export default function R2MediaMatchStatus({
     : `Could not search R2 for ${name}. You can select it manually.`;
   return (
     <p role={status === "error" ? "alert" : "status"}
-      className={`mt-2 text-xs ${status === "error" ? "text-red-400" : status === "multiple" ? "text-[#E28906]" : "text-white/50"}`}>
+      className={`mt-2 text-[13px] ${status === "error" ? "text-red-400" : status === "multiple" ? "text-[#E28906]" : "text-white/50"}`}>
       {message}
     </p>
   );

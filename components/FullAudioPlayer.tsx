@@ -303,7 +303,7 @@ export default function FullAudioPlayer({
             </div>
 
             <div className="mx-auto mt-6 max-w-[520px] text-center sm:mt-7">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#E28906]">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[#E28906]">
                 {nugget.scriptureRef} · {displayTopicName(nugget.topic)}
               </p>
 
@@ -333,7 +333,7 @@ export default function FullAudioPlayer({
                 className="h-11 w-full cursor-pointer accent-[#E28906]"
               />
 
-              <div className="mt-1 flex justify-between text-[12px] text-white/40">
+              <div className="mt-1 flex justify-between text-[13px] text-white/40">
                 <span>{formatTime(currentTime)}</span>
                 <span>{duration ? formatTime(duration) : nugget.duration}</span>
               </div>
@@ -390,7 +390,7 @@ export default function FullAudioPlayer({
                 onClick={changeSpeed}
                 disabled={!audioSrc}
                 aria-label={`Playback speed ${speed} times`}
-                className="flex h-11 min-w-11 items-center justify-center rounded-lg border border-white/10 px-2 text-[12px] font-semibold text-[#E28906]"
+                className="flex h-11 min-w-11 items-center justify-center rounded-lg border border-white/10 px-2 text-[13px] font-semibold text-[#E28906]"
               >
                 {speed}x
               </button>
@@ -527,12 +527,12 @@ function QueueRow({
         <p className="truncate font-serif text-[16px] leading-6">
           {nugget.title}
         </p>
-        <p className="mt-1 truncate text-[12px] text-white/40">
+        <p className="mt-1 truncate text-[13px] text-white/40">
           {nugget.scriptureRef}
         </p>
       </div>
 
-      <span className="text-right text-[12px] text-white/35">
+      <span className="text-right text-[13px] text-white/35">
         {nugget.duration}
       </span>
     </Link>

@@ -139,7 +139,7 @@ export default function AccountSecurityTab() {
             placeholder="Create a unique password"
           />
 
-          <p className="-mt-3 text-[11px] leading-5 text-white/35">
+          <p className="-mt-3 text-[13px] leading-5 text-white/35">
             Use a long password with letters,
             numbers and symbols. Do not reuse
             another account&apos;s password.
@@ -156,7 +156,7 @@ export default function AccountSecurityTab() {
 
           <Link
             href="/forgot-password"
-            className="inline-block text-[12px] text-[#E28906]"
+            className="inline-block text-[13px] text-[#E28906]"
           >
             Forgot Password? → Request
             Reset Link
@@ -185,7 +185,7 @@ export default function AccountSecurityTab() {
               setError("");
               setMessage("");
             }}
-            className="rounded-md border border-white/10 px-4 py-2.5 text-[12px] text-white/60"
+            className="rounded-md border border-white/10 px-4 py-2.5 text-[13px] text-white/60"
           >
             Cancel Changes
           </button>
@@ -193,7 +193,7 @@ export default function AccountSecurityTab() {
           <button
             disabled={loading}
             type="submit"
-            className="rounded-md bg-[#E28906] px-5 py-2.5 text-[12px] font-semibold text-[#080808] disabled:opacity-50"
+            className="rounded-md bg-[#E28906] px-5 py-2.5 text-[13px] font-semibold text-[#080808] disabled:opacity-50"
           >
             {loading
               ? "Saving..."
@@ -208,11 +208,11 @@ export default function AccountSecurityTab() {
         </h2>
 
         <div className="mt-5 rounded-md border border-[#E28906]/20 bg-[#E28906]/15 p-4">
-          <p className="text-[12px] font-medium text-[#E28906]">
+          <p className="text-[13px] font-medium text-[#E28906]">
             Not enabled — premium status
           </p>
 
-          <p className="mt-2 text-[12px] leading-5 text-white/45">
+          <p className="mt-2 text-[13px] leading-5 text-white/45">
             An additional verification step
             helps protect your account if your
             password is compromised.
@@ -222,12 +222,12 @@ export default function AccountSecurityTab() {
         <button
           type="button"
           disabled
-          className="mt-5 rounded-md border border-white/10 px-4 py-2.5 text-[12px] text-white/35"
+          className="mt-5 rounded-md border border-white/10 px-4 py-2.5 text-[13px] text-white/35"
         >
           Set Up Two-Factor Authentication
         </button>
 
-        <p className="mt-2 text-[11px] text-white/25">
+        <p className="mt-2 text-[13px] text-white/25">
           Two-factor authentication will be
           enabled when its backend support is
           added.
@@ -250,7 +250,7 @@ function PasswordField({
 }) {
   return (
     <div>
-      <label className="mb-2 block text-[11px] font-medium text-white/55">
+      <label className="mb-2 block text-[13px] font-medium text-white/55">
         {label}
       </label>
 

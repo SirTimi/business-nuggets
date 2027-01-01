@@ -198,19 +198,19 @@ export default function PersonalNotesPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search notes..."
-                className="h-10 w-full rounded-md border border-white/10 bg-[#181818] pl-9 pr-3 text-xs text-white outline-none placeholder:text-[#B4B2AB] focus:border-amber-300/40"
+                className="h-10 w-full rounded-md border border-white/10 bg-[#181818] pl-9 pr-3 text-[13px] text-white outline-none placeholder:text-[#B4B2AB] focus:border-amber-300/40"
               />
             </div>
 
             <div className="mt-4 space-y-3">
               {loading && (
-                <p className="py-6 text-center text-xs text-gray-500">
+                <p className="py-6 text-center text-[13px] text-gray-500">
                   Loading notes...
                 </p>
               )}
 
               {!loading && filteredNotes.length === 0 && (
-                <p className="py-6 text-center text-xs text-gray-500">
+                <p className="py-6 text-center text-[13px] text-gray-500">
                   No notes yet.
                 </p>
               )}
@@ -230,11 +230,11 @@ export default function PersonalNotesPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-amber-300">
+                      <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-amber-300">
                         {note.nuggetId || "Personal"}
                       </span>
 
-                      <span className="shrink-0 text-[9px] text-[#B4B2AB]">
+                      <span className="shrink-0 text-[13px] text-[#B4B2AB]">
                         {timeAgo(note.updatedAt)}
                       </span>
                     </div>
@@ -243,7 +243,7 @@ export default function PersonalNotesPage() {
                       {note.title || "Untitled Note"}
                     </p>
 
-                    <p className="mt-2 line-clamp-2 text-[10px] leading-relaxed text-white">
+                    <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-white">
                       {note.content}
                     </p>
                   </button>
@@ -265,7 +265,7 @@ export default function PersonalNotesPage() {
             <div className="flex flex-col gap-5 border-b border-white/10 pb-5 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0 flex-1">
                 {linkedNugget && (
-                  <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-amber-300">
+                  <p className="mb-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-amber-300">
                     Linked Nugget: {linkedNugget.title}
                   </p>
                 )}
@@ -286,7 +286,7 @@ export default function PersonalNotesPage() {
                   <button
                     type="button"
                     onClick={deleteNote}
-                    className="rounded-md border border-white/10 px-4 py-2 text-xs text-gray-300 transition hover:border-red-900/50 hover:text-red-400"
+                    className="rounded-md border border-white/10 px-4 py-2 text-[13px] text-gray-300 transition hover:border-red-900/50 hover:text-red-400"
                   >
                     Delete
                   </button>
@@ -296,7 +296,7 @@ export default function PersonalNotesPage() {
                   type="button"
                   onClick={saveNote}
                   disabled={!content.trim() || saving}
-                  className="rounded-md bg-amber-300 px-4 py-2 text-xs font-semibold text-black transition hover:bg-amber-400 disabled:opacity-50"
+                  className="rounded-md bg-amber-300 px-4 py-2 text-[13px] font-semibold text-black transition hover:bg-amber-400 disabled:opacity-50"
                 >
                   {saving
                     ? "Saving..."
@@ -318,7 +318,7 @@ export default function PersonalNotesPage() {
               <div className="mt-6 border-t border-white/10 pt-5">
                 <Link
                   href={`/nugget/${linkedNugget.slug}`}
-                  className="inline-flex items-center gap-2 text-xs text-amber-300 hover:text-amber-200"
+                  className="inline-flex items-center gap-2 text-[13px] text-amber-300 hover:text-amber-200"
                 >
                   <Link2 size={13} />
                   Go to original commentary teaching

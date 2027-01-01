@@ -490,7 +490,7 @@ export default function AddToPlaylistPage() {
             {/* LOADING */}
 
             {loading && (
-              <p className="mt-8 text-[12px] text-white/35">
+              <p className="mt-8 text-[13px] text-white/35">
                 Loading your
                 playlists...
               </p>
@@ -528,7 +528,7 @@ export default function AddToPlaylistPage() {
                         }
                       </h2>
 
-                      <p className="mt-1 text-[10px] text-white/35">
+                      <p className="mt-1 text-[13px] text-white/35">
                         Nugget
                         {nugget.number
                           ? ` #${nugget.number}`
@@ -546,7 +546,7 @@ export default function AddToPlaylistPage() {
                   </div>
                 ) : (
                   <div className="mt-7 rounded-lg border border-[#E28906]/25 bg-[#E28906]/[0.05] p-4">
-                    <p className="text-[12px] text-white/50">
+                    <p className="text-[13px] text-white/50">
                       No Nugget was
                       selected for this
                       playlist action.
@@ -554,7 +554,7 @@ export default function AddToPlaylistPage() {
 
                     <Link
                       href="/library"
-                      className="mt-2 inline-block text-[11px] text-[#E28906]"
+                      className="mt-2 inline-block text-[13px] text-[#E28906]"
                     >
                       Choose a Nugget
                       from the Library →
@@ -565,11 +565,11 @@ export default function AddToPlaylistPage() {
                 {/* COUNT */}
 
                 <div className="mt-7 flex items-center justify-between">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                  <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
                     Select Playlist
                   </p>
 
-                  <p className="text-[10px] text-white/30">
+                  <p className="text-[13px] text-white/30">
                     {
                       selectedIds.length
                     }{" "}
@@ -583,7 +583,7 @@ export default function AddToPlaylistPage() {
                   {playlists.length ===
                     0 && (
                     <div className="rounded-lg border border-white/10 bg-[#18181B] px-4 py-6 text-center">
-                      <p className="text-[12px] text-white/40">
+                      <p className="text-[13px] text-white/40">
                         You have no
                         playlists yet.
                       </p>
@@ -662,7 +662,7 @@ export default function AddToPlaylistPage() {
                               }
                             </h3>
 
-                            <p className="mt-1 text-[10px] text-white/30">
+                            <p className="mt-1 text-[13px] text-white/30">
                               {
                                 playlist
                                   .items
@@ -674,7 +674,7 @@ export default function AddToPlaylistPage() {
                           </div>
 
                           {exists && (
-                            <span className="text-[9px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
+                            <span className="text-[13px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
                               Already
                               Added
                             </span>
@@ -696,7 +696,7 @@ export default function AddToPlaylistPage() {
                           true,
                         )
                       }
-                      className="inline-flex items-center gap-2 text-[11px] font-medium text-white/65 transition hover:text-[#E28906]"
+                      className="inline-flex items-center gap-2 text-[13px] font-medium text-white/65 transition hover:text-[#E28906]"
                     >
                       <Plus
                         size={
@@ -710,7 +710,7 @@ export default function AddToPlaylistPage() {
                     <div className="rounded-lg border border-white/10 bg-[#18181B] p-4">
                       <label
                         htmlFor="playlist-name"
-                        className="text-[10px] font-semibold text-white/50"
+                        className="text-[13px] font-semibold text-white/50"
                       >
                         Playlist Name
                       </label>
@@ -731,7 +731,7 @@ export default function AddToPlaylistPage() {
                           )
                         }
                         placeholder="e.g. Wisdom for Strategic Decisions"
-                        className="mt-2 h-10 w-full rounded-md border border-white/10 bg-[#111111] px-3 text-[12px] text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/50"
+                        className="mt-2 h-10 w-full rounded-md border border-white/10 bg-[#111111] px-3 text-[13px] text-white outline-none placeholder:text-white/20 focus:border-[#E28906]/50"
                       />
 
                       <div className="mt-3 flex justify-end gap-3">
@@ -749,7 +749,7 @@ export default function AddToPlaylistPage() {
                               "",
                             );
                           }}
-                          className="px-3 py-2 text-[10px] text-white/40"
+                          className="px-3 py-2 text-[13px] text-white/40"
                         >
                           Cancel
                         </button>
@@ -763,7 +763,7 @@ export default function AddToPlaylistPage() {
                           onClick={
                             handleCreatePlaylist
                           }
-                          className="rounded-md bg-[#E28906] px-4 py-2 text-[10px] font-semibold text-[#080808] disabled:opacity-40"
+                          className="rounded-md bg-[#E28906] px-4 py-2 text-[13px] font-semibold text-[#080808] disabled:opacity-40"
                         >
                           {creating
                             ? "Creating..."
@@ -778,7 +778,7 @@ export default function AddToPlaylistPage() {
 
                 {error && (
                   <div className="mt-5 rounded-md border border-red-500/20 bg-red-500/[0.05] px-4 py-3">
-                    <p className="text-[11px] text-red-400">
+                    <p className="text-[13px] text-red-400">
                       {error}
                     </p>
                   </div>
@@ -786,7 +786,7 @@ export default function AddToPlaylistPage() {
 
                 {success && (
                   <div className="mt-5 rounded-md border border-[#E28906]/25 bg-[#E28906]/[0.06] px-4 py-3">
-                    <p className="text-[11px] text-[#E28906]">
+                    <p className="text-[13px] text-[#E28906]">
                       {
                         success
                       }
@@ -801,7 +801,7 @@ export default function AddToPlaylistPage() {
                     href={
                       cancelHref
                     }
-                    className="bn-button inline-flex min-h-10 items-center justify-center rounded-md border border-white/10 px-4 text-[11px] text-white/55 transition hover:border-white/20 hover:text-white"
+                    className="bn-button inline-flex min-h-10 items-center justify-center rounded-md border border-white/10 px-4 text-[13px] text-white/55 transition hover:border-white/20 hover:text-white"
                   >
                     Cancel
                   </Link>
@@ -817,7 +817,7 @@ export default function AddToPlaylistPage() {
                       selectedIds.length ===
                         0
                     }
-                    className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#E28906] px-5 text-[11px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#E28906] px-5 text-[13px] font-semibold text-[#080808] transition hover:bg-[#E28906] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {saving
                       ? "Adding..."
@@ -832,7 +832,7 @@ export default function AddToPlaylistPage() {
                   0 &&
                   playlists.length >
                     0 && (
-                    <p className="mt-3 text-right text-[10px] text-white/25">
+                    <p className="mt-3 text-right text-[13px] text-white/25">
                       This Nugget is
                       already in all of
                       your playlists.

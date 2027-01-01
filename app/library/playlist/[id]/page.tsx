@@ -227,7 +227,7 @@ export default function PlaylistDetailPage() {
                 <div className="flex flex-wrap gap-3">
   <Link
     href={`/library/playlist/${playlist.id}/edit`}
-    className="bn-button rounded-md border border-[#E28906]/40 px-4 py-2 text-[11px] text-[#E28906] transition hover:bg-[#E28906]/10"
+    className="bn-button rounded-md border border-[#E28906]/40 px-4 py-2 text-[13px] text-[#E28906] transition hover:bg-[#E28906]/10"
   >
     Edit Playlist
   </Link>
@@ -236,7 +236,7 @@ export default function PlaylistDetailPage() {
     type="button"
     onClick={() => setShowDeleteModal(true)}
     disabled={deleting}
-    className="rounded-md border border-red-900/60 px-4 py-2 text-[11px] text-red-400 transition hover:bg-red-950/30 disabled:opacity-50"
+    className="rounded-md border border-red-900/60 px-4 py-2 text-[13px] text-red-400 transition hover:bg-red-950/30 disabled:opacity-50"
   >
     Delete Playlist
   </button>
@@ -278,7 +278,7 @@ export default function PlaylistDetailPage() {
                         </Link>
 
                         <div className="p-4">
-                          <p className="text-[10px] uppercase tracking-[0.12em] text-amber-300">
+                          <p className="text-[13px] uppercase tracking-[0.12em] text-amber-300">
                             {displayTopicName(nugget.tag)}
                           </p>
 
@@ -292,7 +292,7 @@ export default function PlaylistDetailPage() {
                             </h2>
                           </Link>
 
-                          <p className="mt-2 text-xs text-gray-500">
+                          <p className="mt-2 text-[13px] text-gray-500">
                             {
                               nugget.scriptureRef
                             }
@@ -301,7 +301,7 @@ export default function PlaylistDetailPage() {
                           <div className="mt-5 flex items-center justify-between">
                             <Link
                               href={`/nugget/${nugget.slug}`}
-                              className="text-xs text-amber-300 hover:text-amber-200"
+                              className="text-[13px] text-amber-300 hover:text-amber-200"
                             >
                               {nuggetCardLabel(nugget)}
                             </Link>
