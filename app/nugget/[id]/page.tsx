@@ -74,7 +74,7 @@ export default async function NuggetDetailPage({
   const musicAudioSrc = nugget.musicalAudioUrl || nugget.audioUrl || null;
 
   return (
-    <NuggetAccessExpiryGate expiresAt={nugget.accessExpiresAt} durationHours={nugget.accessDurationHours} restored={nugget.accessRestored} grace={nugget.accessInGrace}>
+    <NuggetAccessExpiryGate expiresAt={nugget.accessExpiresAt} planEndsAt={nugget.planEndsAt} durationHours={nugget.accessDurationHours} restored={nugget.accessRestored} grace={nugget.accessInGrace}>
     <div className="min-h-screen bg-[#F5F0E8] text-[#211E19]">
      <NuggetAnalyticsTracker nuggetId={nugget.id}/>
       <Navbar />

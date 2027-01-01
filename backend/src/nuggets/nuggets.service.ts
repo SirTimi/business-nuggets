@@ -6,7 +6,7 @@ import {
 
 import { db } from "../prisma/db";
 import { removeNuggetReferences } from "../prisma/cleanup";
-import { hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGrace, paidReadingExpiry, graceGrantExpiry, keptSelectionExpiry } from "./paid-history-access";
+import { activePlanEnd, hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGrace, paidReadingExpiry, graceGrantExpiry, keptSelectionExpiry } from "./paid-history-access";
 import { TopUpsService } from "../topups/topups.service";
 import { monthlyNuggetAllowanceExpiry } from "./monthly-nugget-allowance";
 import { DEFAULT_FREE_MONTHLY_NUGGETS, gateTeaser, lockedTeaser, publicPreviewIds, withoutReaderFields } from "./nugget-access";
@@ -558,13 +558,13 @@ export class NuggetsService {
           }
           if (redeemedIds.has(nugget.id)) {
             return { ...nugget, locked: false, accessLocked: false, accessAvailable: true,
-              accessFromTopUp: true, accessExpiresAt: paidReadingExpiry(context.user) };
+              accessFromTopUp: true, accessExpiresAt: paidReadingExpiry(context.user), planEndsAt: activePlanEnd(context.user, now) };
           }
           const restoredExpiry = keptSelectionExpiry(context.user, previousGrant);
           if (restoredExpiry) {
             return {
               ...nugget, locked: false, accessLocked: false, accessAvailable: true,
-              accessRestored: true, accessExpiresAt: restoredExpiry,
+              accessRestored: true, accessExpiresAt: restoredExpiry, planEndsAt: activePlanEnd(context.user, now),
             };
           }
 
@@ -579,6 +579,7 @@ export class NuggetsService {
               accessLocked: false,
               accessAvailable: true,
               accessExpiresAt: session ? this.effectiveAccessExpiry(session.expiresAt, context.user) : null,
+              planEndsAt: activePlanEnd(context.user, now),
             };
           }
 
@@ -743,11 +744,11 @@ export class NuggetsService {
         if (graceExpiry) return { ...nugget, accessExpiresAt: graceExpiry, accessInGrace: true };
         if (hasPaidReadingAccess(context.user) &&
           (await this.topups.getRedeemedIds(userId).catch(() => new Set<string>())).has(nugget.id)) {
-          return { ...nugget, accessExpiresAt: paidReadingExpiry(context.user), accessFromTopUp: true };
+          return { ...nugget, accessExpiresAt: paidReadingExpiry(context.user), accessFromTopUp: true, planEndsAt: activePlanEnd(context.user) };
         }
         const restoredExpiry = keptSelectionExpiry(context.user, previousGrant);
         if (restoredExpiry) {
-          return { ...nugget, accessExpiresAt: restoredExpiry, accessRestored: true };
+          return { ...nugget, accessExpiresAt: restoredExpiry, accessRestored: true, planEndsAt: activePlanEnd(context.user) };
         }
 
         if (isPaidSubscriptionInGrace(context.user)) throw new ForbiddenException({
@@ -764,6 +765,7 @@ export class NuggetsService {
         const opened = {
           ...nugget,
           accessExpiresAt: keptUntil ?? this.effectiveAccessExpiry(access.expiresAt, context.user),
+          planEndsAt: activePlanEnd(context.user),
           allowancePeriod: "monthly",
         };
         // A free member's monthly selection opens the Nugget page; the Reader stays Premium.

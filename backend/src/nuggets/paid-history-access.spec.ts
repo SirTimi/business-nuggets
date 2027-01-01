@@ -1,4 +1,4 @@
-import { hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGrace, graceGrantExpiry, paidReadingExpiry, keptSelectionExpiry, type PaidHistoryMember } from "./paid-history-access";
+import { activePlanEnd, hasActivePaidSubscription, hasPaidReadingAccess, isPaidSubscriptionInGrace, graceGrantExpiry, paidReadingExpiry, keptSelectionExpiry, type PaidHistoryMember } from "./paid-history-access";
 
 const now = Date.parse("2026-11-23T12:00:00Z");
 const member: PaidHistoryMember = {
@@ -58,5 +58,18 @@ describe("three-day paid expiry grace", () => {
     ]) {
       expect(hasPaidReadingAccess({ ...member, ...invalid }, expiry + 1000)).toBe(false);
     }
+  });
+});
+
+describe("the date a member is shown", () => {
+  const expiry = Date.parse("2026-12-20T00:00:00Z");
+  it("is when the plan ends, three days before opened Nuggets lock", () => {
+    expect(activePlanEnd(member, now)).toBe("2026-12-20T00:00:00Z");
+    expect(Date.parse(paidReadingExpiry(member)!) - Date.parse(activePlanEnd(member, now)!)).toBe(72 * 3600_000);
+  });
+  it("is absent once the plan has ended, for a free member, and for a cancelled plan", () => {
+    expect(activePlanEnd(member, expiry)).toBeNull();
+    expect(activePlanEnd({ ...member, membershipTier: "free", subscriptionPlan: "free" }, now)).toBeNull();
+    expect(activePlanEnd({ ...member, subscriptionStatus: "cancelled" }, now)).toBeNull();
   });
 });

@@ -63,7 +63,7 @@ export default async function ReaderViewPage({
   }
 
   return (
-    <NuggetAccessExpiryGate expiresAt={nugget.accessExpiresAt} durationHours={nugget.accessDurationHours} restored={nugget.accessRestored} grace={nugget.accessInGrace}>
+    <NuggetAccessExpiryGate expiresAt={nugget.accessExpiresAt} planEndsAt={nugget.planEndsAt} durationHours={nugget.accessDurationHours} restored={nugget.accessRestored} grace={nugget.accessInGrace}>
     <div className="min-h-screen bg-[#F5F0E8] pb-[96px] text-[#15120E]">
       <ReaderProgressTracker nuggetId={nugget.id} />
 
@@ -166,12 +166,13 @@ export default async function ReaderViewPage({
       </main>
 
       <ReaderAudioBar
-        key={`${nugget.slug}-${nugget.nuggetAudioUrl || ""}`}
+        key={`${nugget.slug}-${nugget.nuggetAudioUrl || nugget.musicalAudioUrl || nugget.audioUrl || ""}`}
         title={nugget.title}
         subtitle={`${nugget.scriptureRef} · ${displayTopicName(nugget.topic)}`}
         slug={nugget.slug}
         coverImage={nugget.image}
         audioSrc={nugget.nuggetAudioUrl || null}
+        musicSrc={nugget.musicalAudioUrl || nugget.audioUrl || null}
       />
     </div>
     </NuggetAccessExpiryGate>

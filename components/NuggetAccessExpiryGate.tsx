@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
+import { accessBanner } from "@/lib/access-banner";
+
 function formatRemaining(milliseconds: number) {
   const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
   const days = Math.floor(totalSeconds / 86400);
@@ -17,11 +19,14 @@ function formatRemaining(milliseconds: number) {
 
 export default function NuggetAccessExpiryGate({
   expiresAt,
+  planEndsAt,
   restored = false,
   grace = false,
   children,
 }: {
   expiresAt?: string | null;
+  /** When the paid plan ends. The page itself locks at expiresAt, three days later. */
+  planEndsAt?: string | null;
   durationHours?: number;
   restored?: boolean;
   grace?: boolean;
@@ -67,13 +72,22 @@ export default function NuggetAccessExpiryGate({
     );
   }
 
+  const banner = accessBanner({ now, expiresAt: expiryTime, planEndsAt, grace, restored });
+
   return (
     <>
-      <div className="sticky top-0 z-[60] flex items-center justify-center gap-3 border-b border-[#E28906]/25 bg-[#111111] px-4 py-2.5 text-[12px] text-white/70">
-        <span className="uppercase tracking-[0.08em] text-[#E28906]">{grace ? "Paid reading grace ends in" : restored ? "Renewed subscription access ends in" : "Your access ends in"}</span>
-        <span className="font-mono text-[14px] font-semibold tabular-nums text-[#FAF9F6]">
-          {formatRemaining(remaining)}
-        </span>
+      <div className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-[#E28906]/25 bg-[#111111] px-4 py-2.5 text-[12px] text-white/70">
+        <span className="uppercase tracking-[0.08em] text-[#E28906]">{banner.label}</span>
+        {banner.kind === "plan-date" ? (
+          <span className="text-[14px] font-semibold text-[#FAF9F6]">{banner.date}</span>
+        ) : (
+          <span className="font-mono text-[14px] font-semibold tabular-nums text-[#FAF9F6]">
+            {formatRemaining(banner.until - now)}
+          </span>
+        )}
+        {banner.kind === "countdown" && banner.renew && (
+          <Link href="/membership" className="font-semibold text-[#E28906] underline underline-offset-2">Renew</Link>
+        )}
       </div>
       {children}
     </>

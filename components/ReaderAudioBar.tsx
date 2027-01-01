@@ -11,10 +11,17 @@ import { displayTopicName } from "@/lib/topic-display";
 import { getPublishedNuggets } from "@/lib/nuggets-api";
 import type { Nugget } from "@/types/nugget";
 
-export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audioSrc }: {
-  title: string; subtitle: string; slug: string; coverImage: string; audioSrc: string | null;
+export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audioSrc: commentarySrc, musicSrc }: {
+  title: string; subtitle: string; slug: string; coverImage: string;
+  /** The spoken commentary, when one has been recorded. */
+  audioSrc: string | null;
+  /** The Nugget's music, played from this bar when there is no commentary yet. */
+  musicSrc?: string | null;
 }) {
   const player = useGlobalAudioPlayer();
+  // With no commentary the bar plays the music instead of sitting there switched off.
+  const musicOnly = !commentarySrc && Boolean(musicSrc);
+  const audioSrc = commentarySrc || musicSrc || null;
   const isCurrentTrack = Boolean(audioSrc && player.track?.src === audioSrc);
   const playing = isCurrentTrack && player.playing;
   const currentTime = isCurrentTrack ? player.currentTime : 0;
@@ -34,7 +41,7 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
       subtitle,
       slug,
       coverImage,
-      kind: "nugget",
+      kind: musicOnly ? "music" : "nugget",
       href: `/nugget/${slug}/reader`,
     });
   }
@@ -78,6 +85,9 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
       router.push(`/nugget/${next.slug}/reader`);
     }
   }
+  // Nothing to play at all: no bar, rather than controls that do nothing.
+  if (!audioSrc) return null;
+
   return (
       <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#DDD2C0] bg-[#F5F0E8]">
         <div className="mx-auto flex min-h-[82px] max-w-[1180px] items-center gap-5 px-5 sm:px-8 lg:px-10">
@@ -190,7 +200,7 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
             </button>
 
             <Link
-              href={`/nugget/${slug}/audio`}
+              href={`/nugget/${slug}/${musicOnly ? "musical" : "audio"}`}
               aria-label="Full screen"
               className="text-[#756E64] transition hover:text-[#15120E]"
             >
@@ -198,7 +208,9 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
             </Link>
           </div>
         </div>
-        {(audioError || !audioSrc) && <p role="status" className="mx-auto max-w-[1180px] px-5 pb-2 text-[12px] text-[#E28906] sm:px-8 lg:px-10">{audioError || "No commentary audio has been attached to this Nugget yet."}</p>}
+        {audioError
+          ? <p role="status" className="mx-auto max-w-[1180px] px-5 pb-2 text-[12px] text-[#9A4B00] sm:px-8 lg:px-10">{audioError}</p>
+          : musicOnly && <p className="mx-auto max-w-[1180px] px-5 pb-2 text-[12px] text-[#5F584E] sm:px-8 lg:px-10">Music. The spoken commentary for this Nugget has not been recorded yet.</p>}
       </div>
   );
 }

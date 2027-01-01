@@ -1482,7 +1482,10 @@ function NuggetCard({
   // A guest outside the public previews: a free account opens this Nugget (decided by the API).
   const accountRequired = nugget.accessReason === "ACCOUNT_REQUIRED";
   const unavailable = Boolean(nugget.accessLocked && !nugget.accessAvailable && nugget.accessReason !== "PREMIUM_REQUIRED" && !accountRequired && !batchExpired);
-  const countdown = nugget.accessExpiresAt && !batchExpired
+  // A paying member keeps what they open for the whole plan, so a per-card clock says nothing
+  // the plan's own end date does not; the cards show it only for a free member's monthly batch
+  // and in the days after a plan has ended.
+  const countdown = nugget.accessExpiresAt && !batchExpired && !nugget.planEndsAt
     ? (() => {
         const seconds = Math.max(0, Math.floor((new Date(nugget.accessExpiresAt!).getTime() - now) / 1000));
         const hours = Math.floor(seconds / 3600);
