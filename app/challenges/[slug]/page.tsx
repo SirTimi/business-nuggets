@@ -51,6 +51,17 @@ const challengeCopy: Record<
   },
 };
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  try {
+    const found = await getChallengeBySlug(slug);
+    if (found) return { title: found.name, description: `Biblical wisdom for a business challenge: ${found.name}.` };
+  } catch {
+    // The page itself reports a challenge that cannot be loaded; the tab falls back to a plain name.
+  }
+  return { title: "Challenge" };
+}
+
 export default async function ChallengeDetailPage({
   params,
   searchParams,

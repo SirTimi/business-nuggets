@@ -21,6 +21,17 @@ type AuthorDetailsPageProps = {
   }>;
 };
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  try {
+    const section = (await getSitePage("authors")).sections.find(item => item.id === slug);
+    if (section?.title) return { title: section.title };
+  } catch {
+    // The page itself reports an author that cannot be loaded; the tab falls back to a plain name.
+  }
+  return { title: "Author" };
+}
+
 export default async function AuthorDetailsPage({
   params,
 }: AuthorDetailsPageProps) {

@@ -58,6 +58,14 @@ const bookDescriptions: Record<
     "Faithful resource management, responsibility and practical stewardship.",
 };
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const book = BIBLE_BOOKS.find(item => slugify(item) === slug);
+  return book
+    ? { title: `The Book of ${book}`, description: `Business Nuggets drawn from the Book of ${book}.` }
+    : { title: "Scripture Index" };
+}
+
 export default async function ScriptureIndexDetailPage({
   params,
   searchParams,

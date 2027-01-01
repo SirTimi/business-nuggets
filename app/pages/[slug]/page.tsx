@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const page = await getCustomSitePage(slug);
   return page
-    ? { title: page.title + " | Business Nuggets", description: page.metaDescription || page.introduction }
+    ? { title: page.title, description: page.metaDescription || page.introduction }
     : { title: "Page not found" };
 }
 

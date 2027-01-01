@@ -15,6 +15,8 @@ import type { Nugget } from "@/types/nugget";
 
 import styles from "./home-typography.module.css";
 
+export const metadata = { title: "My Workspace" };
+
 type HistoryItem = {
   nuggetId: string;
   progress?: number;

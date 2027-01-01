@@ -16,6 +16,8 @@ import { getPublishedNuggets } from "@/lib/nuggets-api";
 import { getServerVisitorHeaders } from "@/lib/server-member-token";
 import { slugify } from "@/lib/nuggets";
 
+export const metadata = { title: "Kingdom Principles" };
+
 const principleDetails = {
   "Integrity & Character": {
     label: "Integrity",

@@ -34,6 +34,17 @@ const collectionImages: Record<
     "/media-placeholder.svg",
 };
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  try {
+    const collection = await getCollection(slug);
+    if (collection?.title) return { title: collection.title };
+  } catch {
+    // The page itself reports a collection that cannot be loaded; the tab falls back to a plain name.
+  }
+  return { title: "Collection" };
+}
+
 export default async function CollectionDetailPage({
   params,
 }: {

@@ -1,4 +1,5 @@
 import FormattedNuggetText from "@/components/FormattedNuggetText";
+import { nuggetMetadata } from "@/lib/nugget-metadata";
 import Image from "next/image";
 import { displayTopicName } from "@/lib/topic-display";
 import Link from "next/link";
@@ -23,6 +24,11 @@ import {
   getServerMemberToken,
   getServerVisitorHeaders,
 } from "@/lib/server-member-token";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  // This page asks the API for the Nugget whoever is visiting, so naming the tab from it costs nothing more.
+  return nuggetMetadata((await params).id);
+}
 
 export default async function NuggetDetailPage({
   params,
