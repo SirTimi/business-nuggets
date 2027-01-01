@@ -5,7 +5,7 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
 import NuggetCard from "@/components/NuggetCard";
 
-export const metadata = { title: "Search" };
+export const metadata = { title: "Search", robots: { index: false, follow: true } };
 
 export default async function SearchPage({
   searchParams,

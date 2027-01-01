@@ -51,6 +51,7 @@ const Home = load('app/page.tsx', {
   '@/components/VisitorHomeLibrary': Library,
   '@/components/VisitorNuggetCounter': Counter,
   '@/components/PageEyebrow': passthrough,
+  '@/lib/site-url': { SITE_URL: 'https://businessnuggets.com.ng' },
   // Stands in for the API: it returns one page of nine with the open Nuggets first, plus the published total.
   '@/lib/nuggets-api': { getVisitorHomeNuggets: async () => {
     const all = feed ?? Array.from({length: count}, (_, i) => nugget(i + 1));

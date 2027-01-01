@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { getNuggetBySlugFromApi, NuggetAccessError, PremiumRequiredError } from "@/lib/nuggets-api";
+import { clip } from "@/lib/page-metadata";
 import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 
 /**
@@ -20,14 +21,32 @@ export async function nuggetMetadata(id: string): Promise<Metadata> {
   try {
     const nugget = await getNuggetBySlugFromApi(id, await getServerMemberToken(), await getServerVisitorHeaders());
     if (!nugget) return { title: "Nugget not found" };
-    return {
-      title: nugget.title,
-      ...(nugget.scriptureRef && { description: `${nugget.title}. Business wisdom from ${nugget.scriptureRef}.` }),
-    };
+    return describe(nugget, id);
   } catch (error) {
     if ((error instanceof PremiumRequiredError || error instanceof NuggetAccessError) && error.teaser?.title) {
-      return { title: error.teaser.title };
+      return describe(error.teaser, id);
     }
     return { title: "Nugget" };
   }
+}
+
+// A Nugget carries its opening lines as `keyPrinciple`; the gate's short version calls them `teaser`.
+type Described = { title: string; slug?: string | null; scriptureRef?: string | null; keyPrinciple?: string | null; teaser?: string | null };
+
+/**
+ * The same for a Nugget the visitor may read and one they may not: the gate is
+ * already given the title, the scripture and the opening lines, so a search
+ * result or a shared link can say what the Nugget is about without opening it.
+ *
+ * Every view of a Nugget (reading, audio, musical) names the reading page as
+ * its address, so search engines see one page per Nugget and not three.
+ */
+function describe(nugget: Described, requested: string): Metadata {
+  const opening = (nugget.keyPrinciple || nugget.teaser || "").trim();
+  const fromScripture = nugget.scriptureRef ? `Business wisdom from ${nugget.scriptureRef}.` : "";
+  return {
+    title: nugget.title,
+    description: clip(opening ? `${fromScripture} ${opening}` : `${nugget.title}. ${fromScripture}`),
+    alternates: { canonical: `/nugget/${nugget.slug || requested}` },
+  };
 }

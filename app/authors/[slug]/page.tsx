@@ -14,6 +14,7 @@ import {
 } from "@/lib/authors";
 
 import { getSitePage } from "@/lib/site-pages";
+import { pageMetadata } from "@/lib/page-metadata";
 
 type AuthorDetailsPageProps = {
   params: Promise<{
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   try {
     const section = (await getSitePage("authors")).sections.find(item => item.id === slug);
-    if (section?.title) return { title: section.title };
+    if (section?.title) return pageMetadata(section.title, section.body || `${section.title} on Business Nuggets.`, `/authors/${slug}`);
   } catch {
     // The page itself reports an author that cannot be loaded; the tab falls back to a plain name.
   }

@@ -20,6 +20,7 @@ import { slugify } from "@/lib/nuggets";
 import type { Nugget } from "@/types/nugget";
 import CardPager from "@/components/CardPager";
 import { cardPage } from "@/lib/card-pages";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const challengeCopy: Record<
   string,
@@ -55,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   try {
     const found = await getChallengeBySlug(slug);
-    if (found) return { title: found.name, description: `Biblical wisdom for a business challenge: ${found.name}.` };
+    if (found) return pageMetadata(found.name, `Biblical wisdom for a business challenge: ${found.name}.`, `/challenges/${slug}`);
   } catch {
     // The page itself reports a challenge that cannot be loaded; the tab falls back to a plain name.
   }

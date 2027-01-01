@@ -110,10 +110,11 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="mb-2 block text-[14px] font-medium text-white/70">
+              <label htmlFor="register-name" className="mb-2 block text-[14px] font-medium text-white/70">
                 Full name
               </label>
               <input
+                id="register-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -125,10 +126,11 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-[14px] font-medium text-white/70">
+              <label htmlFor="register-email" className="mb-2 block text-[14px] font-medium text-white/70">
                 Email address
               </label>
               <input
+                id="register-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -141,10 +143,11 @@ export default function RegisterPage() {
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-[14px] font-medium text-white/70">
+                <label htmlFor="register-password" className="mb-2 block text-[14px] font-medium text-white/70">
                   Password
                 </label>
                 <PasswordInput
+                  id="register-password"
                   visibilityLabel="password" aria-label="Password" aria-describedby="password-rule"
 
                   value={password}
@@ -161,10 +164,11 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-[14px] font-medium text-white/70">
+                <label htmlFor="register-confirm-password" className="mb-2 block text-[14px] font-medium text-white/70">
                   Confirm password
                 </label>
                 <PasswordInput
+                  id="register-confirm-password"
                   visibilityLabel="confirm password" aria-label="Confirm password"
 
                   value={confirmPassword}

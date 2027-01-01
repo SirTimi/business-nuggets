@@ -14,8 +14,9 @@ import {
 
 import { getSitePage } from "@/lib/site-pages";
 import { SitePageBlock, SiteSectionExtras } from "@/components/SitePageBlock";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata = { title: "Authors" };
+export const metadata = pageMetadata("Authors", "The authors and creators behind the teachings and musical works on Business Nuggets.", "/authors");
 
 export default async function AuthorsPage() {
   const page = await getSitePage("authors");

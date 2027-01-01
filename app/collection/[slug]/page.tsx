@@ -21,6 +21,7 @@ import {
 } from "@/lib/server-member-token";
 
 import type { Nugget } from "@/types/nugget";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const collectionImages: Record<
   string,
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   try {
     const collection = await getCollection(slug);
-    if (collection?.title) return { title: collection.title };
+    if (collection?.title) return pageMetadata(collection.title, collection.description || `${collection.title}: a collection of Business Nuggets.`, `/collection/${slug}`);
   } catch {
     // The page itself reports a collection that cannot be loaded; the tab falls back to a plain name.
   }

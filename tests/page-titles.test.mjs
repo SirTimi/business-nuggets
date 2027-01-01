@@ -53,7 +53,8 @@ test('the Library keeps the site name on the pages beneath it', () => {
 test('a Nugget is named by its title, using the same request as the page', () => {
   const helper = read('lib/nugget-metadata.ts');
   assert.match(helper, /getNuggetBySlugFromApi\(id, await getServerMemberToken\(\), await getServerVisitorHeaders\(\)\)/);
-  assert.match(helper, /error\.teaser\.title/);
+  // A Nugget the visitor may not open is named from the teaser its refusal carries.
+  assert.match(helper, /error\.teaser\?\.title\) \{\s+return describe\(error\.teaser, id\);/);
   for (const view of ['page', 'audio/page', 'musical/page']) {
     assert.match(read(`app/nugget/[id]/${view}.tsx`), /return nuggetMetadata\(\(await params\)\.id\);/, view);
   }

@@ -709,3 +709,35 @@ input[class~="bg-[#080808]"]:autofill {
   line-height: 1.65 !important;
   max-width: 31em;
 }
+
+/*
+  Skip to content: off screen until a keyboard lands on it, then pinned to the
+  top left above everything else. Not display:none, which would take it out of
+  the tab order.
+*/
+.bn-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  transform: translateY(-200%);
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #17140e;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  outline: 2px solid #e28906;
+  outline-offset: 2px;
+}
+
+.bn-skip-link:focus,
+.bn-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Focus moved here by the skip link is not something to draw a box around. */
+main[tabindex="-1"]:focus {
+  outline: none;
+}

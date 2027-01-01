@@ -1,4 +1,5 @@
 import BrandMark from "@/components/BrandMark";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import VisitorOnly from "@/components/VisitorOnly";
@@ -9,6 +10,7 @@ import PageEyebrow from "@/components/PageEyebrow";
 import { getVisitorHomeNuggets } from "@/lib/nuggets-api";
 import { nuggetCardLock } from "@/lib/nugget-card";
 import type { Nugget } from "@/types/nugget";
+import { SITE_URL } from "@/lib/site-url";
 import styles from "./visitor-home.module.css";
 
 const sampleNuggets = [
@@ -114,6 +116,39 @@ const sampleNuggets = [
 // minutes instead of being rebuilt, with a call to the API, on every visit.
 export const revalidate = 300;
 
+// The default title and description come from the root layout; this names the homepage's one address.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/*
+  Who publishes the site and how to search it, in the form search engines read.
+  It is data, not a program: the browser does not run it.
+*/
+const siteDescription = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Business Nuggets",
+      alternateName: "Business Nuggets from the Bible",
+      url: SITE_URL,
+      logo: `${SITE_URL}/images/business-nuggets-logo.webp`,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Business Nuggets",
+      url: SITE_URL,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/library?q={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
+};
+
 export default async function HomePage() {
   let nuggets: Nugget[] = [];
   let totalCount: number | null = null;
@@ -169,6 +204,11 @@ export default async function HomePage() {
       <div
         className={`visitor-home ${styles.page}`}
       >
+        <script
+          type="application/ld+json"
+          // Fixed text written above, never a visitor's words. "<" is escaped so nothing in it can close the tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteDescription).replace(/</g, "\\u003c") }}
+        />
         <VisitorHomeHeader />
 
         <main>

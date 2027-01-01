@@ -4,8 +4,9 @@ import PageNotice from "@/components/PageNotice";
 import { SitePageBlock, SiteSectionExtras } from "@/components/SitePageBlock";
 import { API_URL } from "@/lib/api";
 import { getSitePage } from "@/lib/site-pages";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata = { title: "Contact" };
+export const metadata = pageMetadata("Contact", "Get in touch with the Business Nuggets team for help with your account, membership or payments.", "/contact");
 
 export const dynamic = "force-dynamic";
 async function getSupportEmail(): Promise<string | null> {
