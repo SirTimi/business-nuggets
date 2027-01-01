@@ -51,9 +51,26 @@ test('the Library keeps the site name on the pages beneath it', () => {
 });
 
 test('a Nugget is named by its title, using the same request as the page', () => {
-  const layout = read('app/nugget/[id]/layout.tsx');
-  assert.match(layout, /getNuggetBySlugFromApi\(id, await getServerMemberToken\(\), await getServerVisitorHeaders\(\)\)/);
-  assert.match(layout, /error\.teaser\.title/);
+  const helper = read('lib/nugget-metadata.ts');
+  assert.match(helper, /getNuggetBySlugFromApi\(id, await getServerMemberToken\(\), await getServerVisitorHeaders\(\)\)/);
+  assert.match(helper, /error\.teaser\.title/);
+  for (const view of ['page', 'audio/page', 'musical/page']) {
+    assert.match(read(`app/nugget/[id]/${view}.tsx`), /return nuggetMetadata\(\(await params\)\.id\);/, view);
+  }
+});
+
+test('naming a tab never opens a Nugget the page itself would not open', () => {
+  // Asking the API for a Nugget opens it and, for a free member, spends a monthly selection.
+  // A layout would ask on behalf of every view under it, including ones that only show a gate.
+  assert.ok(!exists('app/nugget/[id]/layout.tsx'), 'a layout here would ask for the Nugget on the Reader gate');
+
+  // The Reader shows non-Premium members a gate without asking. Its title must make the same check first.
+  const reader = read('app/nugget/[id]/reader/page.tsx');
+  const metadata = reader.slice(reader.indexOf('export async function generateMetadata'), reader.indexOf('export default async function'));
+  const check = metadata.indexOf('hasPremiumNuggetAccess');
+  const ask = metadata.indexOf('nuggetMetadata(id)');
+  assert.ok(check > 0 && ask > check, 'the Reader title must check Premium before asking for the Nugget');
+  assert.match(metadata, /return \{ title: "Reader" \};/);
 });
 
 test('no page repeats the site name the template already adds', () => {

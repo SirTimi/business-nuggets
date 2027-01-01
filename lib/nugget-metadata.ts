@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 
 import { getNuggetBySlugFromApi, NuggetAccessError, PremiumRequiredError } from "@/lib/nuggets-api";
 import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
@@ -7,14 +6,17 @@ import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-memb
 /**
  * The browser tab and shared links carry the Nugget's own title.
  *
- * This asks the API for the Nugget exactly as the page below does, with the same
- * visitor, so the two requests are one: the framework answers the second from the
- * first within a single page load. A Nugget the visitor may not open still has a
- * title to show, because the refusal carries it for the gate.
+ * ONLY call this from a page that asks the API for the Nugget anyway, and under
+ * the same conditions. Asking is not free: it opens the Nugget for the visitor
+ * and, for a free member, spends one of the month's selections. Called with the
+ * same visitor as the page, the two requests are one (the framework answers the
+ * second from the first), so a page that already asks pays nothing extra. A page
+ * that shows a gate WITHOUT asking must not call this; the Reader is one.
+ *
+ * A Nugget the visitor may not open still has a title to show, because the
+ * refusal carries it for the gate.
  */
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params;
-
+export async function nuggetMetadata(id: string): Promise<Metadata> {
   try {
     const nugget = await getNuggetBySlugFromApi(id, await getServerMemberToken(), await getServerVisitorHeaders());
     if (!nugget) return { title: "Nugget not found" };
@@ -28,8 +30,4 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     }
     return { title: "Nugget" };
   }
-}
-
-export default function NuggetLayout({ children }: { children: ReactNode }) {
-  return children;
 }

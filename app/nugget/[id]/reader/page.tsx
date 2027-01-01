@@ -1,4 +1,5 @@
 import ReaderStudyNotes from "@/components/ReaderStudyNotes";
+import { nuggetMetadata } from "@/lib/nugget-metadata";
 import { displayTopicName } from "@/lib/topic-display";
 import FormattedNuggetText from "@/components/FormattedNuggetText";
 import Link from "next/link";
@@ -21,6 +22,19 @@ import {
   getServerMemberToken,
   getServerVisitorHeaders,
 } from "@/lib/server-member-token";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  // The same check the page makes, in the same order. A member without Premium is shown
+  // the gate and the Nugget is never asked for; asking here would open it and spend one of
+  // a free member's selections for a page that shows them nothing.
+  try {
+    if (!(await hasPremiumNuggetAccess(await getServerMemberToken(), await getServerVisitorHeaders()))) return { title: "Reader" };
+  } catch {
+    return { title: "Reader" };
+  }
+  return nuggetMetadata(id);
+}
 
 export default async function ReaderViewPage({
   params,
