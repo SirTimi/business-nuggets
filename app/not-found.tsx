@@ -9,7 +9,7 @@ export default function NotFound() {
 
       <main className="flex flex-1 items-center justify-center px-4 py-16">
         <div className="w-full max-w-xl rounded-xl border border-gray-800 p-6 text-center sm:p-10">
-          <p className="text-sm text-amber-300">404</p>
+          <p className="text-sm text-[#79500A]">404</p>
 
           <h1 className="bn-hero-title mt-3 font-serif text-3xl">
             Page not found

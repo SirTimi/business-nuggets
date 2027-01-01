@@ -97,7 +97,13 @@ html:has(.bn-cream-page), body:has(.bn-cream-page) {
   [class*=" text-[#f9f5ed]/"]
 ) { color: var(--bn-page-muted) !important; }
 
-.bn-cream-page [class~="text-[#E28906]"]:not([class~="bg-[#E28906]"]) {
+/*
+ * Not links and buttons the design system fills with amber (reference-design-system.css
+ * matches any class containing "bg-[#E28906]", so "hover:bg-[#E28906]" and
+ * "bg-[#E28906]/10" count): those carry its dark text. Repainting them here put
+ * dark amber on amber (2.6:1) on cream, and amber on amber on dark panels.
+ */
+.bn-cream-page [class~="text-[#E28906]"]:not([class~="bg-[#E28906]"]):not(:is(a, button)[class*="bg-[#E28906]"]) {
   color: var(--bn-page-accent) !important;
 }
 .bn-cream-page [class~="hover:text-white"]:hover {

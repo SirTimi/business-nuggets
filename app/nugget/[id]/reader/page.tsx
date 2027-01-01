@@ -72,7 +72,7 @@ export default async function ReaderViewPage({
       <main className="mx-auto w-full max-w-[1180px] px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_270px]">
           <article className="min-w-0">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#79500A]">
               Nugget #{nugget.number} · {displayTopicName(nugget.topic)}
             </p>
 
@@ -84,7 +84,7 @@ export default async function ReaderViewPage({
               <blockquote className="mt-6 max-w-[800px] border-l-2 border-[#E28906] pl-5">
                 <FormattedNuggetText className="font-serif whitespace-pre-line break-words text-[18px] italic leading-8 text-[#655D53]" text={`“${nugget.scriptureText}”`} />
 
-                <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
+                <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#79500A]">
                   {nugget.scriptureRef}
                 </p>
               </blockquote>
@@ -95,7 +95,7 @@ export default async function ReaderViewPage({
                 Key Principles and Boundaries
               </h2>
 
-              <FormattedNuggetText className="mt-4 max-w-[820px] whitespace-pre-line break-words text-[14px] leading-7 text-[#4F4941]" text={nugget.keyPrinciple ||
+              <FormattedNuggetText className="bn-prose mt-4 whitespace-pre-line break-words text-[#4F4941]" text={nugget.keyPrinciple ||
                   "Commentary for this Nugget will be added soon."} />
             </section>
 
@@ -105,14 +105,14 @@ export default async function ReaderViewPage({
                   Marketplace Application
                 </h2>
 
-                <FormattedNuggetText className="mt-4 max-w-[820px] whitespace-pre-line break-words text-[14px] leading-7 text-[#4F4941]" text={nugget.marketplaceApplication} />
+                <FormattedNuggetText className="bn-prose mt-4 whitespace-pre-line break-words text-[#4F4941]" text={nugget.marketplaceApplication} />
               </section>
             )}
 
             {nugget.details && (
               <section className="mt-9">
                 <h2 className="bn-nugget-section-title font-serif text-[20px] leading-tight text-[#15120E]">Explanation: Full Biblical Context and Teaching</h2>
-                <FormattedNuggetText className="mt-4 max-w-[820px] whitespace-pre-line break-words text-[14px] leading-7 text-[#4F4941]" text={nugget.details} />
+                <FormattedNuggetText className="bn-prose mt-4 whitespace-pre-line break-words text-[#4F4941]" text={nugget.details} />
               </section>
             )}
 
@@ -128,9 +128,9 @@ export default async function ReaderViewPage({
                       (action, index) => (
                         <li
                           key={`${index}-${action}`}
-                          className="flex gap-3 whitespace-pre-line break-words text-[14px] leading-7 text-[#4F4941]"
+                          className="bn-prose flex gap-3 whitespace-pre-line break-words text-[#4F4941]"
                         >
-                          <span className="shrink-0 font-semibold text-[#E28906]">
+                          <span className="shrink-0 font-semibold text-[#79500A]">
                             {index + 1}.
                           </span>
 
@@ -145,7 +145,7 @@ export default async function ReaderViewPage({
             {nugget.challenges?.length > 0 && (
               <section className="mt-9">
                 <h2 className="bn-nugget-section-title font-serif text-[20px] leading-tight text-[#15120E]">Challenges &amp; Reflection</h2>
-                <ul className="mt-4 list-disc space-y-3 pl-5 text-[14px] leading-7 text-[#4F4941]">
+                <ul className="bn-prose mt-4 list-disc space-y-3 pl-5 text-[#4F4941]">
                   {nugget.challenges.map((prompt, index) => <li key={index}><FormattedNuggetText text={prompt} /></li>)}
                 </ul>
               </section>
@@ -153,7 +153,7 @@ export default async function ReaderViewPage({
 
             <Link
               href={`/nugget/${nugget.slug}`}
-              className="mt-10 inline-flex items-center text-[13px] font-semibold text-[#E28906] transition hover:text-[#6F5224]"
+              className="mt-10 inline-flex items-center text-[13px] font-semibold text-[#79500A] transition hover:text-[#6F5224]"
             >
               ← Back to Nugget
             </Link>

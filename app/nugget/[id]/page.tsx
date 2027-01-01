@@ -129,7 +129,7 @@ export default async function NuggetDetailPage({
                   Key Principles
                 </h2>
 
-                <FormattedNuggetText preview className="mt-4 whitespace-pre-line break-words text-[14px] leading-7 text-[#4F4941]" text={nugget.keyPrinciple ||
+                <FormattedNuggetText preview className="bn-prose mt-4 whitespace-pre-line break-words text-[#4F4941]" text={nugget.keyPrinciple ||
                     "Commentary for this Nugget will be added soon."} />
               </section>
 
@@ -140,7 +140,7 @@ export default async function NuggetDetailPage({
                     Marketplace Application
                   </h2>
 
-                  <FormattedNuggetText preview className="mt-4 whitespace-pre-line break-words text-[14px] leading-7 text-[#4F4941]" text={nugget.marketplaceApplication} />
+                  <FormattedNuggetText preview className="bn-prose mt-4 whitespace-pre-line break-words text-[#4F4941]" text={nugget.marketplaceApplication} />
                 </section>
               )}
 

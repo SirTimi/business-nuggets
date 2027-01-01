@@ -74,9 +74,9 @@ export default function ReaderStudyNotes({ nuggetId, title, slug }: { nuggetId: 
       </button>}
       {ready && !authenticated && <Link href={loginFor(`/nugget/${slug}/reader`)} className="bn-button mt-3 block border border-[#E28906] bg-[#E28906] px-4 py-2.5 text-center text-[13px] font-semibold text-[#15120E]">Log in to Save Notes</Link>}
       {error && <p role="alert" className="mt-3 text-[13px] text-red-700">{error}</p>}
-      {!ready && error && <button type="button" onClick={() => setAttempt(value => value + 1)} className="bn-button mt-2 text-[13px] text-[#E28906] underline">Retry loading notes</button>}
+      {!ready && error && <button type="button" onClick={() => setAttempt(value => value + 1)} className="bn-button mt-2 text-[13px] text-[#79500A] underline">Retry loading notes</button>}
       {status && <p role="status" className="mt-3 text-[13px] text-emerald-800">{status}</p>}
-      <Link href={`/library/personal-notes${note ? `?note=${note.id}` : ""}`} className="bn-button mt-4 inline-block text-[13px] font-semibold text-[#E28906] underline underline-offset-2">View My Notes →</Link>
+      <Link href={`/library/personal-notes${note ? `?note=${note.id}` : ""}`} className="bn-button mt-4 inline-block text-[13px] font-semibold text-[#79500A] underline underline-offset-2">View My Notes →</Link>
     </div>
   );
 }

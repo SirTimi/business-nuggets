@@ -41,7 +41,7 @@ export function SitePageBlock({ section, light = false }: { section: SiteSection
     return (
       <details id={section.id} className={`scroll-mt-28 rounded-xl border border-[#E28906]/25 p-5 ${light ? "bg-white" : "bg-[#191b18]"}`}>
         <summary className={`cursor-pointer font-semibold ${light ? "text-[#79500A]" : "text-[#E28906]"}`}>{section.title}</summary>
-        <p className={`mt-4 whitespace-pre-wrap leading-7 ${light ? "text-[#4F4941]" : "text-[#b4b2ab]"}`}>{section.body}</p>
+        <p className={`bn-prose mt-4 whitespace-pre-wrap ${light ? "text-[#4F4941]" : "text-[#b4b2ab]"}`}>{section.body}</p>
         <SiteSectionExtras section={section} />
       </details>
     );
@@ -60,7 +60,7 @@ export function SitePageBlock({ section, light = false }: { section: SiteSection
   return (
     <section id={section.id} className={"scroll-mt-28 rounded-xl border p-6 sm:p-8 " + appearance + " " + align}>
       {section.title && <h2 className={`font-serif text-[28px] leading-tight ${light ? "text-[#211E19]" : "text-[#FAF9F6]"}`}>{section.title}</h2>}
-      {section.body && <p className={`mt-4 whitespace-pre-wrap text-[15px] leading-8 ${light ? "text-[#4F4941]" : "text-[#b4b2ab]"}`}>{section.body}</p>}
+      {section.body && <p className={`bn-prose mt-4 whitespace-pre-wrap ${light ? "text-[#4F4941]" : "text-[#b4b2ab]"}`}>{section.body}</p>}
       <SiteSectionExtras section={section} />
     </section>
   );
