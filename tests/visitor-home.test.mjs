@@ -45,7 +45,7 @@ let feed = null;
 const Home = load('app/page.tsx', {
   'next/link': passthrough,
   '@/components/BrandMark': passthrough,
-  'next/font/google': { DM_Sans: () => ({ variable: 'dm' }), Manrope: () => ({ variable: 'manrope' }), Playfair_Display: () => ({ variable: 'playfair' }) },
+  'next/font/google': { DM_Sans: () => ({ variable: 'dm' }), Newsreader: () => ({ variable: 'newsreader' }) },
   '@/components/VisitorOnly': passthrough,
   '@/components/VisitorHomeHeader': passthrough,
   '@/components/VisitorHomeLibrary': Library,

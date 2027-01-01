@@ -1,6 +1,6 @@
 import { loadSiteBranding } from "@/lib/site-branding";
 import type { Metadata } from "next";
-import { DM_Sans, Manrope, Playfair_Display, Geist_Mono } from "next/font/google";
+import { DM_Sans, Newsreader } from "next/font/google";
 import AuthCookieSync from "@/components/AuthCookieSync";
 import GlobalAudioPlayerProvider from "@/components/GlobalAudioPlayerProvider";
 import "./globals.css";
@@ -17,19 +17,16 @@ const dmSans = DM_Sans({
   subsets: ["latin"],
 });
 
-const manrope = Manrope({
-  variable: "--font-manrope",
+// Headings, Nugget titles and scripture. A text serif: it holds up in 14 to 20 px card
+// titles on dark panels, where the display face it replaced (Playfair Display) broke up.
+// Only the weight axis is loaded. The optical-size axis more than doubles the download
+// (286 kB against 125 kB for regular and italic) and the default cut is the sturdy one.
+// The italic is loaded because scripture is set in it; without it the browser slants the
+// upright letters instead.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
-});
-
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${manrope.variable} ${playfair.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <AuthCookieSync />

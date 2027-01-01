@@ -18,7 +18,7 @@
 
   /* Backward-compatible font aliases for existing utility rules. */
   --font-inter: var(--font-dm-sans);
-  --font-eb-garamond: var(--font-playfair);
+  --font-eb-garamond: var(--font-newsreader);
 
   --background: #10110f;
   --foreground: #f9f5ed;

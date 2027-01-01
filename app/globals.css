@@ -31,7 +31,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
   --font-serif: var(--font-eb-garamond);
-  --font-mono: var(--font-geist-mono);
+  /* Countdowns and timers only. The system face: not worth a download of its own. */
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
 }
 
 * {
@@ -568,9 +569,10 @@ p[class~="text-[14px]"] {
     line-height: 50px !important;
   }
 
+  /* Sentence case: a serif heading in capitals at 20 px was the hardest line on the page to read. */
   .bn-nugget-section-title {
-    font-size: 20px !important;
-    text-transform: uppercase;
+    font-size: 24px !important;
+    line-height: 1.25 !important;
   }
 
   .visitor-home .visitor-nugget-card h3 {
@@ -600,7 +602,7 @@ p[class~="text-[14px]"] {
   }
 
   .bn-member-library :where(h1, h2, h3, h4, h5, h6, .font-serif) {
-    font-family: var(--font-playfair), "Playfair Display", Georgia, serif !important;
+    font-family: var(--font-newsreader), Newsreader, Georgia, serif !important;
     overflow-wrap: anywhere;
   }
 
