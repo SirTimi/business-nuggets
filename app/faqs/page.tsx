@@ -5,8 +5,9 @@ import InformationLayout from "@/components/InformationLayout";
 import PageNotice from "@/components/PageNotice";
 import { SitePageBlock, SiteSectionExtras } from "@/components/SitePageBlock";
 import { getSitePage } from "@/lib/site-pages";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata = { title: "FAQs" };
+export const metadata = pageMetadata("FAQs", "Answers to common questions about Business Nuggets: what it is, what is free, how membership works and how to get help.", "/faqs");
 
 export const dynamic = "force-dynamic";
 

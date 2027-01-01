@@ -44,6 +44,7 @@ import {
 import { libraryListFilter, libraryResultContext } from "@/lib/library-filter";
 import { isNeighbourPage, libraryPageNumbers } from "@/lib/library-pagination";
 import { displayTopicName } from "@/lib/topic-display";
+import { nextTabIndex } from "@/lib/tab-keys";
 import { nuggetHasAudio } from "@/lib/nugget-card";
 
 import { getTopicCatalog, type TopicCatalog } from "@/lib/topics-api";
@@ -649,11 +650,24 @@ function LibraryContent() {
             index.
           </p>
 
-          <div className="mt-9 flex gap-8 overflow-x-auto">
-            {tabs.map((tab) => (
+          {/* Announced as a set of tabs, with the open one marked. Tab reaches the open
+              tab only; the arrow keys, Home and End move between them, as tabs do elsewhere. */}
+          <div role="tablist" aria-label="Library sections" className="mt-9 flex gap-8 overflow-x-auto">
+            {tabs.map((tab, index) => (
               <button
                 key={tab}
                 type="button"
+                role="tab"
+                aria-selected={activeTab === tab}
+                tabIndex={activeTab === tab ? 0 : -1}
+                onKeyDown={(event) => {
+                  const next = nextTabIndex(event.key, index, tabs.length);
+                  if (next === null) return;
+                  event.preventDefault();
+                  changeTab(tabs[next]);
+                  const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                  buttons?.[next]?.focus();
+                }}
                 onClick={() =>
                   changeTab(tab)
                 }

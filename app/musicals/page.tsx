@@ -13,8 +13,9 @@ import { getPublishedNuggets } from "@/lib/nuggets-api";
 import { getServerMemberToken, getServerVisitorHeaders } from "@/lib/server-member-token";
 
 import type { Nugget } from "@/types/nugget";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata = { title: "Musicals" };
+export const metadata = pageMetadata("Musicals", "Audio teachings from Business Nuggets set to cinematic soundtracks and ambient soundscapes.", "/musicals");
 
 type MusicalNugget = Nugget & {
   musicalTitle?: string | null;

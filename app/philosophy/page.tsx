@@ -3,8 +3,9 @@ import InformationLayout from "@/components/InformationLayout";
 import PageNotice from "@/components/PageNotice";
 import { SitePageBlock, SiteSectionExtras } from "@/components/SitePageBlock";
 import { getSitePage } from "@/lib/site-pages";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata = { title: "About Us" };
+export const metadata = pageMetadata("About Us", "Why Business Nuggets exists: Scripture as a practical guide for business, leadership and work.", "/philosophy");
 
 export const dynamic = "force-dynamic";
 export default async function PhilosophyPage() {

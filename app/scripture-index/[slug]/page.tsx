@@ -19,6 +19,7 @@ import { slugify } from "@/lib/nuggets";
 import type { Nugget } from "@/types/nugget";
 import CardPager from "@/components/CardPager";
 import { cardPage } from "@/lib/card-pages";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const bookDescriptions: Record<
   string,
@@ -62,7 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const book = BIBLE_BOOKS.find(item => slugify(item) === slug);
   return book
-    ? { title: `The Book of ${book}`, description: `Business Nuggets drawn from the Book of ${book}.` }
+    ? pageMetadata(`The Book of ${book}`, `Business Nuggets drawn from the Book of ${book}.`, `/scripture-index/${slug}`)
     : { title: "Scripture Index" };
 }
 

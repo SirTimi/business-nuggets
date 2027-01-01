@@ -15,8 +15,9 @@ import Footer from "@/components/Footer";
 import { getPublishedNuggets } from "@/lib/nuggets-api";
 import { getServerVisitorHeaders } from "@/lib/server-member-token";
 import { slugify } from "@/lib/nuggets";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata = { title: "Kingdom Principles" };
+export const metadata = pageMetadata("Kingdom Principles", "The biblical principles Business Nuggets is organised around, from integrity and stewardship to leadership and planning, and how each applies to business.", "/kingdom-principles");
 
 const principleDetails = {
   "Integrity & Character": {
