@@ -35,11 +35,13 @@ import AuthRouteGuard from "@/components/AuthRouteGuard";
 import BusinessCategoryPreferences from "@/components/BusinessCategoryPreferences";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/navbar";
+import PlanSummary from "@/components/account/PlanSummary";
 import { ProfileImageEditor } from "@/components/ProfileImage";
 import styles from "./settings.module.css";
 
 const navItems = [
   "Personal Details",
+  "Membership & Plan",
   "Interests & Goals",
   "Following Channels",
   "Playback Preferences",
@@ -810,6 +812,10 @@ export default function AccountSettingsPage() {
                     </div>
                   </SettingsCard>
 
+                  <SettingsCard title="Membership & Plan">
+                    <PlanSummary />
+                  </SettingsCard>
+
                   <SettingsCard
                     title="Core Business Categories"
                     description="Choose from the current Business Nuggets categories. These are the same categories used during onboarding and for your personalized recommendations."
@@ -860,6 +866,14 @@ export default function AccountSettingsPage() {
                       {profileSaving ? "Saving..." : "Save Profile Changes"}
                     </PrimaryButton>
                   </div>
+                </div>
+              )}
+
+              {active === "Membership & Plan" && (
+                <div className="space-y-6">
+                  <SettingsCard title="Membership & Plan">
+                    <PlanSummary />
+                  </SettingsCard>
                 </div>
               )}
 
