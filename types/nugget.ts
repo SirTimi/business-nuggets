@@ -29,6 +29,8 @@ export type Nugget = {
   accessReason?: string;
   accessExpiresAt?: string | null;
   accessRestored?: boolean;
+  /** When the member's paid plan ends. accessExpiresAt is three days later: the moment opened Nuggets lock. */
+  planEndsAt?: string | null;
   accessInGrace?: boolean;
   accessFromTopUp?: boolean;
   accessDurationHours?: number;

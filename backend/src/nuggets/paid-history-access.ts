@@ -40,6 +40,15 @@ export function paidReadingExpiry(member: PaidHistoryMember): string | null {
   return Number.isFinite(expires) ? new Date(expires + PAID_READING_GRACE_MS).toISOString() : null;
 }
 
+/**
+ * When the member's paid plan itself ends, or null when no paid plan is
+ * running. This is the date to show a member. paidReadingExpiry is three days
+ * later: it is when opened Nuggets lock, not when the plan ends.
+ */
+export function activePlanEnd(member: PaidHistoryMember, now = Date.now()): string | null {
+  return hasActivePaidSubscription(member, now) ? member.subscriptionExpiresAt : null;
+}
+
 /** Grace only covers previous server-recorded Nugget grants, not new openings. */
 export function graceGrantExpiry(
   member: PaidHistoryMember,
