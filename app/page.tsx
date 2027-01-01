@@ -1,6 +1,5 @@
 import BrandMark from "@/components/BrandMark";
 import Link from "next/link";
-import { DM_Sans, Manrope, Playfair_Display } from "next/font/google";
 
 import VisitorOnly from "@/components/VisitorOnly";
 import VisitorHomeHeader from "@/components/VisitorHomeHeader";
@@ -11,21 +10,6 @@ import { getVisitorHomeNuggets } from "@/lib/nuggets-api";
 import { nuggetCardLock } from "@/lib/nugget-card";
 import type { Nugget } from "@/types/nugget";
 import styles from "./visitor-home.module.css";
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--visitor-dm",
-});
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--visitor-manrope",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--visitor-playfair",
-});
 
 const sampleNuggets = [
   {
@@ -183,7 +167,7 @@ export default async function HomePage() {
   return (
     <VisitorOnly>
       <div
-        className={`visitor-home ${styles.page} ${dmSans.variable} ${manrope.variable} ${playfair.variable}`}
+        className={`visitor-home ${styles.page}`}
       >
         <VisitorHomeHeader />
 
