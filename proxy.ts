@@ -18,7 +18,7 @@ import {
  */
 
 const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "https://business-nuggets-api-r2625lsipq-ew.a.run.app"
+  process.env.NEXT_PUBLIC_API_URL || "https://api.businessnuggets.com.ng"
 ).replace(/\/$/, "");
 
 const FRESH_FOR_MS = 20_000;

@@ -35,3 +35,11 @@ test('the framework is past the versions with known remote-code-execution adviso
   // Advisories against 16.0.0 to 16.4.4 were open on 1 January 2027.
   assert.ok(major > 16 || (major === 16 && (minor > 4 || (minor === 4 && patch >= 5))), `next ${dependencies.next}`);
 });
+
+test('the website reaches the API on the site\'s own domain', () => {
+  const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  for (const file of ['next.config.ts', 'proxy.ts', 'lib/api.ts', 'cloudbuild.yaml', 'cloudbuild.web.yaml']) {
+    assert.match(read(file), /https:\/\/api\.businessnuggets\.com\.ng/, file);
+    assert.doesNotMatch(read(file), /business-nuggets-api-[a-z0-9-]+\.a\.run\.app/, file);
+  }
+});

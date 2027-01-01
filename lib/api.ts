@@ -2,7 +2,7 @@ const backendApiUrl =
   (
     process.env.NEXT_PUBLIC_API_URL ||
     (process.env.NODE_ENV === "production"
-      ? "https://business-nuggets-api-r2625lsipq-ew.a.run.app"
+      ? "https://api.businessnuggets.com.ng"
       : "http://localhost:3001")
   ).replace(/\/$/, "");
 

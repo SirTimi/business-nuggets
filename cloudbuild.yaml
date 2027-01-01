@@ -86,7 +86,7 @@ steps:
       - --quiet
 
 substitutions:
-  _API_URL: https://business-nuggets-api-r2625lsipq-ew.a.run.app
+  _API_URL: https://api.businessnuggets.com.ng
 
 serviceAccount: projects/business-nuggets-prod-2026/serviceAccounts/bn-deployer@business-nuggets-prod-2026.iam.gserviceaccount.com
 
