@@ -19,7 +19,7 @@ export default async function LegalPage({ slug }: { slug: LegalSlug }) {
           ) : (
             <section key={section.id} id={section.id} className="scroll-mt-28 border-b border-[#E28906]/15 pb-8">
               <h2 className="font-serif text-[30px]! leading-tight">{section.title}</h2>
-              <p className="mt-4 whitespace-pre-wrap text-[15px] leading-8 text-[#4F4941]">{section.body}</p><SiteSectionExtras section={section} />
+              <p className="bn-prose mt-4 whitespace-pre-wrap text-[#4F4941]">{section.body}</p><SiteSectionExtras section={section} />
             </section>
           ))}
           <div className="flex flex-wrap gap-5 text-sm text-[#79500A]">

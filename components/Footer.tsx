@@ -62,7 +62,7 @@ export default function Footer() {
           </nav>
         </div>
 
-        <div className={`${styles.bottom} mt-6 flex flex-col justify-between gap-2 text-[#77776f] md:flex-row md:items-center`}>
+        <div className={`${styles.bottom} mt-6 flex flex-col justify-between gap-2 text-[#9a9a92] md:flex-row md:items-center`}>
           <span>© {year} Business Nuggets from the Bible. All rights reserved.</span>
           <span>Faith • Wisdom • Enterprise</span>
         </div>

@@ -107,7 +107,7 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
                 {title}
               </p>
 
-              <p className="mt-1 truncate text-[11px] text-[#756E64]">
+              <p className="mt-1 truncate text-[11px] text-[#6D655B]">
                 {subtitle}
               </p>
             </div>
@@ -121,7 +121,7 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
                 aria-pressed={shuffle}
                 disabled={tracks.length < 2}
                 onClick={() => setShuffle(value => !value)}
-                className="text-[#756E64] transition hover:text-[#15120E]"
+                className="text-[#6D655B] transition hover:text-[#15120E]"
               >
                 <Shuffle size={14} className={shuffle ? "text-[#E28906]" : undefined} />
               </button>
@@ -131,7 +131,7 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
                 aria-label="Previous track"
                 disabled={tracks.length < 2}
                 onClick={() => move(-1)}
-                className="text-[#756E64] transition hover:text-[#15120E]"
+                className="text-[#6D655B] transition hover:text-[#15120E]"
               >
                 <SkipBack size={15} />
               </button>
@@ -151,7 +151,7 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
                 aria-label="Next track"
                 disabled={tracks.length < 2}
                 onClick={() => move(1)}
-                className="text-[#756E64] transition hover:text-[#15120E]"
+                className="text-[#6D655B] transition hover:text-[#15120E]"
               >
                 <SkipForward size={15} />
               </button>
@@ -162,14 +162,14 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
                 aria-pressed={repeat}
                 disabled={!audioSrc || !isCurrentTrack}
                 onClick={() => isCurrentTrack && player.toggleRepeat()}
-                className="text-[#756E64] transition hover:text-[#15120E]"
+                className="text-[#6D655B] transition hover:text-[#15120E]"
               >
                 <Repeat2 size={14} className={repeat ? "text-[#E28906]" : undefined} />
               </button>
             </div>
 
             <div className="mt-2 flex w-full max-w-[520px] items-center gap-3">
-              <span className="text-[10px] text-[#8A8175]">
+              <span className="text-[10px] text-[#6D655B]">
                 {audioTime(currentTime)}
               </span>
 
@@ -178,7 +178,7 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
                 <input aria-label="Audio progress" type="range" min={0} max={duration || 1} value={currentTime} disabled={!duration || !isCurrentTrack} onChange={event => seekTo(Number(event.target.value))} className="absolute inset-x-0 -top-2 h-5 w-full cursor-pointer opacity-0" />
               </div>
 
-              <span className="text-[10px] text-[#8A8175]">
+              <span className="text-[10px] text-[#6D655B]">
                 {audioTime(duration)}
               </span>
             </div>
@@ -195,14 +195,14 @@ export default function ReaderAudioBar({ title, subtitle, slug, coverImage, audi
           </button>
 
           <div className="hidden items-center justify-end gap-4 sm:w-[150px] md:flex">
-            <button type="button" aria-label={muted ? "Unmute" : "Mute"} onClick={() => isCurrentTrack && player.toggleMute()} disabled={!audioSrc || !isCurrentTrack} className="text-[#756E64] transition hover:text-[#15120E]">
+            <button type="button" aria-label={muted ? "Unmute" : "Mute"} onClick={() => isCurrentTrack && player.toggleMute()} disabled={!audioSrc || !isCurrentTrack} className="text-[#6D655B] transition hover:text-[#15120E]">
               {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
             </button>
 
             <Link
               href={`/nugget/${slug}/${musicOnly ? "musical" : "audio"}`}
               aria-label="Full screen"
-              className="text-[#756E64] transition hover:text-[#15120E]"
+              className="text-[#6D655B] transition hover:text-[#15120E]"
             >
               <Maximize2 size={15} />
             </Link>
