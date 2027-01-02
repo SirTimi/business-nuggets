@@ -171,9 +171,12 @@ export class NuggetsController {
     @Query("search") search?: string,
     @Query("offset") offset?: string,
     @Query("limit") limit?: string,
+    // May be repeated: any of several stored topic names.
+    @Query("topic") topic?: string | string[],
   ) {
     return challengePage({
       search: one(search),
+      topics: many(topic),
       offset: Number.parseInt(one(offset) ?? "0", 10) || 0,
       limit: Number.parseInt(one(limit) ?? "24", 10) || 24,
     });
