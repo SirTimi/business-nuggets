@@ -1,6 +1,5 @@
 "use client";
 
-import cardStyles from "@/app/topic-cards.module.css";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -17,20 +16,24 @@ import {
 
 import {
   ArrowRight,
+  BookOpen,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Circle,
   Headphones,
+  Search,
 } from "lucide-react";
 
 import Navbar from "@/components/navbar";
 import Footer from "@/components/Footer";
-import PageEyebrow from "@/components/PageEyebrow";
+import help from "@/components/help.module.css";
+import lib from "./library.module.css";
 
 
 import { slugify } from "@/lib/nuggets";
 import { BIBLE_GROUPS } from "@/lib/bible-books";
+import { BIBLE_BOOK_THEMES } from "@/lib/bible-book-themes";
 import { getCollections, type PublicCollection } from "@/lib/collections-api";
 import {
   getChallengePage,
@@ -43,7 +46,7 @@ import {
 } from "@/lib/nuggets-api";
 import { libraryListFilter, libraryResultContext } from "@/lib/library-filter";
 import { isNeighbourPage, libraryPageNumbers } from "@/lib/library-pagination";
-import { challengeBlurb, displayTopicName, isTemplateTopicDescription } from "@/lib/topic-display";
+import { displayTopicName, groupTopicsByDisplayName } from "@/lib/topic-display";
 import { nextTabIndex } from "@/lib/tab-keys";
 import { nuggetHasAudio } from "@/lib/nugget-card";
 
@@ -59,104 +62,9 @@ const tabs = [
   "Collections",
 ];
 
-const topicImages: Record<string, string> = {
-  "Leadership & Governance":
-    "/media-placeholder.svg",
 
-  "Leadership & Teams":
-    "/media-placeholder.svg",
 
-  "Money & Stewardship":
-    "/media-placeholder.svg",
 
-  "Strategy & Planning":
-    "/media-placeholder.svg",
-
-  "Entrepreneurship & Innovation":
-    "/media-placeholder.svg",
-
-  "Integrity & Character":
-    "/media-placeholder.svg",
-
-  "People & Teams":
-    "/media-placeholder.svg",
-};
-
-const fallbackTopicImages = [
-  "/media-placeholder.svg",
-  "/media-placeholder.svg",
-  "/media-placeholder.svg",
-  "/media-placeholder.svg",
-  "/media-placeholder.svg",
-  "/media-placeholder.svg",
-];
-
-const topicDescriptions: Record<string, string> = {
-  "Leadership & Governance":
-    "Delegation, accountability and organizational vision.",
-
-  "Leadership & Teams":
-    "Leadership, delegation and healthy team structures.",
-
-  "Money & Stewardship":
-    "Capital reserves, debt and responsible resource allocation.",
-
-  "Strategy & Planning":
-    "Long-term thinking, risk and decisions under pressure.",
-
-  "Entrepreneurship & Innovation":
-    "Foundations for building and creating with purpose.",
-
-  "Integrity & Character":
-    "Honest transactions, ethical standards and trust.",
-
-  "People & Teams":
-    "Relationships, collaboration and conflict resolution.",
-};
-
-const challengeDescriptions: Record<
-  string,
-  {
-    subtitle: string;
-    kicker?: string;
-  }
-> = {
-  "Starting a Business": {
-    kicker: "FOUNDATION PATHWAY",
-    subtitle:
-      "Foundation, stewardship and launching with wisdom.",
-  },
-
-  "Money & Cashflow Problems": {
-    kicker: "CURATED BLUEPRINT",
-    subtitle:
-      "Reserves, debt, diversification and financial stewardship.",
-  },
-
-  "Managing Difficult People": {
-    kicker: "PEOPLE PATHWAY",
-    subtitle:
-      "Accountability, dialogue, delegation and relationships.",
-  },
-
-  "Strategic Decision Making": {
-    kicker: "STRATEGY PATHWAY",
-    subtitle:
-      "Risk, counsel, planning and wise decision-making.",
-  },
-
-  "Scaling & Growth Pressures": {
-    kicker: "LEADERSHIP PATHWAY",
-    subtitle:
-      "Structure, delegation, sustainable growth and scale.",
-  },
-
-  "Leadership Burnout": {
-    kicker: "LEADERSHIP PATHWAY",
-    subtitle:
-      "Rest, resilience, delegation and longevity.",
-  },
-};
 
 const collectionImages: Record<string, string> = {
   "starting-your-business-gods-way":
@@ -203,8 +111,16 @@ function LibraryContent() {
   const expiredSessionRefresh = useRef<string | null>(null);
   const [error, setError] = useState("");
 
-  const [bookQuery, setBookQuery] =
-    useState("");
+  // Topics Index: the category whose topics are listed (null = all), and how many rows are shown.
+  const [topicCategory, setTopicCategory] = useState<number | null>(null);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const [topicsShown, setTopicsShown] = useState(9);
+  // Challenges: the topic they are narrowed to, as a reader sees it ("" = all).
+  const [challengeTopic, setChallengeTopic] = useState("");
+  // Scripture Index: the open section, and the two search boxes that lead to All Nuggets.
+  const [openSection, setOpenSection] = useState("Wisdom Literature");
+  const [referenceQuery, setReferenceQuery] = useState("");
+  const [heroQuery, setHeroQuery] = useState("");
 
   // Library search: title, topic, Scripture reference, book or challenge.
   // /library?q=... opens with the search filled in.
@@ -486,15 +402,47 @@ function LibraryContent() {
 
   const paginatedNuggets = pageRequiresPremium ? [] : listing?.nuggets ?? [];
 
-  const topicCards = useMemo(() => {
-    return catalog.topics.map((topic, index) => ({
-      title: displayTopicName(topic.name),
-      slug: topic.slug,
-      description: (isTemplateTopicDescription(topic.description) ? "" : topic.description) || topicDescriptions[topic.name] || topicDescriptions[displayTopicName(topic.name)] || `Explore published biblical business wisdom on ${displayTopicName(topic.name)}.`,
-      count: topic.nuggetCount,
-      image: topic.image || topicImages[topic.name] || fallbackTopicImages[index % fallbackTopicImages.length],
-    }));
-  }, [catalog]);
+  // Topics Index: the chosen category's topics (or all of them), A to Z by the name a reader sees.
+  const TOPICS_PER_STEP = 9;
+  const topicRows = useMemo(() => {
+    const rows = catalog.topics
+      .filter(topic => topicCategory === null || topic.categoryId === topicCategory)
+      .map(topic => ({
+        title: displayTopicName(topic.name),
+        slug: topic.slug,
+        category: catalog.categories.find(category => category.id === topic.categoryId)?.name ?? "",
+      }))
+      .sort((a, b) => a.title.localeCompare(b.title) || a.category.localeCompare(b.category));
+    const seen = new Map<string, number>();
+    for (const row of rows) seen.set(row.title.toLowerCase(), (seen.get(row.title.toLowerCase()) ?? 0) + 1);
+    return rows.map(row => ({ ...row, twin: (seen.get(row.title.toLowerCase()) ?? 0) > 1 }));
+  }, [catalog, topicCategory]);
+
+  function chooseTopicCategory(id: number | null) {
+    setTopicCategory(id);
+    setTopicsShown(TOPICS_PER_STEP);
+  }
+
+  // The topics a reader can filter challenges by: each name once, however many categories carry it.
+  const topicNames = useMemo(
+    () => groupTopicsByDisplayName(catalog.topics.map(topic => topic.name)).map(group => group.label).sort((a, b) => a.localeCompare(b)),
+    [catalog],
+  );
+
+  // On a phone the tab strip scrolls sideways; keep the open tab in view however it was opened.
+  const tabList = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = tabList.current;
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (list && tab) list.scrollLeft = tab.offsetLeft - list.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+  }, [activeTab]);
+
+  // The hero's search box and "Try a reference" both open All Nuggets with that search.
+  function searchAllNuggets(text: string) {
+    if (!text.trim()) return;
+    setNuggetQuery(text.trim());
+    changeTab("All Nuggets");
+  }
 
   // The Challenges tab asks for 24 challenges at a time, most used first.
   const CHALLENGES_PER_PAGE = 24;
@@ -503,20 +451,20 @@ function LibraryContent() {
   useEffect(() => {
     if (!challengesWanted) return;
     let active = true;
-    getChallengePage({ offset: 0, limit: CHALLENGES_PER_PAGE })
+    getChallengePage({ offset: 0, limit: CHALLENGES_PER_PAGE, topic: challengeTopic })
       .then(page => { if (active) setChallengeList({ total: page.total, items: page.items }); })
       .catch(err => {
         console.error("Could not load challenges:", err);
         if (active) setChallengeList({ items: [], total: 0 });
       });
     return () => { active = false; };
-  }, [challengesWanted]);
+  }, [challengesWanted, challengeTopic]);
 
   async function loadMoreChallenges() {
     const offset = challengeList?.items.length ?? 0;
     setChallengesLoading(true);
     try {
-      const page = await getChallengePage({ offset, limit: CHALLENGES_PER_PAGE });
+      const page = await getChallengePage({ offset, limit: CHALLENGES_PER_PAGE, topic: challengeTopic });
       setChallengeList(previous => ({ total: page.total, items: [...(previous?.items ?? []), ...page.items] }));
     } catch (err) {
       console.error("Could not load more challenges:", err);
@@ -525,51 +473,18 @@ function LibraryContent() {
     }
   }
 
-  const challengeCards = (challengeList?.items ?? []).map(item => {
-    const copy = challengeDescriptions[item.name];
-    return {
-      title: item.name,
-      slug: item.slug,
-      count: item.count,
-      kicker: copy?.kicker ?? "CURATED PATHWAY",
-      subtitle: copy?.subtitle ?? challengeBlurb(item.name),
-      firstTitle: item.firstTitle ?? "",
-    };
-  });
+  const challengeCards = (challengeList?.items ?? []).map(item => ({
+    title: item.name,
+    slug: item.slug,
+    // The topic of the newest Nugget that carries this challenge, as a reader sees it.
+    topic: item.topic ? displayTopicName(item.topic) : "",
+  }));
   const challengeTotal = challengeList?.total ?? 0;
-  const visibleChallengeCards = challengeCards;
 
   const scriptureGroups = useMemo(() => BIBLE_GROUPS.map(group => ({
-    title: group.name,
-    books: group.books.map(book => {
-      const count = bookCounts[book] ?? 0;
-      return { title: book, count, description: `${count} published ${count === 1 ? "Nugget" : "Nuggets"} from ${book}.` };
-    }),
+    title: group.name as string,
+    books: group.books.map(book => ({ title: book, count: bookCounts[book] ?? 0, theme: BIBLE_BOOK_THEMES[book] ?? "" })),
   })), [bookCounts]);
-
-  const normalizedBookQuery =
-    bookQuery.trim().toLowerCase();
-
-  const filteredScriptureGroups =
-    scriptureGroups
-      .map((group) => ({
-        ...group,
-
-        books: group.books.filter(
-          (book) =>
-            `${group.title} ${book.title} ${book.description}`
-              .toLowerCase()
-              .includes(
-                normalizedBookQuery,
-              ),
-        ),
-      }))
-      .filter(
-        (group) =>
-          group.books.length > 0,
-      );
-
-  const proverbsCount = bookCounts["Proverbs"] ?? 0;
 
   // The Collections tab loads only the Nuggets its collections name.
   const collectionSlugKey = [...new Set(collections.flatMap(collection => collection.nuggetSlugs))].sort().join(",");
@@ -635,58 +550,62 @@ function LibraryContent() {
         className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-32px)] max-w-[520px] overflow-y-auto rounded-xl border border-[#E28906]/40 bg-[#111111] p-6 text-[#FAF9F6] shadow-2xl backdrop:bg-black/75 sm:p-8">
         <LibraryUpgradePrompt onReturn={() => upgradeDialog.current?.close()} dialog />
       </dialog>
-      {/* PAGE HEADER */}
-      <section className="border-b border-black/10">
-        <div className="mx-auto w-[calc(100%-38px)] max-w-[1190px] pt-16 sm:pt-24 lg:w-[calc(100%-64px)]">
-          <PageEyebrow>Library</PageEyebrow>
-          <h1 className="bn-hero-title mt-[27px] font-serif text-[40px]! leading-tight text-[#211E19]">
-            The Wisdom Archive
-          </h1>
-
-          <p className="mt-4 max-w-[650px] text-[14px] leading-6 text-[#6D655B]">
-            Discover premium biblical
-            business strategies. Filter by
-            topic, challenge, or scripture
-            index.
-          </p>
-
-          {/* Announced as a set of tabs, with the open one marked. Tab reaches the open
-              tab only; the arrow keys, Home and End move between them, as tabs do elsewhere. */}
-          <div role="tablist" aria-label="Library sections" className="mt-9 flex gap-8 overflow-x-auto">
-            {tabs.map((tab, index) => (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab}
-                tabIndex={activeTab === tab ? 0 : -1}
-                onKeyDown={(event) => {
-                  const next = nextTabIndex(event.key, index, tabs.length);
-                  if (next === null) return;
-                  event.preventDefault();
-                  changeTab(tabs[next]);
-                  const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-                  buttons?.[next]?.focus();
-                }}
-                onClick={() =>
-                  changeTab(tab)
-                }
-                className={`relative shrink-0 pb-4 text-[13px] transition ${
-                  activeTab === tab
-                    ? "font-medium text-[#E28906]"
-                    : "text-[#746B60] hover:text-[#211E19]"
-                }`}
-              >
-                {tab}
-
-                {activeTab === tab && (
-                  <span className="absolute bottom-0 left-0 h-[2px] w-full bg-[#E28906]" />
-                )}
-              </button>
-            ))}
-          </div>
+      {/* HERO: the search box stands in for the lead text on the tabs that have no search of their own. */}
+      <header className={help.hero}>
+        <div className={`${help.wrap} ${help.heroInner}`}>
+          <p className={help.eyebrow}>Library</p>
+          <h1>The Wisdom Archive</h1>
+          {activeTab === "All Nuggets" ? (
+            <p className={help.lead}>
+              Discover premium biblical business strategies. Filter by topic, challenge, or scripture index.
+            </p>
+          ) : (
+            <form
+              role="search"
+              className={`${help.search} ${lib.heroSearch}`}
+              onSubmit={(event) => { event.preventDefault(); searchAllNuggets(heroQuery); }}
+            >
+              <Search size={22} aria-hidden="true" />
+              <input
+                type="search"
+                value={heroQuery}
+                onChange={(event) => setHeroQuery(event.target.value)}
+                placeholder="Search by title, topic or Scripture"
+                aria-label="Search all Nuggets by title, topic or Scripture"
+              />
+            </form>
+          )}
         </div>
-      </section>
+      </header>
+
+      {/* Announced as a set of tabs, with the open one marked. Tab reaches the open
+          tab only; the arrow keys, Home and End move between them, as tabs do elsewhere. */}
+      <div className={lib.tabsBar}>
+        <div ref={tabList} role="tablist" aria-label="Library sections" className={`${help.wrap} ${lib.tabs}`}>
+          {tabs.map((tab, index) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab}
+              tabIndex={activeTab === tab ? 0 : -1}
+              onKeyDown={(event) => {
+                const next = nextTabIndex(event.key, index, tabs.length);
+                if (next === null) return;
+                event.preventDefault();
+                changeTab(tabs[next]);
+                const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                buttons?.[next]?.focus();
+              }}
+              onClick={() =>
+                changeTab(tab)
+              }
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {loading && (
         <StatusPanel>
@@ -704,7 +623,7 @@ function LibraryContent() {
         !error &&
         activeTab ===
           "All Nuggets" && (
-          <section className="mx-auto max-w-[1280px] px-5 py-10 sm:px-8 lg:px-10">
+          <section className={`${help.wrap} py-10`}>
             <div className="grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
               {/* FILTERS */}
               <aside>
@@ -987,91 +906,61 @@ function LibraryContent() {
         !error &&
         activeTab ===
           "Topics Index" && (
-          <ArchivePanel>
-            <BackLabel />
+          <div className={`${help.wrap} ${lib.panel}`}>
+            <h2 className={lib.title}>Browse by Core Topic</h2>
 
-            <h2 className="mt-5 font-serif text-[35px]! leading-tight text-[#211E19]">
-              Browse by Core Topic
-            </h2>
+            <div className={lib.split}>
+              <nav className={lib.side} aria-label="Business categories">
+                <h3>Business categories</h3>
+                <ul>
+                  <li>
+                    <button type="button" aria-current={topicCategory === null ? "true" : undefined} onClick={() => chooseTopicCategory(null)}>
+                      All categories
+                    </button>
+                  </li>
+                  {(showAllCategories ? catalog.categories : catalog.categories.slice(0, 7)).map(category => (
+                    <li key={category.id}>
+                      <button type="button" aria-current={topicCategory === category.id ? "true" : undefined} onClick={() => chooseTopicCategory(category.id)}>
+                        {category.name}
+                      </button>
+                    </li>
+                  ))}
+                  {catalog.categories.length > 7 && (
+                    <li>
+                      <button type="button" aria-expanded={showAllCategories} onClick={() => setShowAllCategories(open => !open)}>
+                        {showAllCategories ? "Show fewer" : "Show more"}
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </nav>
 
-            <p className="mt-2 max-w-2xl text-[14px] leading-6 text-[#211E19]">
-              Choose a topic to explore its
-              published teachings and
-              scripture foundations.
-            </p>
-
-            <div role="region" aria-label="Topics Index cards" className={`mt-8 ${cardStyles.grid}`}>
-              {topicCards.map(
-                (topic) => (
-                  <Link
-                    key={
-                      topic.slug
-                    }
-                  href={`/topics/${topic.slug}`}
-                    className="group relative min-w-0 overflow-hidden rounded-xl border border-white/10"
-                  >
-                    <Image
-                      src={
-                        topic.image
-                      }
-                      alt={
-                        topic.title
-                      }
-                      fill
-                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover transition duration-500 group-hover:scale-105"
-                    />
-
-                    <div className="absolute inset-0 bg-black/40" />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/15" />
-
-                    <div className="absolute inset-0 flex flex-col p-5">
-                      <div className="flex items-center justify-between text-[#E28906]">
-                        <span className="text-xl">
-                          ◎
-                        </span>
-
-                        <span className="text-[13px] font-medium">
-                          {
-                            topic.count
-                          }{" "}
-                          {topic.count ===
-                          1
-                            ? "Nugget"
-                            : "Nuggets"}
-                        </span>
-                      </div>
-
-                      <div className="mt-auto">
-                        <h3 className="bn-topic-card-title line-clamp-2 break-words font-serif">
-                          {
-                            topic.title
-                          }
-                        </h3>
-
-                        <p className="mt-2 line-clamp-2 break-words text-[13px] leading-5 text-white/55">
-                          {
-                            topic.description
-                          }
-                        </p>
-
-                        <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#E28906]">
-                          Explore topic
-
-                          <ArrowRight
-                            size={
-                              13
-                            }
-                          />
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                ),
-              )}
+              <section className={lib.main} aria-live="polite">
+                <h3>{topicCategory === null ? "Topics A–Z" : catalog.categories.find(category => category.id === topicCategory)?.name}</h3>
+                <ul className={lib.rows}>
+                  {topicRows.slice(0, topicsShown).map(topic => (
+                    <li key={topic.slug}>
+                      <Link href={`/topics/${topic.slug}`} className={lib.row}>
+                        <BookOpen size={34} strokeWidth={1.6} aria-hidden="true" />
+                        <span className={`${lib.rowText} ${lib.rowName}`}>{topic.title}</span>
+                        {/* The same name can sit under several categories; say which one this is. */}
+                        {topic.twin && <span className={lib.rowNote}>{topic.category}</span>}
+                        <ChevronRight size={26} strokeWidth={2.4} aria-hidden="true" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {topicRows.length === 0 && <p className={lib.status}>No topics have been published here yet.</p>}
+                {topicsShown < topicRows.length && (
+                  <div className={lib.more}>
+                    <button type="button" className={lib.loadMore} onClick={() => setTopicsShown(shown => shown + TOPICS_PER_STEP)}>
+                      Load more topics
+                    </button>
+                  </div>
+                )}
+              </section>
             </div>
-          </ArchivePanel>
+          </div>
         )}
 
       {/* CHALLENGES */}
@@ -1079,102 +968,45 @@ function LibraryContent() {
         !error &&
         activeTab ===
           "Challenges" && (
-          <ArchivePanel>
-            <BackLabel />
+          <div className={`${help.wrap} ${lib.panel}`}>
+            <h2 className={lib.title}>I Need Wisdom About…</h2>
+            <p className={lib.sub}>Choose a question to explore a biblical perspective.</p>
 
-            <h2 className="mt-5 font-serif text-[35px]! leading-tight text-[#211E19]">
-              I Need Wisdom About...
-            </h2>
-
-            <p className="mt-2 max-w-2xl text-[14px] leading-6 text-[#211E19]">
-              Start with the challenge in
-              front of you. Find a curated
-              path from reflection to
-              practical application.
-            </p>
-
-            <div role="region" aria-label="Challenges Index cards" className={`mt-8 ${cardStyles.grid} ${cardStyles.challenges}`}>
-              {visibleChallengeCards.map(
-                (item, index) => (
-                  <Link
-                    key={
-                      item.title
-                    }
-                    href={`/challenges/${item.slug}`}
-                    className={`flex min-w-0 flex-col overflow-hidden rounded-xl border bg-[#111111] p-6 transition hover:border-[#E28906]/50 ${
-                      index === 1
-                        ? "border-[#E28906]/70"
-                        : "border-white/10"
-                    }`}
-                  >
-                    <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#E28906]">
-                      {
-                        item.count
-                      }{" "}
-                      {item.count ===
-                      1
-                        ? "NUGGET"
-                        : "NUGGETS"}{" "}
-                      ·{" "}
-                      {
-                        item.kicker
-                      }
-                    </p>
-
-                    <h3 className="bn-topic-card-title mt-4 line-clamp-2 break-words font-serif">
-                      {
-                        item.title
-                      }
-                    </h3>
-
-                    <p className="mt-3 line-clamp-2 break-words text-[13px] leading-5 text-white/55">
-                      {
-                        item.subtitle
-                      }
-                    </p>
-
-                    {item.firstTitle && (
-                      <p className="mt-4 line-clamp-1 text-[13px] leading-5 text-white/40">
-                        Begin with:{" "}
-                        {item.firstTitle}
-                      </p>
-                    )}
-
-                    <span className="mt-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-[#E28906]">
-                      Explore pathway
-
-                      <ArrowRight
-                        size={13}
-                      />
-                    </span>
-                  </Link>
-                ),
-              )}
+            <div className={lib.countRow}>
+              <span aria-live="polite">
+                {challengeList === null ? "Loading challenges…" : `${challengeTotal.toLocaleString()} ${challengeTotal === 1 ? "challenge" : "challenges"}`}
+              </span>
+              <label>
+                <span className="sr-only">Filter challenges by topic</span>
+                <select value={challengeTopic} onChange={(event) => { setChallengeTopic(event.target.value); setChallengeList(null); }}>
+                  <option value="">Filter by topic</option>
+                  {topicNames.map(name => <option key={name} value={name}>{name}</option>)}
+                </select>
+              </label>
             </div>
 
-            {challengeList === null && (
-              <p aria-live="polite" className="mt-8 text-center text-[13px] text-[#4F4941]">Loading challenges...</p>
+            <div role="region" aria-label="Challenges" className={lib.challenges}>
+              {challengeCards.map(item => (
+                <Link key={item.slug} href={`/challenges/${item.slug}`} className={lib.challenge}>
+                  {item.topic && <span className={lib.challengeTopic}>{item.topic}</span>}
+                  <h3>{item.title}</h3>
+                  <span className={lib.pathway}>Explore pathway <ArrowRight size={20} aria-hidden="true" /></span>
+                </Link>
+              ))}
+            </div>
+
+            {challengeList !== null && challengeCards.length === 0 && (
+              <p className={lib.status}>{challengeTopic ? `No challenges are filed under ${challengeTopic} yet.` : "No challenges have been published yet."}</p>
             )}
 
-            {challengeCards.length > 0 && (
-              <div className="mt-8 flex flex-col items-center gap-3 text-center">
-                <p aria-live="polite" className="text-[13px] text-[#4F4941]">
-                  Showing {visibleChallengeCards.length.toLocaleString()} of {challengeTotal.toLocaleString()} challenges
-                </p>
-
-                {visibleChallengeCards.length < challengeTotal && (
-                  <button
-                    type="button"
-                    disabled={challengesLoading}
-                    onClick={() => void loadMoreChallenges()}
-                    className="bn-button inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E28906] px-6 text-[14px] font-semibold text-[#79500A] transition hover:bg-[#E28906] hover:text-[#080808]"
-                  >
-                    Show more challenges
-                  </button>
-                )}
+            {challengeCards.length < challengeTotal && (
+              <div className={lib.more}>
+                <button type="button" className={lib.loadMore} disabled={challengesLoading} onClick={() => void loadMoreChallenges()}>
+                  {challengesLoading ? "Loading…" : "Load more challenges"}
+                </button>
               </div>
             )}
-          </ArchivePanel>
+          </div>
         )}
 
       {/* SCRIPTURE MATRIX */}
@@ -1182,150 +1014,58 @@ function LibraryContent() {
         !error &&
         activeTab ===
           "Scripture Matrix" && (
-          <ArchivePanel>
-            <BackLabel />
+          <div className={`${help.wrap} ${lib.panel}`}>
+            <h2 className={lib.title}>Scripture Index</h2>
+            <p className={lib.sub}>Choose a section, then select a book to find related nuggets.</p>
 
-            <h2 className="mt-5 font-serif text-[35px]! leading-tight text-[#211E19]">
-              Scripture Index
-            </h2>
-
-            <p className="mt-2 max-w-2xl text-[14px] leading-6 text-[#211E19]">
-              Read the business teaching
-              alongside its biblical
-              foundation. Browse by Bible
-              section, then book.
-            </p>
-
-            <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-              <div className="space-y-5">
-                {filteredScriptureGroups.length >
-                0 ? (
-                  filteredScriptureGroups.map(
-                    (group) => (
-                      <section
-                        key={
-                          group.title
-                        }
-                        className="rounded-xl border border-white/10 bg-[#111111] p-5"
-                      >
-                        <h3 className="font-serif text-[20px]">
-                          {
-                            group.title
-                          }
-                        </h3>
-
-                        <div className="mt-4 space-y-3">
-                          {group.books.map(
-                            (
-                              book,
-                            ) => (
-                              <Link
-                                key={
-                                  book.title
-                                }
-                                href={`/scripture-index/${slugify(
-                                  book.title,
-                                )}`}
-                                className="group flex items-center justify-between gap-5 rounded-lg border border-white/[0.08] bg-[#0B0B0B] px-5 py-4 transition hover:border-[#E28906]/45"
-                              >
-                                <div className="min-w-0">
-                                  <h4 className="font-serif text-[16px]">
-                                    {
-                                      book.title
-                                    }
-                                  </h4>
-
-                                  <p className="mt-1 text-[13px] leading-5 text-white/45">
-                                    {
-                                      book.description
-                                    }
-                                  </p>
-                                </div>
-
-                                <span className="shrink-0 text-[13px] font-medium text-[#E28906]">
-                                  Browse
-                                  book →
-                                </span>
-                              </Link>
-                            ),
-                          )}
-                        </div>
-                      </section>
-                    ),
-                  )
-                ) : (
-                  <div className="rounded-xl border border-white/10 bg-[#111111] p-8 text-center">
-                    <p className="text-[14px] text-white/50">
-                      No books match
-                      “{bookQuery}”.
-                    </p>
+            <div className={lib.split}>
+              <nav className={`${lib.side} ${lib.filled}`} aria-label="Bible sections">
+                {[["Old Testament", scriptureGroups.slice(0, 5)], ["New Testament", scriptureGroups.slice(5)]].map(([testament, groups]) => (
+                  <div key={testament as string}>
+                    <p className={lib.testament}>{testament as string}</p>
+                    <ul>
+                      {(groups as typeof scriptureGroups).map(group => (
+                        <li key={group.title}>
+                          <button type="button" aria-current={openSection === group.title ? "true" : undefined} onClick={() => setOpenSection(group.title)}>
+                            {group.title}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                )}
-              </div>
+                ))}
+              </nav>
 
-              <aside className="self-start lg:sticky lg:top-24">
-                <h3 className="text-[13px] font-semibold text-[#211E19]">
-                  Find a book
-                </h3>
+              <section className={lib.main} aria-live="polite">
+                <h3>{openSection}</h3>
+                <ul className={lib.rows}>
+                  {(scriptureGroups.find(group => group.title === openSection)?.books ?? []).map(book => (
+                    <li key={book.title}>
+                      <Link href={`/scripture-index/${slugify(book.title)}`} className={lib.row}>
+                        <span className={lib.rowText}>
+                          <span className={lib.bookName}>{book.title}</span>
+                          <span className={lib.bookTheme}>{book.theme}</span>
+                        </span>
+                        <span className={lib.rowNote}>{book.count} {book.count === 1 ? "Nugget" : "Nuggets"}</span>
+                        <ChevronRight size={26} strokeWidth={2.4} aria-hidden="true" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
 
-                <label
-                  htmlFor="book-search"
-                  className="sr-only"
-                >
-                  Search scripture books
-                </label>
-
-                <input
-                  id="book-search"
-                  type="search"
-                  value={bookQuery}
-                  onChange={(event) =>
-                    setBookQuery(
-                      event.target.value,
-                    )
-                  }
-                  placeholder="Search scripture books..."
-                  className="mt-3 h-11 w-full rounded-lg border border-white/10 bg-[#181818] px-4 text-[13px] text-[#FAF9F6] outline-none placeholder:text-white/30 focus:border-[#E28906]/60"
-                />
-
-                <Link
-                  href="/scripture-index/proverbs"
-                  className="mt-5 block rounded-lg border border-[#E28906]/25 bg-[#E28906]/15 p-5 transition hover:border-[#E28906]/50"
-                >
-                  <p className="text-[13px] font-semibold text-[#E28906]">
-                    Begin with Proverbs
-                  </p>
-
-                  <p className="mt-3 text-[13px] leading-5 text-[#211E19]">
-                    {proverbsCount}{" "}
-                    published{" "}
-                    {proverbsCount ===
-                    1
-                      ? "Nugget"
-                      : "Nuggets"}{" "}
-                    currently connect
-                    Proverbs with
-                    marketplace wisdom.
-                  </p>
-                </Link>
-
-                <div className="mt-4 rounded-lg border border-[#E28906]/20 bg-[#E28906]/10 p-5">
-                  <p className="text-[13px] font-semibold text-[#E28906]">
-                    Read in context
-                  </p>
-
-                  <p className="mt-3 text-[13px] leading-5 text-[#211E19]">
-                    Business commentary
-                    is an application,
-                    not a replacement for
-                    reading the passage in
-                    its full biblical
-                    setting.
-                  </p>
-                </div>
-              </aside>
+                <form className={lib.reference} onSubmit={(event) => { event.preventDefault(); searchAllNuggets(referenceQuery); }}>
+                  <label htmlFor="reference-search">Try a reference</label>
+                  <input
+                    id="reference-search"
+                    type="search"
+                    value={referenceQuery}
+                    onChange={(event) => setReferenceQuery(event.target.value)}
+                    placeholder="Proverbs 22:2"
+                  />
+                </form>
+              </section>
             </div>
-          </ArchivePanel>
+          </div>
         )}
 
       {/* COLLECTIONS */}
@@ -1333,21 +1073,23 @@ function LibraryContent() {
         !error &&
         activeTab ===
           "Collections" && (
-          <ArchivePanel>
-            <BackLabel />
-
-            <h2 className="mt-5 font-serif text-[35px]! leading-tight text-[#211E19]">
-              Curated Learning Pathways
-            </h2>
-
-            <p className="mt-2 max-w-2xl text-[14px] leading-6 text-[#211E19]">
-              Ordered teachings for
-              sustained study. Continue a
-              pathway or discover a new
-              collection.
-            </p>
-
-            {collectionCards.length === 0 && <p className="mt-8 rounded-xl border border-black/15 p-6 text-sm text-[#211E19]">{collectionsError || "No collections are available yet. New reading series will appear here when published."}</p>}
+          <div className={`${help.wrap} ${lib.panel}`}>
+            {collectionCards.length === 0 ? (
+              <section className={lib.collections}>
+                <div>
+                  <h2>Curated Learning Pathways</h2>
+                  <p>{collectionsError || "No collections are available yet. New reading series will appear here when published."}</p>
+                  <div className={lib.collectionActions}>
+                    <button type="button" className={help.button} onClick={() => changeTab("All Nuggets")}>Browse all nuggets</button>
+                    <button type="button" className={lib.plainLink} onClick={() => changeTab("Topics Index")}>Explore topics</button>
+                  </div>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a small decorative drawing shipped with the site */}
+                <img src="/images/collections-books.webp" alt="" width={624} height={338} loading="lazy" className={lib.books} />
+              </section>
+            ) : (
+              <h2 className={lib.title}>Curated Learning Pathways</h2>
+            )}
 
             {collectionCards.length >
               0 && (
@@ -1477,7 +1219,7 @@ function LibraryContent() {
                 )}
               </>
             )}
-          </ArchivePanel>
+          </div>
         )}
     </main>
   );
@@ -1677,29 +1419,6 @@ function NuggetAudioDuration({
       <Headphones size={13} className="shrink-0" />
       {minutes !== null ? `Audio · ${minutes} min` : failed ? "Audio · —" : "Audio · …"}
     </span>
-  );
-}
-
-function ArchivePanel({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="mx-auto max-w-[1280px] px-5 py-10 sm:px-8 lg:px-10">
-      {children}
-    </section>
-  );
-}
-
-function BackLabel() {
-  return (
-    <Link
-      href="/library"
-      className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
-    >
-      ← All Nuggets
-    </Link>
   );
 }
 

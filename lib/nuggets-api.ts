@@ -318,12 +318,14 @@ export async function getNuggetSummary(): Promise<{ total: number; books: BookCo
   };
 }
 
-export type ChallengeSummary = { name: string; slug: string; count: number; firstTitle?: string };
+export type ChallengeSummary = { name: string; slug: string; count: number; firstTitle?: string; topic?: string };
 
 /** One page of challenges with their Nugget counts, most used first. */
-export async function getChallengePage(options: { search?: string; offset?: number; limit?: number } = {}): Promise<{ total: number; items: ChallengeSummary[] }> {
+export async function getChallengePage(options: { search?: string; topic?: string; offset?: number; limit?: number } = {}): Promise<{ total: number; items: ChallengeSummary[] }> {
   const query = new URLSearchParams({ offset: String(options.offset ?? 0), limit: String(options.limit ?? 24) });
   if (options.search?.trim()) query.set("search", options.search.trim());
+  // A topic as a reader sees it ("Integrity"), not its stored, coded name.
+  if (options.topic?.trim()) query.set("topic", options.topic.trim());
   const response = await fetchWithRetry(`${API_URL}/nuggets/challenges?${query.toString()}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`Could not load challenges: ${response.status}`);
   const data = await response.json();

@@ -72,24 +72,34 @@ export function publishedSummary(): Promise<{ total: number; books: BookCount[];
   });
 }
 
-export type ChallengeCard = { name: string; slug: string; count: number; firstTitle: string };
+/** The import code at the front of a stored topic name: "B05T04 ", "B12T3 - ". */
+const TOPIC_CODE = String.raw`^\s*B\d{2,3}T\d{2,3}[\s\-–—:.)]*`;
+
+export type ChallengeCard = { name: string; slug: string; count: number; firstTitle: string; topic: string };
 
 /**
- * One page of challenges: the name, how many published Nuggets carry it and
- * the newest of them. Most-used first, then by name.
+ * One page of challenges: the name, how many published Nuggets carry it, and
+ * the newest of them with its topic. Most-used first, then by name.
+ *
+ * `topic` keeps only challenges carried by a Nugget under that topic, named as
+ * a reader sees it. Stored topics carry an import code ("B05T04 Emotional
+ * Intelligence"), so the code is taken off before comparing, as the website
+ * does when it shows a topic (topic-display.ts).
  */
-export function challengePage(options: { search?: string; offset: number; limit: number }): Promise<{ total: number; items: ChallengeCard[] }> {
+export function challengePage(options: { search?: string; topic?: string; offset: number; limit: number }): Promise<{ total: number; items: ChallengeCard[] }> {
   const search = (options.search ?? "").trim().slice(0, 100);
+  const topic = (options.topic ?? "").trim().slice(0, 120).toLowerCase();
   const pattern = `%${likeLiteral(search)}%`;
   const limit = Math.min(Math.max(Math.trunc(options.limit) || 24, 1), 100);
   const offset = Math.max(Math.trunc(options.offset) || 0, 0);
 
-  return remember(`challenges:${search.toLowerCase()}:${offset}:${limit}`, async () => {
+  return remember(`challenges:${search.toLowerCase()}:${topic}:${offset}:${limit}`, async () => {
     const counted = await db.runtime().query(
       db.raw.sql`
         SELECT count(DISTINCT tagged."name")::int AS "total"
         FROM "Nugget" nugget, unnest(nugget."challenges") AS tagged("name")
         WHERE nugget."status" = 'published' AND tagged."name" ILIKE ${pattern}
+          AND (${topic} = '' OR lower(btrim(regexp_replace(nugget."topic", ${TOPIC_CODE}, '', 'i'))) = ${topic})
       `
         .returnsRow({ total: "pg/int4@1" })
         .build(),
@@ -100,14 +110,16 @@ export function challengePage(options: { search?: string; offset: number; limit:
         SELECT
           tagged."name" AS "name",
           count(*)::int AS "count",
-          (array_agg(nugget."title" ORDER BY nugget."number" DESC))[1] AS "firstTitle"
+          (array_agg(nugget."title" ORDER BY nugget."number" DESC))[1] AS "firstTitle",
+          coalesce((array_agg(nugget."topic" ORDER BY nugget."number" DESC))[1], '') AS "topic"
         FROM "Nugget" nugget, unnest(nugget."challenges") AS tagged("name")
         WHERE nugget."status" = 'published' AND tagged."name" ILIKE ${pattern}
+          AND (${topic} = '' OR lower(btrim(regexp_replace(nugget."topic", ${TOPIC_CODE}, '', 'i'))) = ${topic})
         GROUP BY tagged."name"
         ORDER BY count(*) DESC, tagged."name" ASC
         LIMIT ${limit}::int OFFSET ${offset}::int
       `
-        .returnsRow({ name: "pg/text@1", count: "pg/int4@1", firstTitle: "pg/text@1" })
+        .returnsRow({ name: "pg/text@1", count: "pg/int4@1", firstTitle: "pg/text@1", topic: "pg/text@1" })
         .build(),
     );
 

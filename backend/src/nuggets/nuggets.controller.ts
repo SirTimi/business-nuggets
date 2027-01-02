@@ -171,9 +171,11 @@ export class NuggetsController {
     @Query("search") search?: string,
     @Query("offset") offset?: string,
     @Query("limit") limit?: string,
+    @Query("topic") topic?: string,
   ) {
     return challengePage({
       search: one(search),
+      topic: one(topic),
       offset: Number.parseInt(one(offset) ?? "0", 10) || 0,
       limit: Number.parseInt(one(limit) ?? "24", 10) || 24,
     });
