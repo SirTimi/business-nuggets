@@ -39,9 +39,9 @@
 .topicBand h2 { margin-bottom: 18px; color: #fff; font-size: 39px !important; }
 /* The list runs the full height of the words beside it, in equal rows. */
 .topicBand ul { display: flex; flex-direction: column; align-self: stretch; margin: 0; padding: 0; list-style: none; }
-.topicBand li { display: flex; flex: 1; align-items: center; border-bottom: 1.5px solid #E28906; }
+.topicBand li { display: flex; flex: 1; align-items: center; border-bottom: 2px solid #E28906; }
 .topicBand li:last-child { border-bottom: 0; }
-.topicBand li a { flex: 1; padding: 11px 2px 12px; color: #fff; font-family: var(--font-newsreader), serif; font-size: 22px; font-weight: 500; line-height: 27px; text-decoration: none; }
+.topicBand li a { flex: 1; padding: 11px 2px 12px; color: #fff; font-size: 21px; font-weight: 600; line-height: 27px; text-decoration: none; }
 .topicBand li a:hover, .topicBand li a:focus-visible { color: #F5B44A; }
 
 /* White cards */
