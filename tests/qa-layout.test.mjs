@@ -11,7 +11,7 @@ function load(file) {
   return out;
 }
 
-const { annualSaving } = load('lib/plan-saving.ts');
+const { annualSaving, isRecommendedPlan } = load('lib/plan-saving.ts');
 const { groupTopicsByDisplayName } = load('lib/topic-display.ts');
 
 const reader = { name: 'Reader', billingCycle: 'monthly', priceCents: 250000, currency: 'NGN', maxNuggets: 10 };
@@ -71,4 +71,10 @@ test('the scripture book page is headed by its Bible section, not a developer la
   const page = read('app/scripture-index/[slug]/page.tsx');
   assert.doesNotMatch(page, /Scripture Index Detail/);
   assert.match(page, /bibleGroupForBook\(book\)/);
+});
+
+test('only Premium Reader is marked as the recommended plan', () => {
+  assert.equal(isRecommendedPlan({ name: 'Premium Reader' }), true);
+  assert.equal(isRecommendedPlan({ name: ' premium reader ' }), true);
+  assert.equal(isRecommendedPlan({ name: 'Reader' }), false);
 });

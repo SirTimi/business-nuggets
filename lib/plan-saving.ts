@@ -22,3 +22,11 @@ export function annualSaving(plan: PricedPlan, plans: readonly PricedPlan[]): { 
   const monthlyYear = monthly.priceCents * 12;
   return { saving: Math.max(0, monthlyYear - plan.priceCents), monthlyYear };
 }
+
+/**
+ * The plan the owner wants pointed out on the plans page.
+ * shortcut: matched by name, so renaming the plan in Admin drops the badge; give plans a "recommended" switch in Admin if that happens.
+ */
+export function isRecommendedPlan(plan: { name: string }): boolean {
+  return plan.name.trim().toLowerCase() === "premium reader";
+}
