@@ -76,3 +76,36 @@ test('the FAQ and Contact pages use only pictures that exist', () => {
     assert.ok(fs.existsSync(new URL(`../public${file}`, import.meta.url)), file);
   }
 });
+
+const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+
+test('Membership is in the header menu, after Library', () => {
+  const links = [...read('components/navbar.tsx').match(/const landingLinks = \[([\s\S]*?)\];/)[1].matchAll(/label: "([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(links, ['Home', 'Library', 'Membership', 'About Us', 'Contact', 'FAQs']);
+});
+
+test('every question is in the FAQ page from the start, so search engines and find-in-page have every answer', () => {
+  const browser = read('components/FaqBrowser.tsx');
+  // The other topics are hidden, not left out.
+  assert.match(browser, /<section key=\{topic\.name\} hidden=\{index !== open\}>/);
+  assert.match(read('app/faqs/page.tsx'), /topics=\{faqTopics\(questions\)\}/);
+});
+
+test('the topic list answers the site-wide 13px button rule in that rule\'s own layer', () => {
+  assert.match(read('components/help.module.css'), /@layer bn-typography-overrides \{\s*\.topics button \{ font-size: 21px !important;/);
+});
+
+test('the Contact page shows the address from Settings, a way to copy it, and the safety line', () => {
+  const page = read('app/contact/page.tsx');
+  assert.match(page, /href=\{`mailto:\$\{email\}`\}/);
+  assert.match(page, /<CopyText text=\{email\}/);
+  assert.match(page, /Never share your password or verification codes\./);
+  assert.match(page, /contactAnswers\(/);
+  // No address is written into the page itself.
+  assert.doesNotMatch(page, /support@/);
+});
+
+test('the Terms name who operates the site', () => {
+  const terms = JSON.parse(read('lib/legal-defaults.json'))['terms-of-use'];
+  assert.match(terms.introduction, /operated by Gospel Shop, Novare Central, Wuse Zone 5/);
+});
