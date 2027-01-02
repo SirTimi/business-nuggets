@@ -113,7 +113,7 @@ export default async function HomePage() {
 
         <main className="mx-auto w-full max-w-[1280px] flex-1 px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
           <section>
-            <h1 className="bn-hero-title font-serif text-[45px] leading-tight">
+            <h1 className="bn-hero-title font-serif text-[40px] leading-tight">
               Your wisdom workspace
             </h1>
 

@@ -193,7 +193,7 @@ export default function WorkspacePage() {
           </Link>
 
           <section className="mt-3">
-            <h1 className="bn-hero-title font-serif text-[45px] leading-tight">
+            <h1 className="bn-hero-title font-serif text-[40px] leading-tight">
               My Wisdom Workspace
             </h1>
 

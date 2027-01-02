@@ -542,8 +542,8 @@ p[class~="text-[14px]"] {
 @layer bn-typography-overrides {
   :root {
     --bn-button-font-size: 13px;
-    /* 45 px from tablets up; on a 360 px phone that was up to four lines, so it steps down to 32. */
-    --bn-hero-font-size: clamp(32px, 8.5vw, 45px);
+    /* 40 px from tablets up; on a 360 px phone that was up to four lines, so it steps down to 32. */
+    --bn-hero-font-size: clamp(32px, 8.5vw, 40px);
     --bn-admin-heading-font-size: 20px;
   }
 

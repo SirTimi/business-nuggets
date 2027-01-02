@@ -639,7 +639,7 @@ function LibraryContent() {
       <section className="border-b border-black/10">
         <div className="mx-auto w-[calc(100%-38px)] max-w-[1190px] pt-16 sm:pt-24 lg:w-[calc(100%-64px)]">
           <PageEyebrow>Library</PageEyebrow>
-          <h1 className="bn-hero-title mt-[27px] font-serif text-[45px]! leading-tight text-[#211E19]">
+          <h1 className="bn-hero-title mt-[27px] font-serif text-[40px]! leading-tight text-[#211E19]">
             The Wisdom Archive
           </h1>
 

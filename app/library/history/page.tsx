@@ -203,7 +203,7 @@ export default function HistoryPage() {
 
           <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h1 className="bn-hero-title font-serif text-[45px] leading-tight">
+              <h1 className="bn-hero-title font-serif text-[40px] leading-tight">
                 Listening Activity &amp; Logs
               </h1>
 

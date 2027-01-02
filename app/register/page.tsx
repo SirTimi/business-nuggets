@@ -99,7 +99,7 @@ export default function RegisterPage() {
               Business Nuggets
             </p>
 
-            <h1 className="bn-hero-title font-serif text-[45px]! font-semibold leading-tight text-[#FAF9F6]">
+            <h1 className="bn-hero-title font-serif text-[40px]! font-semibold leading-tight text-[#FAF9F6]">
               Create Your Account
             </h1>
 
