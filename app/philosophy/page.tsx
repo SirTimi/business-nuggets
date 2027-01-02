@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/navbar";
 import PageEyebrow from "@/components/PageEyebrow";
@@ -8,6 +7,7 @@ import { openingQuestion } from "@/lib/opening-question";
 import { getSitePage } from "@/lib/site-pages";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { SiteSection } from "@/lib/legal-pages";
+import type { CSSProperties } from "react";
 import styles from "./about.module.css";
 
 export const metadata = pageMetadata("About Us", "Why Business Nuggets exists: Scripture as a practical guide for business, leadership and work.", "/philosophy");
@@ -62,18 +62,15 @@ export default async function PhilosophyPage() {
             <PageEyebrow>{label || "About"}</PageEyebrow>
             <h1 className="bn-hero-title">{document.title}</h1>
             <p className={styles.lead}>{question || rest}</p>
-            <div className={styles.actions}>
-              <Link href="/library" className={`bn-button ${styles.button}`}>Explore the Library</Link>
-              <Link href="/library?tab=Scripture+Matrix" className={`bn-button ${styles.buttonOutline}`}>Browse Scripture Index</Link>
-            </div>
           </div>
         </header>
 
         <div className={`${styles.container} ${styles.body}`}>
           {!label && <PageNotice light text={document.notice} />}
           {first && (
-            <div className={styles.intro}>
-              <p className={styles.introFirst}>{first}</p>
+            // Each column is as wide as its share of the text, so both end on the same line.
+            <div className={styles.intro} style={{ "--first": `${first.length}fr`, "--second": `${others.join("").length || first.length}fr` } as CSSProperties}>
+              <p className={`bn-prose ${styles.text}`}>{first}</p>
               {others.length > 0 && <p className={`bn-prose ${styles.text}`}>{others.join("\n\n")}</p>}
             </div>
           )}
