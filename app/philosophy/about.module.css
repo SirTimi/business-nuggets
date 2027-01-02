@@ -2,7 +2,9 @@
   The About page, built to the owner's picture: a cream title block, a dark band with the
   desk photo, a cream pair of columns, a dark topic band, two white cards, a centred close.
 
-  Sizes come from the picture scaled so that its body text is the site's 18px (x1.16).
+  Type sizes come from the picture scaled so that its body text is the site's 18px (x1.16).
+  Content is as wide as the header and footer (1190px), so on a large screen the page is not
+  a narrow column inside them.
   Heading sizes need !important to outrank the ones in reference-design-system.css.
 */
 .page { min-height: 100vh; background: #F5F0E8; color: #211f1b; }
@@ -16,16 +18,17 @@
 .eyebrow::before, .eyebrow::after { content: ""; width: 46px; height: 1.5px; background: #C47A0A; }
 .hero h1 { margin: 22px 0 0; font-size: clamp(34px, 5.6vw, 52px) !important; line-height: 1.12 !important; }
 .lead { max-width: 548px; margin: 18px auto 0 !important; color: #211f1b; font-size: 21.5px !important; line-height: 1.5 !important; }
-.notice { width: min(956px, calc(100% - 48px)); margin: 0 auto 32px; }
+.notice { width: min(1190px, calc(100% - 64px)); margin: 0 auto 32px; }
 
 /* Dark band: words left, photo right and flush with the edge of the screen */
 /* The band grows with the screen so the photo keeps the picture's shape (about 2.3 to 1) and so its crop. */
 .photoBand { display: grid; grid-template-columns: 44fr 56fr; min-height: clamp(256px, 24.2vw, 420px); background: #141412; color: #f6f3ec; }
-.photoBand p { align-self: center; max-width: 434px; box-sizing: content-box; padding: 32px 32px 32px max(38px, calc((100vw - 1056px) / 2 + 38px)); }
+/* The words start where the header's logo does. */
+.photoBand p { align-self: center; max-width: 470px; box-sizing: content-box; padding: 32px 40px 32px max(32px, calc((100vw - 1190px) / 2)); }
 .photo { background: #1b1c18 url("/images/about-hero.webp") right 57% / 164% auto no-repeat; }
 
 /* Cream pair with a hairline between */
-.pair { display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; column-gap: 56px; width: min(956px, calc(100% - 76px)); margin-inline: auto; padding: 44px 0 40px; }
+.pair { display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; column-gap: 56px; width: min(1190px, calc(100% - 64px)); margin-inline: auto; padding: 44px 0 40px; }
 .pair.single { grid-template-columns: 1fr; }
 .pair .rule { align-self: stretch; background: #d6cebf; }
 .pair h2 { margin-bottom: 14px; font-size: 33px !important; }
@@ -33,7 +36,7 @@
 
 /* Dark topic band */
 .topicBand { background: #141412; color: #f6f3ec; }
-.topicInner { display: grid; grid-template-columns: 1fr 1.5px 308px; align-items: center; column-gap: 68px; width: min(902px, calc(100% - 76px)); margin-inline: auto; padding: 44px 0 34px; }
+.topicInner { display: grid; grid-template-columns: 1fr 1.5px minmax(308px, 34%); align-items: center; column-gap: 68px; width: min(1190px, calc(100% - 64px)); margin-inline: auto; padding: 44px 0 34px; }
 .topicInner.single { grid-template-columns: 1fr; }
 .topicInner .rule { align-self: stretch; background: #E28906; }
 .topicBand h2 { margin-bottom: 18px; color: #fff; font-size: 39px !important; }
@@ -45,12 +48,12 @@
 .topicBand li a:hover, .topicBand li a:focus-visible { color: #F5B44A; }
 
 /* White cards */
-.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 38px; width: min(962px, calc(100% - 76px)); margin-inline: auto; padding: 38px 0 0; }
-.card { min-height: 288px; padding: 26px 26px 30px; background: #fff; }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 38px; width: min(1190px, calc(100% - 64px)); margin-inline: auto; padding: 38px 0 0; }
+.card { padding: 30px 32px 36px; background: #fff; }
 .card h2 { margin-bottom: 18px; font-size: 28px !important; }
 .card p, .others p { color: #4a463f; }
 
-.others { display: grid; gap: 32px; width: min(962px, calc(100% - 76px)); margin-inline: auto; padding: 44px 0 0; }
+.others { display: grid; gap: 32px; width: min(1190px, calc(100% - 64px)); margin-inline: auto; padding: 44px 0 0; }
 .others h2 { margin-bottom: 14px; font-size: 33px !important; }
 
 /* Centred close */

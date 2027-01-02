@@ -1,0 +1,109 @@
+/*
+  The Membership page, built to the owner's picture. The hero, the page width, the amber
+  button and the dark closing band come from components/help.module.css.
+  Heading sizes need !important to outrank reference-design-system.css.
+*/
+.body { padding: 28px 0 0; }
+.body h2, .body h3 { margin: 0; font-family: var(--font-newsreader), serif; font-weight: 600 !important; line-height: 1.1 !important; }
+
+/* "New to Business Nuggets?" for visitors */
+.welcome { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; padding: 18px 26px 20px; background: #fff; }
+.welcome h2 { font-size: 29px !important; }
+.welcome p { margin: 6px 0 0; font-size: 18px; line-height: 1.4; }
+.welcomeActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.textLink { color: #17140e; font-size: 18px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.textLink:hover, .textLink:focus-visible { color: #79500A; }
+.alert { margin-top: 20px; padding: 14px 18px; border-left: 4px solid #b3261e; background: #fff; color: #7a1a14; font-size: 17px; line-height: 1.45; }
+
+/* The signed-in member's own plan */
+.member { margin-top: 20px; padding: 26px 30px 30px; background: #0d0c0a; color: #fff; }
+.member h2 { color: #fff; font-size: 32px !important; }
+.status { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 7px 12px; background: #E9960C; color: #17140e; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.member > p { max-width: 860px; margin: 18px 0 0; color: #e9e5dc; font-size: 18px; line-height: 1.5; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 16px; color: #cfcac0; font-size: 16px; }
+.memberActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 24px; }
+.memberActions .textLink { color: #fff; }
+.memberActions .textLink:hover, .memberActions .textLink:focus-visible { color: #F5B44A; }
+
+/* Compare plans */
+.plans { padding-top: 40px; scroll-margin-top: 110px; }
+.plansHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
+.plansHead h2 { font-size: 42px !important; }
+.note { max-width: 820px; margin: -14px 0 26px; font-size: 18px; line-height: 1.5; }
+.toggle { display: flex; border: 1px solid #8f8a80; background: #fff; }
+.toggle button { min-width: 140px; min-height: 54px; padding: 0 22px; border: 0; background: none; color: #17140e; font-weight: 700; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: #E9960C; }
+.toggle button:focus-visible, .choose:focus-visible { outline: 3px solid #17140e; outline-offset: 2px; }
+
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.plan { display: flex; flex-direction: column; padding: 26px 28px 26px; border-top: 4px solid #E9960C; background: #fff; }
+.planName { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.planName h3 { font-size: 36px !important; }
+.badge { padding: 5px 10px; background: #E9960C; color: #17140e; font-size: 14px; font-weight: 700; letter-spacing: .06em; line-height: 18px; text-transform: uppercase; }
+/* One line: a price that wraps reads as two prices. */
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 14px 0 0; padding-bottom: 18px; border-bottom: 1px solid #a9a49a; font-size: 20px; line-height: 1.2; }
+.price strong { font-family: var(--font-newsreader), serif; font-size: clamp(40px, 5vw, 54px); font-weight: 600; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.saving { margin: 16px 0 0; color: #79500A; font-size: 16px; font-weight: 700; line-height: 1.4; }
+.features { flex: 1; margin: 18px 0 0; padding: 0; list-style: none; }
+.features li { display: flex; align-items: flex-start; gap: 16px; padding: 6px 0; font-size: 19px; line-height: 27px; }
+.features svg { flex: none; margin-top: 2px; color: #E9960C; }
+.choose { width: 100%; min-height: 54px; margin-top: 24px; padding: 0 20px; border: 0; background: #0d0c0a; color: #fff; font-weight: 700; cursor: pointer; }
+.choose:hover { background: #2a2721; }
+.choose:disabled { cursor: not-allowed; opacity: .6; }
+
+/* The recommended plan is the dark one */
+.dark { background: #0d0c0a; color: #fff; }
+.dark .price { border-bottom-color: #d9d5cc; }
+.dark .saving { color: #F5B44A; }
+.dark .choose { background: #E9960C; color: #17140e; }
+.dark .choose:hover { background: #F5B44A; }
+.dark .choose:focus-visible { outline-color: #fff; }
+
+.skeleton { min-height: 330px; background: #ebe5d9; }
+.empty { padding: 26px 28px; background: #fff; font-size: 18px; line-height: 1.5; }
+.empty h3 { margin-bottom: 8px; font-size: 28px !important; }
+.retry { margin-bottom: 20px; padding: 12px 20px; border: 1px solid #17140e; background: #fff; color: #17140e; font-weight: 700; cursor: pointer; }
+
+/* Renew automatically */
+.renew { display: flex; align-items: flex-start; gap: 22px; margin-top: 24px; padding: 18px 26px 20px; background: #fff; cursor: pointer; }
+.renew input { flex: none; width: 28px; height: 28px; margin-top: 8px; accent-color: #E9960C; }
+.renew strong { display: block; font-size: 19px; line-height: 26px; }
+.renew span { font-size: 16px; line-height: 1.45; }
+.secure { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 22px 0 0; font-size: 16px; line-height: 1.4; text-align: center; }
+.secure svg { flex: none; }
+
+/* Top-ups */
+.topups { margin-top: 38px; padding-top: 30px; border-top: 2px solid #E9960C; scroll-margin-top: 110px; }
+.topupsHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; }
+.topupsHead h2 { font-size: 40px !important; }
+.topupsHead span { font-size: 18px; }
+.topups > p { margin: 8px 0 0; font-size: 18px; line-height: 1.5; }
+.topupsBody { margin-top: 22px; padding: 24px 26px 28px; }
+
+.questions { margin-top: 44px; }
+.questions h2 { font-size: 34px !important; }
+
+/* The site sets every <button> to 13px inside this layer, so these answer it in the same layer. */
+@layer bn-typography-overrides {
+  .toggle button { font-size: 18px !important; }
+  .choose { font-size: 21px !important; }
+  .retry { font-size: 17px !important; }
+}
+
+@media (max-width: 860px) {
+  .welcome { padding: 18px 20px 20px; }
+  .welcome h2 { font-size: 26px !important; }
+  .member { padding: 22px 20px 26px; }
+  .plans { padding-top: 30px; }
+  .plansHead { margin-bottom: 22px; }
+  .plansHead h2, .topupsHead h2 { font-size: 32px !important; }
+  .toggle { width: 100%; }
+  .toggle button { flex: 1; min-width: 0; min-height: 48px; }
+  .grid { grid-template-columns: 1fr; gap: 18px; }
+  .plan { padding: 22px 20px 22px; }
+  .planName h3 { font-size: 30px !important; }
+  .renew { gap: 16px; padding: 16px 20px 18px; }
+  .secure { align-items: flex-start; text-align: left; }
+  .topupsBody { padding: 20px; }
+  .questions h2 { font-size: 28px !important; }
+}
