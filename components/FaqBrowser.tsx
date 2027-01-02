@@ -10,9 +10,10 @@ import styles from "./help.module.css";
  * The FAQ page below the site header: the hero with its search box, the list
  * of topics, and the open topic's questions.
  *
- * Every topic's questions are in the page from the start and the others are
- * only hidden, so a search engine, or the browser's own "find in page" before
- * anything is clicked, still has every answer.
+ * Every topic's questions are in the page's HTML from the start and the others
+ * are only hidden, so a search engine still receives every answer. The
+ * browser's own "find in page" does not look inside hidden topics; the search
+ * box here is what reaches all of them.
  */
 export default function FaqBrowser({ title, topics }: { title: string; topics: FaqTopic[] }) {
   const [open, setOpen] = useState(0);
