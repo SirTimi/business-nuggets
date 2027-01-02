@@ -12,7 +12,7 @@ import {
 
 import { loginFor } from "@/lib/auth-return";
 import { API_URL } from "@/lib/api";
-import { annualSaving } from "@/lib/plan-saving";
+import { annualSaving, isRecommendedPlan } from "@/lib/plan-saving";
 
 type SubscriptionPlan = {
   id: number;
@@ -282,6 +282,13 @@ export default function PremiumCheckout({
                       {isCurrentPlan && (
                         <span className="rounded-full bg-[#E28906]/15 px-2.5 py-1 text-[13px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
                           Current Plan
+                        </span>
+                      )}
+
+                      {/* Not on the plan the member already has: "Current Plan" says more there. */}
+                      {!isCurrentPlan && isRecommendedPlan(plan) && (
+                        <span className="rounded-full bg-[#E28906] px-2.5 py-1 text-[13px] font-semibold uppercase tracking-[0.05em] text-[#17140e]">
+                          Recommended
                         </span>
                       )}
                     </div>
