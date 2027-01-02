@@ -423,11 +423,14 @@ function LibraryContent() {
     setTopicsShown(TOPICS_PER_STEP);
   }
 
-  // The topics a reader can filter challenges by: each name once, however many categories carry it.
-  const topicNames = useMemo(
-    () => groupTopicsByDisplayName(catalog.topics.map(topic => topic.name)).map(group => group.label).sort((a, b) => a.localeCompare(b)),
+  // The topics a reader can filter challenges by: each name once, with every stored name it stands for.
+  const topicGroups = useMemo(
+    () => groupTopicsByDisplayName(catalog.topics.map(topic => topic.name)).sort((a, b) => a.label.localeCompare(b.label)),
     [catalog],
   );
+  const challengeTopicNames = topicGroups.find(group => group.label === challengeTopic)?.names;
+  // Counts each change of topic, so an answer for the topic before it is dropped.
+  const challengeAsk = useRef(0);
 
   // On a phone the tab strip scrolls sideways; keep the open tab in view however it was opened.
   const tabList = useRef<HTMLDivElement>(null);
@@ -451,20 +454,22 @@ function LibraryContent() {
   useEffect(() => {
     if (!challengesWanted) return;
     let active = true;
-    getChallengePage({ offset: 0, limit: CHALLENGES_PER_PAGE, topic: challengeTopic })
+    getChallengePage({ offset: 0, limit: CHALLENGES_PER_PAGE, topics: challengeTopicNames })
       .then(page => { if (active) setChallengeList({ total: page.total, items: page.items }); })
       .catch(err => {
         console.error("Could not load challenges:", err);
         if (active) setChallengeList({ items: [], total: 0 });
       });
     return () => { active = false; };
-  }, [challengesWanted, challengeTopic]);
+  }, [challengesWanted, challengeTopicNames]);
 
   async function loadMoreChallenges() {
     const offset = challengeList?.items.length ?? 0;
     setChallengesLoading(true);
     try {
-      const page = await getChallengePage({ offset, limit: CHALLENGES_PER_PAGE, topic: challengeTopic });
+      const ask = challengeAsk.current;
+      const page = await getChallengePage({ offset, limit: CHALLENGES_PER_PAGE, topics: challengeTopicNames });
+      if (ask !== challengeAsk.current) return;
       setChallengeList(previous => ({ total: page.total, items: [...(previous?.items ?? []), ...page.items] }));
     } catch (err) {
       console.error("Could not load more challenges:", err);
@@ -978,9 +983,9 @@ function LibraryContent() {
               </span>
               <label>
                 <span className="sr-only">Filter challenges by topic</span>
-                <select value={challengeTopic} onChange={(event) => { setChallengeTopic(event.target.value); setChallengeList(null); }}>
+                <select value={challengeTopic} onChange={(event) => { challengeAsk.current += 1; setChallengeTopic(event.target.value); setChallengeList(null); }}>
                   <option value="">Filter by topic</option>
-                  {topicNames.map(name => <option key={name} value={name}>{name}</option>)}
+                  {topicGroups.map(group => <option key={group.label} value={group.label}>{group.label}</option>)}
                 </select>
               </label>
             </div>

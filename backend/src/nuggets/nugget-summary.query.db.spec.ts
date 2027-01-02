@@ -70,13 +70,13 @@ suite("Library counts, against Postgres", () => {
     ]);
   });
 
-  it("keeps only the challenges of one topic, named without its import code", async () => {
+  it("keeps only the challenges of the topics asked for, by their stored names", async () => {
     const setTopic = (topic: string) =>
       db.runtime().execute(db.raw.sql`UPDATE "Nugget" SET "topic" = ${topic} WHERE "id" = ${`${PREFIX}3`}`.affectedCount().build());
     await setTopic("B05T04 SQ Integrity");
     forgetNuggetSummaries();
     try {
-      const page = await challengePage({ search: "SQ ", topic: "sq integrity", offset: 0, limit: 24 });
+      const page = await challengePage({ search: "SQ ", topics: ["No such topic", "  b05t04 sq INTEGRITY "], offset: 0, limit: 24 });
       // Nugget 3 carries two challenges; within this topic each is counted once.
       expect(page.total).toBe(2);
       expect(page.items).toEqual([
@@ -87,7 +87,7 @@ suite("Library counts, against Postgres", () => {
       const all = await challengePage({ search: "SQ Cash", offset: 0, limit: 24 });
       expect(all.items[0]).toMatchObject({ count: 3, topic: "B05T04 SQ Integrity" });
       // A topic no published Nugget has gives nothing, and part of a name is not a match.
-      expect((await challengePage({ search: "SQ ", topic: "Integrity", offset: 0, limit: 24 })).total).toBe(0);
+      expect((await challengePage({ search: "SQ ", topics: ["SQ Integrity"], offset: 0, limit: 24 })).total).toBe(0);
     } finally {
       await setTopic("Leadership");
     }

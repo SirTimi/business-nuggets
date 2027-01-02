@@ -41,9 +41,13 @@ test('the hero search and "Try a reference" both open All Nuggets with that sear
 test('challenges are narrowed by topic on the API, not in the browser', () => {
   const page = read('app/library/page.tsx');
   // Both the first page and "Load more" send the chosen topic, and changing it starts the list again.
-  assert.equal((page.match(/limit: CHALLENGES_PER_PAGE, topic: challengeTopic/g) || []).length, 2);
-  assert.match(page, /setChallengeTopic\(event\.target\.value\); setChallengeList\(null\);/);
-  assert.match(read('lib/nuggets-api.ts'), /if \(options\.topic\?\.trim\(\)\) query\.set\("topic", options\.topic\.trim\(\)\);/);
+  assert.equal((page.match(/limit: CHALLENGES_PER_PAGE, topics: challengeTopicNames/g) || []).length, 2);
+  assert.match(page, /challengeAsk\.current \+= 1; setChallengeTopic\(event\.target\.value\); setChallengeList\(null\);/);
+  // The stored names go to the API, so the name shown never has to be tidied the same way twice.
+  assert.match(page, /topicGroups\.find\(group => group\.label === challengeTopic\)\?\.names/);
+  assert.match(read('lib/nuggets-api.ts'), /for \(const topic of options\.topics \?\? \[\]\) query\.append\("topic", topic\);/);
+  // "Load more" for the topic before a change is dropped, not added to the new topic's list.
+  assert.match(page, /const ask = challengeAsk\.current;[\s\S]{0,160}if \(ask !== challengeAsk\.current\) return;/);
 });
 
 test('the tab and list buttons answer the site-wide 13px button rule in its own layer', () => {
