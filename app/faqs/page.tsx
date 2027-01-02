@@ -1,9 +1,10 @@
-
 import Link from "next/link";
-
-import InformationLayout from "@/components/InformationLayout";
+import FaqBrowser from "@/components/FaqBrowser";
+import Footer from "@/components/Footer";
+import Navbar from "@/components/navbar";
 import PageNotice from "@/components/PageNotice";
-import { SitePageBlock, SiteSectionExtras } from "@/components/SitePageBlock";
+import styles from "@/components/help.module.css";
+import { faqTopics } from "@/lib/faq-topics";
 import { getSitePage } from "@/lib/site-pages";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -11,13 +12,28 @@ export const metadata = pageMetadata("FAQs", "Answers to common questions about 
 
 export const dynamic = "force-dynamic";
 
+// The questions are written in Admin, one section each. The page's introduction is not shown: the owner's design goes from the title straight to the search box.
 export default async function FAQsPage() {
   const document = await getSitePage("faqs");
-  return <InformationLayout light eyebrow="FAQs" title={document.title} introduction={document.introduction}>
-    <PageNotice light text={document.notice} />
-    <div className="space-y-4">
-      {document.sections.map(section => <details key={section.id} className="rounded-lg border border-[#E28906]/20 bg-white p-5 sm:p-6"><summary className="cursor-pointer font-semibold text-[#79500A]">{section.title}</summary><p className="bn-prose mt-4 whitespace-pre-wrap text-[#4F4941]">{section.body}</p></details>)}
+  const questions = document.sections.filter(section => section.title.trim() && section.body.trim());
+
+  return (
+    <div className={`flex flex-col ${styles.page}`}>
+      <Navbar />
+      <main className="flex-1">
+        <FaqBrowser title={document.title} topics={faqTopics(questions)} />
+        <div className={styles.wrap}>
+          {document.notice && <div className="mb-8"><PageNotice light text={document.notice} /></div>}
+          <section className={styles.cta}>
+            <div>
+              <h2>Still need help?</h2>
+              <p>Get in touch with our support team.</p>
+            </div>
+            <Link href="/contact" className={styles.button}>Contact us</Link>
+          </section>
+        </div>
+      </main>
+      <Footer />
     </div>
-    <p className="mt-8 text-[#4F4941]">Still need help? <Link href="/contact" className="text-[#79500A] underline">Contact us</Link>.</p>
-  </InformationLayout>;
+  );
 }

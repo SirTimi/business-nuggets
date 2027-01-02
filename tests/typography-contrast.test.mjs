@@ -61,11 +61,13 @@ test('long-form text is set once, at 18px in a column of about 80 characters, an
   const charactersPerLine = 36 / 0.447;
   assert.ok(charactersPerLine >= 60 && charactersPerLine <= 81, `about ${Math.round(charactersPerLine)} characters a line`);
   for (const file of ['app/nugget/[id]/page.tsx', 'app/nugget/[id]/reader/page.tsx', 'components/LegalPage.tsx',
-    'components/SitePageBlock.tsx', 'components/InformationLayout.tsx', 'app/faqs/page.tsx']) {
+    'components/SitePageBlock.tsx', 'components/InformationLayout.tsx']) {
     assert.match(read(file), /bn-prose/, file);
   }
   // The About page is laid out to the owner's picture: still 18px, in its own narrower columns.
   assert.match(read('app/philosophy/about.module.css'), /\.page p \{[^}]*font-size: 18px/);
+  // So are the FAQ and Contact pages: their answers are 18px too.
+  assert.match(read('components/help.module.css'), /\.answer \{[^}]*font-size: 18px/);
   assert.doesNotMatch(read('app/nugget/[id]/page.tsx'), /text-\[14px\] leading-7 text-\[#4F4941\]/);
   assert.doesNotMatch(read('app/nugget/[id]/reader/page.tsx'), /text-\[14px\] leading-7 text-\[#4F4941\]/);
 });
