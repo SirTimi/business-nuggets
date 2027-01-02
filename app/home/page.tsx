@@ -124,7 +124,7 @@ export default async function HomePage() {
 
           <section className="mt-10">
             <h2 className="font-serif text-[20px]">
-              Continue Listening
+              Continue Reading
             </h2>
 
             {continueListening.length > 0 ? (
@@ -174,7 +174,7 @@ export default async function HomePage() {
             ) : (
               <div className="mt-5 rounded-xl border border-white/10 bg-[#111111] p-5">
                 <p className="text-white/45">
-                  Your recent listening activity will appear here as you use the audio library.
+                  The Nuggets you open will appear here, most recent first.
                 </p>
 
                 <Link

@@ -104,7 +104,7 @@ export default function MembershipPage() {
 
           <section className="mt-4">
             <h1 className="bn-hero-title font-serif text-[44px] leading-tight">
-              {user ? "Your BNB Premium Membership" : "Premium Membership"}
+              {user ? "Your Membership" : "Premium Membership"}
             </h1>
 
             <p className="mt-4 max-w-[760px] text-[16px] leading-7 text-white/55">
@@ -155,14 +155,14 @@ export default function MembershipPage() {
               <section className="mt-8 rounded-[12px] border border-[#E28906]/55 bg-[#111111] p-5 sm:p-6">
                 <h2 className="font-serif text-[28px]">
                   {user?.name ||
-                    "BNB Member"}
+                    "Member"}
                 </h2>
 
                 <div className="mt-4">
                   <span className="inline-flex items-center gap-2 rounded-sm bg-[#E28906]/15 px-3 py-2 text-[13px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
                     <Crown size={14} />
                     {inGrace ? "Paid Reading • 3-day Grace Period" : isPremium
-                      ? "BNB Premium • Current Membership"
+                      ? "Paid Plan • Current Membership"
                       : "Free Access • Current Membership"}
                   </span>
                 </div>

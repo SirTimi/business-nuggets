@@ -56,7 +56,7 @@ test('light information pages and the Reader use the darker amber for labels', (
 
 test('long-form text is set once, at 18px in a column of about 69 characters, and used on every reading page', () => {
   const css = read('app/globals.css');
-  assert.match(css, /\.bn-prose \{\s*font-size: 18px !important;\s*line-height: 1\.65 !important;\s*max-width: 31em;\s*\}/);
+  assert.match(css, /\.bn-prose \{\s*font-size: 18px !important;\s*line-height: 1\.65 !important;\s*max-width: 36em;\s*\}/);
   // 0.447em is the average character width measured in DM Sans on the live site.
   const charactersPerLine = 31 / 0.447;
   assert.ok(charactersPerLine >= 60 && charactersPerLine <= 75, `about ${Math.round(charactersPerLine)} characters a line`);

@@ -221,7 +221,7 @@ export default function WorkspacePage() {
                       </p>
 
                       <span className="mt-3 inline-flex rounded-sm bg-[#E28906]/15 px-2.5 py-1 text-[13px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
-                        BNB Member
+                        Member
                       </span>
                     </div>
                   </div>

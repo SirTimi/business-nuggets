@@ -76,7 +76,8 @@ export default function NuggetAccessExpiryGate({
 
   return (
     <>
-      <div className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-[#E28906]/25 bg-[#111111] px-4 py-2.5 text-[13px] text-white/70">
+      {/* Not pinned: the header below is also pinned to the top, and this strip sat over its top half once the page scrolled. */}
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-[#E28906]/25 bg-[#111111] px-4 py-2.5 text-[13px] text-white/70">
         <span className="uppercase tracking-[0.08em] text-[#E28906]">{banner.label}</span>
         {banner.kind === "plan-date" ? (
           <span className="text-[14px] font-semibold text-[#FAF9F6]">{banner.date}</span>

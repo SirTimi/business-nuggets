@@ -33,3 +33,21 @@ export function groupTopicsByDisplayName(names: readonly string[]): Array<{ labe
   }
   return [...groups.values()];
 }
+
+/**
+ * The line under a challenge's name. Many challenges are questions ("Which part
+ * of my work...?"); slotting one into a sentence gave "related to Which part
+ * of my work...?." and, lower-cased, "when i believe". A question is answered,
+ * anything else is named as written.
+ */
+export function challengeBlurb(name: string): string {
+  const challenge = name.trim();
+  return challenge.endsWith("?")
+    ? "What Scripture says to someone in business asking this."
+    : `Biblical wisdom and practical principles for: ${challenge}.`;
+}
+
+/** Imported topics all carry "Thematic part of <category> covering <topic>." That is a filing note, not a description. */
+export function isTemplateTopicDescription(description?: string | null): boolean {
+  return /^thematic part of /i.test(description?.trim() ?? "");
+}

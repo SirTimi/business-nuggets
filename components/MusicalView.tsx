@@ -147,7 +147,7 @@ export default function MusicalView({
 
               {(message || !audioSrc) && (
                 <p className="mt-4 text-[13px] text-[#E28906]">
-                  {message || "No Musical audio has been attached to this Nugget yet."}
+                  {message || "This Nugget has no musical yet."}
                 </p>
               )}
             </div>

@@ -43,7 +43,7 @@ import {
 } from "@/lib/nuggets-api";
 import { libraryListFilter, libraryResultContext } from "@/lib/library-filter";
 import { isNeighbourPage, libraryPageNumbers } from "@/lib/library-pagination";
-import { displayTopicName } from "@/lib/topic-display";
+import { challengeBlurb, displayTopicName, isTemplateTopicDescription } from "@/lib/topic-display";
 import { nextTabIndex } from "@/lib/tab-keys";
 import { nuggetHasAudio } from "@/lib/nugget-card";
 
@@ -490,7 +490,7 @@ function LibraryContent() {
     return catalog.topics.map((topic, index) => ({
       title: displayTopicName(topic.name),
       slug: topic.slug,
-      description: topic.description || topicDescriptions[topic.name] || topicDescriptions[displayTopicName(topic.name)] || `Explore published biblical business wisdom on ${displayTopicName(topic.name)}.`,
+      description: (isTemplateTopicDescription(topic.description) ? "" : topic.description) || topicDescriptions[topic.name] || topicDescriptions[displayTopicName(topic.name)] || `Explore published biblical business wisdom on ${displayTopicName(topic.name)}.`,
       count: topic.nuggetCount,
       image: topic.image || topicImages[topic.name] || fallbackTopicImages[index % fallbackTopicImages.length],
     }));
@@ -532,7 +532,7 @@ function LibraryContent() {
       slug: item.slug,
       count: item.count,
       kicker: copy?.kicker ?? "CURATED PATHWAY",
-      subtitle: copy?.subtitle ?? `Explore biblical wisdom related to ${item.name}.`,
+      subtitle: copy?.subtitle ?? challengeBlurb(item.name),
       firstTitle: item.firstTitle ?? "",
     };
   });

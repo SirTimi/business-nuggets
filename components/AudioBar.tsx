@@ -146,7 +146,7 @@ export default function AudioBar({
           <input aria-label={`${label} progress`} type="range" min={0} max={duration || 1} value={Math.min(currentTime, duration || 1)} disabled={!duration || !isCurrent} onChange={event => player.seekTo(Number(event.target.value))} className="h-2 min-w-0 flex-1 cursor-pointer accent-[#E28906]" />
           <span className="shrink-0 text-[13px] tabular-nums text-[#b4b2ab]">{formatTime(duration)}</span>
         </div>
-        {(audioError || !audioSrc) && <p role="status" className="mt-1 break-words text-[13px] text-[#E28906]">{audioError || `No ${label.toLowerCase()} has been attached yet.`}</p>}
+        {(audioError || !audioSrc) && <p role="status" className="mt-1 break-words text-[13px] text-[#E28906]">{audioError || "This Nugget has no audio yet."}</p>}
       </div>
     );
   }
@@ -207,7 +207,7 @@ export default function AudioBar({
           </Link>
         </div>
       </div>
-      {(audioError || !audioSrc) && <p role="status" className="mx-auto max-w-[1440px] px-4 pb-2 text-[13px] text-[#E28906] sm:px-6 lg:px-10">{audioError || `No ${label.toLowerCase()} has been attached yet.`}</p>}
+      {(audioError || !audioSrc) && <p role="status" className="mx-auto max-w-[1440px] px-4 pb-2 text-[13px] text-[#E28906] sm:px-6 lg:px-10">{audioError || "This Nugget has no audio yet."}</p>}
     </div>
   );
 }

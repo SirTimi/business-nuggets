@@ -68,7 +68,7 @@ export default function PlanSummary() {
   const status = membershipState(user);
   const until = longDate(user.subscriptionExpiresAt);
 
-  const label = status === "paid" ? "BNB Premium" : status === "grace" ? "Plan ended · 3-day grace" : "Free Access";
+  const label = status === "paid" ? "Paid Plan" : status === "grace" ? "Plan ended · 3-day grace" : "Free Access";
   const detail = status === "paid"
     ? `${planName ? `${planName}. ` : ""}${until ? `Your access runs until ${until}.` : "Your plan is active."}`
     : status === "grace"

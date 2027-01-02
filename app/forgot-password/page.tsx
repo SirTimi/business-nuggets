@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
                 setEmail(e.target.value);
                 setError("");
               }}
-              placeholder="e.g. admin@kingdomventures.com"
+              placeholder="you@example.com"
               required
               className="h-12 w-full rounded-lg border border-white/10 bg-[#080808] px-4 text-[16px] text-[#FAF9F6] outline-none placeholder:text-[#8A8781] focus:border-[#E28906]"
             />
