@@ -6,7 +6,6 @@ import Link from "next/link";
 
 import {
   Crown,
-  Library,
   Mail,
 } from "lucide-react";
 
@@ -20,6 +19,8 @@ import Footer from "@/components/Footer";
 import PremiumCheckout from "@/components/PremiumCheckout";
 import TopUpBundles from "@/components/TopUpBundles";
 import AutoRenewStatus from "@/components/AutoRenewStatus";
+import help from "@/components/help.module.css";
+import styles from "./membership.module.css";
 
 import { getPublishedNuggets } from "@/lib/nuggets-api";
 
@@ -91,83 +92,52 @@ export default function MembershipPage() {
 
   return (
     <>
-      <div className="flex min-h-screen flex-col bn-cream-page bg-[#F5F0E8] text-[#211E19]">
+      {/* bn-cream-page recolours the older white-on-dark text classes still used by the Premium Teachings list below. */}
+      <div className={`flex min-h-screen flex-col bn-cream-page bg-[#F5F0E8] ${help.page}`}>
         <Navbar />
 
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
-          <Link
-            href={user ? "/workspace" : "/library"}
-            className="text-[13px] font-medium text-[#E28906] transition hover:text-[#E28906]"
-          >
-            {user ? "← My Wisdom Workspace" : "← Library"}
-          </Link>
-
-          <section className="mt-4">
-            <h1 className="bn-hero-title font-serif text-[44px] leading-tight">
-              {user ? "Your Membership" : "Premium Membership"}
-            </h1>
-
-            <p className="mt-4 max-w-[760px] text-[16px] leading-7 text-white/55">
-              {user
-                ? "Manage your current access, choose a Premium plan and complete payment securely with Paystack."
-                : "Compare the plans below. To subscribe, create a free account or log in, then pay securely with Paystack."}
-            </p>
-          </section>
-
-          {!loading && !error && !user && (
-            <section data-guest-membership className="mt-8 rounded-[12px] border border-[#E28906]/55 bg-[#111111] p-5 sm:p-6">
-              <h2 className="font-serif text-[24px] text-[#FAF9F6]">
-                New to Business Nuggets?
-              </h2>
-
-              <p className="mt-3 max-w-[760px] text-[15px] leading-7 text-white/55">
-                A free account lets you open Nuggets every month at no cost. You can move to Premium from your account at any time.
+        <main className="flex-1">
+          <header className={help.hero}>
+            <div className={`${help.wrap} ${help.heroInner}`}>
+              <p className={help.eyebrow}>Membership</p>
+              <h1>{user ? "Your Membership" : "Premium Membership"}</h1>
+              <p className={help.lead}>
+                {user
+                  ? "Manage your plan, renew it or move to another, and pay securely with Paystack."
+                  : "Start free or choose a plan that fits your reading pace."}
               </p>
+            </div>
+          </header>
 
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Link
-                  href="/register?next=%2Fmembership"
-                  className="bn-button inline-flex min-h-11 items-center justify-center rounded-md bg-[#E28906] px-5 text-[14px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
-                >
-                  Create free account
-                </Link>
-
-                <Link
-                  href="/login?next=%2Fmembership"
-                  className="bn-button inline-flex min-h-11 items-center justify-center rounded-md border border-white/15 px-5 text-[14px] font-medium text-white/75 transition hover:border-[#E28906]/40 hover:text-[#E28906]"
-                >
-                  Log in
-                </Link>
+          <div className={`${help.wrap} ${styles.body}`}>
+          {!loading && !error && !user && (
+            <section data-guest-membership className={styles.welcome}>
+              <div>
+                <h2>New to Business Nuggets?</h2>
+                <p>Read for free each month and upgrade anytime.</p>
+              </div>
+              <div className={styles.welcomeActions}>
+                <Link href="/register?next=%2Fmembership" className={help.button}>Create free account</Link>
+                <Link href="/login?next=%2Fmembership" className={styles.textLink}>Log in</Link>
               </div>
             </section>
           )}
 
-          {error && (
-            <div className="mt-7 rounded-md border border-red-500/20 bg-red-500/[0.05] px-4 py-3">
-              <p className="text-[15px] leading-6 text-red-300">
-                {error}
-              </p>
-            </div>
-          )}
+          {error && <div role="alert" className={styles.alert}>{error}</div>}
 
           {!loading &&
             !error && user && (
-              <section className="mt-8 rounded-[12px] border border-[#E28906]/55 bg-[#111111] p-5 sm:p-6">
-                <h2 className="font-serif text-[28px]">
-                  {user?.name ||
-                    "Member"}
-                </h2>
+              <section className={styles.member}>
+                <h2>{user?.name || "Member"}</h2>
 
-                <div className="mt-4">
-                  <span className="inline-flex items-center gap-2 rounded-sm bg-[#E28906]/15 px-3 py-2 text-[13px] font-semibold uppercase tracking-[0.05em] text-[#E28906]">
-                    <Crown size={14} />
-                    {inGrace ? "Paid Reading • 3-day Grace Period" : isPremium
-                      ? "Paid Plan • Current Membership"
-                      : "Free Access • Current Membership"}
-                  </span>
-                </div>
+                <span className={styles.status}>
+                  <Crown size={16} aria-hidden="true" />
+                  {inGrace ? "Paid Reading • 3-day Grace Period" : isPremium
+                    ? "Paid Plan • Current Membership"
+                    : "Free Access • Current Membership"}
+                </span>
 
-                <p className="mt-5 max-w-[850px] text-[16px] leading-7 text-white/55">
+                <p>
                   {inGrace
                     ? "Your plan has expired. For three days you can reread Nuggets you already opened. Renew your paid plan to resume new monthly selections and spend Top-up credits."
                     : isPremium
@@ -176,40 +146,20 @@ export default function MembershipPage() {
                 </p>
 
                 {isPremium && (
-                  <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/45">
-                    <span>
-                      Plan: {user?.subscriptionPlan || "Premium"}
-                    </span>
-                    <span>
-                      Status: {user?.subscriptionStatus || "active"}
-                    </span>
+                  <div className={styles.facts}>
+                    <span>Plan: {user?.subscriptionPlan || "Premium"}</span>
+                    <span>Status: {user?.subscriptionStatus || "active"}</span>
                     {user?.subscriptionExpiresAt && (
-                      <span>
-                        Access until: {new Date(
-                          user.subscriptionExpiresAt,
-                        ).toLocaleDateString()}
-                      </span>
+                      <span>Access until: {new Date(user.subscriptionExpiresAt).toLocaleDateString()}</span>
                     )}
                   </div>
                 )}
 
-                {(isPremium || inGrace) && <AutoRenewStatus />}
+                {(isPremium || inGrace) && <div className="bn-dark-surface"><AutoRenewStatus /></div>}
 
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link
-                    href="/library/account"
-                    className="bn-button inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 bg-[#080808] px-4 text-[14px] font-medium text-white/75 transition hover:border-[#E28906]/35 hover:text-white"
-                  >
-                    Billing &amp; Membership Help →
-                  </Link>
-
-                  <Link
-                    href="/contact"
-                    className="bn-button inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#E28906] px-4 text-[14px] font-semibold text-[#080808] transition hover:bg-[#E28906]"
-                  >
-                    <Mail size={15} />
-                    Contact Support →
-                  </Link>
+                <div className={styles.memberActions}>
+                  <Link href="/contact" className={help.button}><Mail size={22} aria-hidden="true" />Contact support</Link>
+                  <Link href="/library/account" className={styles.textLink}>Billing &amp; membership help</Link>
                 </div>
               </section>
             )}
@@ -306,15 +256,11 @@ export default function MembershipPage() {
             </section>
           )}
 
-          <section className="mt-10 rounded-[10px] border border-[#E28906]/20 bg-[#E28906]/[0.14] px-5 py-4">
-            <p className="text-[15px] font-semibold text-[#E28906]">
-              Membership questions?
-            </p>
-
-            <p className="mt-2 text-[16px] leading-7 text-white/50">
-              Payments are processed securely by Paystack. Premium access starts as soon as your payment is confirmed.
-            </p>
+          <section className={`${help.cta} ${styles.questions}`}>
+            <h2>Membership questions?</h2>
+            <Link href="/faqs" className={help.button}>View FAQs</Link>
           </section>
+          </div>
         </main>
 
         <Footer />

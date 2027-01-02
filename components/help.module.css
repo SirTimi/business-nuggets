@@ -9,7 +9,8 @@
   .topics button { font-size: 21px !important; line-height: 27px !important; }
 }
 .page h2 { margin: 0; font-family: var(--font-newsreader), serif; font-weight: 600 !important; line-height: 1.1 !important; }
-.wrap { width: min(1056px, calc(100% - 64px)); margin-inline: auto; }
+/* The same width as the header and footer, so the page's edges line up with the logo and the Sign Up button. */
+.wrap { width: min(1190px, calc(100% - 64px)); margin-inline: auto; }
 
 /* Hero: the photo sits on the right and fades into the dark on the left, where the words are. */
 .hero { position: relative; display: flex; align-items: center; min-height: clamp(300px, 26.6vw, 440px); background: #0d0c0a url("/images/about-hero.webp") right 62% / auto 185% no-repeat; color: #fff; }

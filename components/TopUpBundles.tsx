@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { API_URL } from "@/lib/api";
 import { loginFor } from "@/lib/auth-return";
+import styles from "@/app/membership/membership.module.css";
 
 type Bundle = { slug: string; name: string; credits: number; priceCents: number; currency: string; active: boolean };
 type Wallet = {
@@ -82,17 +83,22 @@ export default function TopUpBundles() {
   }
 
   return (
-    <section id="topups" className="bn-dark-surface mt-8 rounded-xl border border-white/15 bg-[#111111] p-5 sm:p-7 text-[#FAF9F6]">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-[13px] font-semibold uppercase tracking-widest text-[#E28906]">Additional Nuggets</p>
-          <h2 className="mt-2 font-serif text-3xl text-white">Nugget Top-up Bundles</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">
-            Buy extra Nugget selections when your monthly allowance runs out. Each Top-up credit expires 3 months after purchase. Unused credits carry over when you renew or upgrade; you need an active paid plan to spend them.
-          </p>
-        </div>
-        {wallet && (
-          <div className="rounded-lg border border-[#E28906]/30 bg-[#E28906]/5 px-5 py-3 text-center">
+    <section id="topups" className={styles.topups}>
+      <div className={styles.topupsHead}>
+        <h2>Nugget Top-up Bundles</h2>
+        {!loading && bundles.length === 0 && <span>Currently unavailable</span>}
+        {loading && <span>Loading bundles…</span>}
+      </div>
+      <p>
+        Extra credits expire after 3 months and carry over when you renew or upgrade. You need an active paid plan to use them.
+      </p>
+      {error && <p role="alert" className={styles.alert}>{error}</p>}
+
+      {/* The balance, the allowance bar and the bundles keep their dark surface; it only appears when there is one of them to show. */}
+      {(wallet || bundles.length > 0 || (allowance && typeof allowance.maxNuggets === "number")) && (
+      <div className={`bn-dark-surface bg-[#111111] text-[#FAF9F6] ${styles.topupsBody}`}>
+      {wallet && (
+          <div className="mb-5 w-fit rounded-lg border border-[#E28906]/30 bg-[#E28906]/5 px-5 py-3 text-center">
             <p className="text-[13px] text-white/55">Unused Top-up Credits</p>
             <p className="mt-1 font-serif text-3xl text-[#E28906]">{wallet.balance}</p>
             <p className="text-[13px] text-white/40">Valid for 3 months from purchase</p>
@@ -100,11 +106,10 @@ export default function TopUpBundles() {
             {wallet.expired > 0 && <p className="mt-1 text-[13px] text-white/40">{wallet.expired} unused credits expired</p>}
             {wallet.invalidated > 0 && <p className="mt-1 text-[13px] text-white/40">{wallet.invalidated} unused credits withdrawn</p>}
           </div>
-        )}
-      </div>
+      )}
 
       {allowance && typeof allowance.maxNuggets === "number" && (
-        <div className="mt-5 rounded-lg border border-white/10 p-4">
+        <div className="rounded-lg border border-white/10 p-4">
           <div className="flex flex-wrap justify-between gap-3 text-sm text-white/75">
             <span>Monthly Nuggets</span><span>{allowance.used} / {allowance.maxNuggets} used</span>
           </div>
@@ -125,11 +130,6 @@ export default function TopUpBundles() {
           Renew to open new ones; your unused Top-up credits are kept and can be spent again once you renew.
         </p>
       )}
-      {error && <p role="alert" className="mt-4 rounded-md border border-red-500/25 p-3 text-sm text-red-300">{error}</p>}
-      {loading && <p className="mt-5 text-sm text-white/50">Loading bundles…</p>}
-      {!loading && bundles.length === 0 && (
-        <p className="mt-5 text-sm text-white/50">No Top-up bundles are available for purchase yet.</p>
-      )}
 
       <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {bundles.map(bundle => (
@@ -149,6 +149,8 @@ export default function TopUpBundles() {
           </article>
         ))}
       </div>
+      </div>
+      )}
     </section>
   );
 }

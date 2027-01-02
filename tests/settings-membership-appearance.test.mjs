@@ -14,10 +14,13 @@ test("account switches have a bounded track and anchored knob", () => {
   assert.match(css, /color: #FFC46B !important/);
 });
 test("membership prices do not split and top-ups retain a dark surface", () => {
+  const css = read("app/membership/membership.module.css");
+  // The price is one unbreakable piece; only "/ month" may drop to the next line.
+  assert.match(css, /\.price strong \{[^}]*white-space: nowrap;[^}]*tabular-nums/);
   const plans = read("components/PremiumCheckout.tsx");
-  assert.match(plans, /flex flex-wrap items-start justify-between gap-x-4 gap-y-3/);
-  assert.match(plans, /shrink-0 whitespace-nowrap font-serif/);
+  assert.match(plans, /<strong>\{formatMoney\(plan\.priceCents, plan\.currency\)\}<\/strong>/);
+  // The balance, allowance bar and bundles sit on a dark surface inside the light section.
   const topups = read("components/TopUpBundles.tsx");
-  assert.match(topups, /id="topups" className="bn-dark-surface[^"]*bg-\[#111111\]/);
+  assert.match(topups, /className=\{`bn-dark-surface bg-\[#111111\][^`]*`\}/);
   assert.match(topups, /whitespace-nowrap[^"]*tabular-nums text-white">\{formatMoney/);
 });

@@ -78,3 +78,23 @@ test('only Premium Reader is marked as the recommended plan', () => {
   assert.equal(isRecommendedPlan({ name: ' premium reader ' }), true);
   assert.equal(isRecommendedPlan({ name: 'Reader' }), false);
 });
+
+test('the Membership page keeps every way to pay and manage a plan', () => {
+  const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const page = read('app/membership/page.tsx');
+  for (const piece of ['data-guest-membership', '<AutoRenewStatus />', '<PremiumCheckout', '<TopUpBundles />', 'href="/faqs"', 'href="/register?next=%2Fmembership"', 'href="/login?next=%2Fmembership"']) {
+    assert.ok(page.includes(piece), piece);
+  }
+  const checkout = read('components/PremiumCheckout.tsx');
+  // The auto-renew box is sent with the payment, and never starts ticked.
+  assert.match(checkout, /useState\(false\);\s*\n\s*\n\s*const \[error/);
+  assert.match(checkout, /planSlug,\s*autoRenew,/);
+  assert.match(checkout, /checked=\{autoRenew\}/);
+  assert.match(checkout, /id="plans"/);
+  assert.match(read('components/TopUpBundles.tsx'), /id="topups"/);
+});
+
+test('the plan buttons and billing switch answer the site-wide 13px button rule in its own layer', () => {
+  const css = fs.readFileSync(new URL('../app/membership/membership.module.css', import.meta.url), 'utf8');
+  assert.match(css, /@layer bn-typography-overrides \{[^}]*\.toggle button \{ font-size: 18px !important; \}\s*\.choose \{ font-size: 21px !important; \}/);
+});
