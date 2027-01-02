@@ -25,6 +25,7 @@ type StoredUser = {
 const landingLinks = [
   { href: "/", label: "Home" },
   { href: "/library", label: "Library" },
+  { href: "/membership", label: "Membership" },
   { href: "/philosophy", label: "About Us" },
   { href: "/contact", label: "Contact" },
   { href: "/faqs", label: "FAQs" },

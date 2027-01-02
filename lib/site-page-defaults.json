@@ -38,13 +38,13 @@
   },
   "contact": {
     "title": "Contact Us",
-    "introduction": "Questions about Business Nuggets, your account or the library? Get in touch with our support team.",
+    "introduction": "Have a question about your account or the library? We’re here to help.",
     "notice": "",
     "sections": [
       {
         "id": "support",
         "title": "Email support",
-        "body": "This opens your email app. Include the page or feature you need help with. Never send your password or verification codes."
+        "body": "Tell us which page or feature you need help with and what happened."
       },
       {
         "id": "answers",
