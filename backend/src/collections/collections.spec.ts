@@ -31,7 +31,7 @@ jest.mock('../prisma/db', () => {
       return { affectedCount: () => ({ build: () => plan }), returnsRow: () => ({ build: () => plan }) };
     } },
     runtime: () => ({ execute: async () => 0, query }),
-    orm: { public: { Nugget: { all: async () => nuggets, where: () => ({ all: async () => nuggets.filter(item => item.status === 'published') }) } } },
+    orm: { public: { Nugget: { all: async () => nuggets, where: () => { const all = async () => nuggets.filter(item => item.status === 'published'); return { all, select: () => ({ all }) }; } } } },
   } };
 });
 const input = (slug: string): SaveCollectionDto => ({ title: 'Reading series', slug, description: 'A course', image: '', visible: true, nuggetIds: ['gold', 'draft', 'free'] });

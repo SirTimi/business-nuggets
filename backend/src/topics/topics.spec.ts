@@ -53,6 +53,7 @@ jest.mock('../prisma/db', () => {
       first: async () =>
         structuredClone(state[key].find((row) => matches(row, filter)) || null),
       forUpdate: () => builder(filter),
+      select: () => builder(filter),
       update: async (data: Row) => {
         const row = state[key].find((row) => matches(row, filter));
         if (row) Object.assign(row, data);
