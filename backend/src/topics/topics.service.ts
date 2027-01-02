@@ -100,10 +100,17 @@ export class TopicsService {
     const [topics, categories, nuggets, covers] = await Promise.all([
       db.orm.public.Topic.all(),
       db.orm.public.Category.all(),
-      db.orm.public.Nugget.where({ status: 'published' }).all(),
+      // Only the topic name: this counts Nuggets per topic, and whole rows (every teaching's full text) made it the slowest public request.
+      db.orm.public.Nugget.where({ status: 'published' }).select('topic').all(),
       this.getCovers(),
     ]);
     const visibleCategories = categories.filter(category => category.visible);
+    // Counted once. Comparing every topic with every Nugget was about 100,000 name comparisons a request.
+    const published = new Map<string, number>();
+    for (const nugget of nuggets) {
+      const key = taxonomyKey(nugget.topic);
+      published.set(key, (published.get(key) ?? 0) + 1);
+    }
     const publicTopics = topics
       .filter(topic => topic.visible && (topic.categoryId === null || visibleCategories.some(category => category.id === topic.categoryId)))
       .sort((a, b) => a.displayOrder - b.displayOrder || a.id - b.id)
@@ -114,7 +121,7 @@ export class TopicsService {
         description: topic.description,
         image: covers.get(topic.id) || null,
         categoryId: topic.categoryId,
-        nuggetCount: nuggets.filter(nugget => taxonomyKey(nugget.topic) === taxonomyKey(topic.name)).length,
+        nuggetCount: published.get(taxonomyKey(topic.name)) ?? 0,
       }));
     return {
       topics: publicTopics,

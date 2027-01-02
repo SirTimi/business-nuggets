@@ -18,7 +18,7 @@ export class CollectionsService {
     return rows.map(row => ({ ...JSON.parse(row.content), id: row.id, slug: row.slug, updatedAt: row.updatedAt }));
   }
   async publicList() {
-    const [collections, nuggets] = await Promise.all([this.list(), db.orm.public.Nugget.where({ status: 'published' }).all()]);
+    const [collections, nuggets] = await Promise.all([this.list(), db.orm.public.Nugget.where({ status: 'published' }).select('id', 'slug').all()]); // ids and slugs are all this uses
     const byId = new Map(nuggets.map(nugget => [nugget.id, nugget.slug]));
     return collections.filter(collection => collection.visible).map(collection => ({
       id: collection.id, slug: collection.slug, title: collection.title, description: collection.description, image: collection.image,
