@@ -1,4 +1,4 @@
-import { displayTopicName } from "@/lib/topic-display";
+import { challengeBlurb, displayTopicName } from "@/lib/topic-display";
 import { nuggetCardLabel, nuggetHasAudio } from "@/lib/nugget-card";
 import cardStyles from "@/app/topic-cards.module.css";
 import Image from "next/image";
@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   try {
     const found = await getChallengeBySlug(slug);
-    if (found) return pageMetadata(found.name, `Biblical wisdom for a business challenge: ${found.name}.`, `/challenges/${slug}`);
+    if (found) return pageMetadata(found.name, challengeBlurb(found.name), `/challenges/${slug}`);
   } catch {
     // The page itself reports a challenge that cannot be loaded; the tab falls back to a plain name.
   }
@@ -128,7 +128,7 @@ export default async function ChallengeDetailPage({
   const description =
     challengeCopy[challenge]
       ?.description ??
-    `Explore biblical business wisdom and practical marketplace principles for navigating ${challenge.toLowerCase()}.`;
+    challengeBlurb(challenge);
 
   // The most used other challenges, counted by the API.
   const relatedChallenges = others.slice(0, 5);

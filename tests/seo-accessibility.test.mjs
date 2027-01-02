@@ -129,3 +129,37 @@ test('registration labels are tied to their fields', () => {
     assert.match(register, new RegExp(`\\bid="${id}"`), id);
   }
 });
+
+// Copy and naming (QA T4, T5, T10, T15)
+const { challengeBlurb, isTemplateTopicDescription } = load('lib/topic-display.ts');
+
+test('a challenge that is a question is not slotted into a sentence', () => {
+  const question = 'Which part of my work should I stop when I believe God is leading elsewhere?';
+  const blurb = challengeBlurb(question);
+  assert.doesNotMatch(blurb, /\?\./);
+  assert.doesNotMatch(blurb, /when i believe/);
+  assert.equal(challengeBlurb('Cash Flow Crisis'), 'Biblical wisdom and practical principles for: Cash Flow Crisis.');
+});
+
+test('the import filing note is not shown as a topic description', () => {
+  assert.equal(isTemplateTopicDescription('Thematic part of Called to Business covering business calling and purpose.'), true);
+  assert.equal(isTemplateTopicDescription('How to lead a team through change.'), false);
+  assert.equal(isTemplateTopicDescription(null), false);
+});
+
+test('internal wording does not reach members', () => {
+  const files = ['components/AudioBar.tsx', 'components/FullAudioPlayer.tsx', 'components/MusicalView.tsx', 'lib/use-audio-playback.ts',
+    'app/membership/page.tsx', 'components/account/PlanSummary.tsx', 'app/workspace/page.tsx', 'app/nugget/[id]/page.tsx',
+    'app/nugget/[id]/reader/page.tsx', 'app/login/page.tsx', 'app/register/page.tsx', 'app/forgot-password/page.tsx', 'app/home/page.tsx'];
+  for (const file of files) {
+    assert.doesNotMatch(read(file), /has been attached|BNB (Member|Premium)|Nugget #\{|kingdomventures|jerusalemcorp|Continue Listening/, file);
+  }
+});
+
+test('the plan banner is not pinned over the header', () => {
+  assert.doesNotMatch(read('components/NuggetAccessExpiryGate.tsx'), /className="sticky top-0/);
+});
+
+test('the Reader page is no wider than its text and notes need', () => {
+  assert.match(read('app/nugget/[id]/reader/page.tsx'), /<main className="mx-auto w-full max-w-\[1040px\]/);
+});

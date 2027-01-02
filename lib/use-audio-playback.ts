@@ -21,7 +21,7 @@ export function useAudioPlayback(src: string | null) {
   }, []);
   async function togglePlay() {
     const audio = audioRef.current;
-    if (!src || !audio) { setAudioError("No audio file has been attached to this Nugget yet."); return; }
+    if (!src || !audio) { setAudioError("This Nugget has no audio yet."); return; }
     if (!audio.paused) { audio.pause(); return; }
     setAudioError("");
     try { await audio.play(); }

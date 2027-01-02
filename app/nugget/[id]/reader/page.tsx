@@ -83,11 +83,13 @@ export default async function ReaderViewPage({
 
       <Navbar />
 
-      <main className="mx-auto w-full max-w-[1180px] px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
+      {/* 1040, not 1180: the reading column stops at 36em (about 80 characters), so a wider
+          page only opened a hole between the text and the notes panel. */}
+      <main className="mx-auto w-full max-w-[1040px] px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_270px]">
           <article className="min-w-0">
             <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#79500A]">
-              Nugget #{nugget.number} · {displayTopicName(nugget.topic)}
+              Nugget {nugget.number} · {displayTopicName(nugget.topic)}
             </p>
 
             <h1 className="bn-hero-title mt-3 max-w-[800px] font-serif text-[40px] leading-[1.05] text-[#15120E]">

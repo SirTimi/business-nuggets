@@ -418,7 +418,7 @@ export default function FullAudioPlayer({
 
             {(message || audioError || !audioSrc) && (
               <p role="status" className="mt-5 text-center text-[14px] leading-6 text-[#E28906]">
-                {message || audioError || "No audio file has been attached to this Nugget yet."}
+                {message || audioError || "This Nugget has no audio yet."}
               </p>
             )}
           </section>

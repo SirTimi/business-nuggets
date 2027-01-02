@@ -542,7 +542,8 @@ p[class~="text-[14px]"] {
 @layer bn-typography-overrides {
   :root {
     --bn-button-font-size: 13px;
-    --bn-hero-font-size: 45px;
+    /* 45 px from tablets up; on a 360 px phone that was up to four lines, so it steps down to 32. */
+    --bn-hero-font-size: clamp(32px, 8.5vw, 45px);
     --bn-admin-heading-font-size: 20px;
   }
 
@@ -703,11 +704,15 @@ input[class~="bg-[#080808]"]:autofill {
  * width of the digit 0, and DM Sans has wide digits: measured on the live site,
  * 68ch came to 837 px and held about 104 characters a line. Running text in DM
  * Sans averages 0.447em a character, so 31em holds about 69.
+ *
+ * Widened to 36em, about 80 characters, at the owner's request: beside the
+ * Reader's notes panel 31em left a 270 px hole. 80 is the most a line should
+ * hold (WCAG 1.4.8), so this is the ceiling, not a step on the way to more.
  */
 .bn-prose {
   font-size: 18px !important;
   line-height: 1.65 !important;
-  max-width: 31em;
+  max-width: 36em;
 }
 
 /*
