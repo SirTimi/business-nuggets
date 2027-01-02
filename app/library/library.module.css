@@ -92,6 +92,7 @@
   .side button { font-size: 21px !important; line-height: 27px !important; }
   .loadMore { font-size: 20px !important; }
   .plainLink { font-size: 22px !important; }
+  .collectionActions button:first-child { border: 0; cursor: pointer; font-size: 20px !important; }
 }
 
 @media (max-width: 900px) {
