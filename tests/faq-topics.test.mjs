@@ -84,7 +84,7 @@ test('Membership is in the header menu, after Library', () => {
   assert.deepEqual(links, ['Home', 'Library', 'Membership', 'About Us', 'Contact', 'FAQs']);
 });
 
-test('every question is in the FAQ page from the start, so search engines and find-in-page have every answer', () => {
+test('every question is in the FAQ page\'s HTML from the start, so search engines receive every answer', () => {
   const browser = read('components/FaqBrowser.tsx');
   // The other topics are hidden, not left out.
   assert.match(browser, /<section key=\{topic\.name\} hidden=\{index !== open\}>/);
